@@ -35,4 +35,3 @@ yarn-error.log
 *.sqlite-wal
 db-export-*.json
 backup-*.sql
-/backup/
