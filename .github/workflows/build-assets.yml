@@ -50,16 +50,15 @@ jobs:
       - name: Build assets
         run: bun run build
 
-      - name: Checkout production branch
-        uses: actions/checkout@v4
-        with:
-          ref: production
-          fetch-depth: 0
-
-      - name: Merge main into production
+      - name: Create or Checkout production branch
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
+
+          # Try to checkout production branch, if not exists create from main
+          git checkout production 2>/dev/null || git checkout -b production origin/main
+
+          # Merge latest main into production
           git fetch origin main
           git merge origin/main --no-edit
 
