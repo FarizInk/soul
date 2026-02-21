@@ -3,13 +3,13 @@ import { Head, Link } from '@inertiajs/vue3';
 import { BookOpen, Plus, Star, ExternalLink, Tag as TagIcon } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
-import notes from '@/routes/notes';
+import notesRoute from '@/routes/notes';
 import { type BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
         title: 'Notes',
-        href: notes.index().url,
+        href: notesRoute.index().url,
     },
 ];
 
@@ -55,7 +55,7 @@ function getTagsForNote(note: any) {
                         Manage and organize your notes
                     </p>
                 </div>
-                <Link :href="notes.create().url">
+                <Link :href="notesRoute.create().url">
                     <Button>
                         <Plus class="mr-2 size-4" />
                         Create Note
@@ -64,11 +64,11 @@ function getTagsForNote(note: any) {
             </div>
 
             <!-- Notes Grid -->
-            <div v-if="notes && notes.length > 0" class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div v-if="notes && notesRoute.length > 0" class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 <Link
                     v-for="note in notes"
                     :key="note.id"
-                    :href="notes.show(note.id).url"
+                    :href="notesRoute.show(note.id).url"
                     class="group rounded-xl border border-sidebar-border/70 bg-card p-6 transition-colors hover:bg-accent"
                 >
                     <div class="flex items-start justify-between gap-4">
@@ -122,7 +122,7 @@ function getTagsForNote(note: any) {
                     <BookOpen class="mx-auto size-12 text-muted-foreground" />
                     <h3 class="mt-4 text-lg font-semibold">No notes yet</h3>
                     <p class="text-muted-foreground">Get started by creating your first note.</p>
-                    <Link :href="notes.create().url">
+                    <Link :href="notesRoute.create().url">
                         <Button class="mt-4">
                             <Plus class="mr-2 size-4" />
                             Create Note
@@ -136,7 +136,7 @@ function getTagsForNote(note: any) {
                 <Link
                     v-for="page in pagination.totalPages"
                     :key="page"
-                    :href="notes.index({ query: { page } }).url"
+                    :href="notesRoute.index({ query: { page } }).url"
                     class="rounded-md px-3 py-2 text-sm"
                     :class="pagination.page === page
                         ? 'bg-primary text-primary-foreground'
