@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - main
-      - master
-      - develop
   workflow_dispatch:
 
 permissions:
@@ -38,6 +36,8 @@ jobs:
 
       - name: Generate Wayfinder routes
         run: php artisan wayfinder:generate
+        env:
+          APP_URL: ${{ secrets.APP_URL || 'https://core.fariz.dev' }}
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -49,6 +49,8 @@ jobs:
 
       - name: Build assets
         run: bun run build
+        env:
+          APP_URL: ${{ secrets.APP_URL || 'https://core.fariz.dev' }}
 
       - name: Create or Checkout production branch
         run: |
@@ -63,4 +65,4 @@ jobs:
           git merge origin/main --no-edit
 
       - name: Push to production branch
-        run: git push origin production
+        run: git push origin production --force

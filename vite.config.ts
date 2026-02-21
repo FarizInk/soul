@@ -34,4 +34,6 @@ export default defineConfig({
             host: 'localhost',
         },
     },
+    // Use relative paths for assets to work with both HTTP and HTTPS
+    base: process.env.NODE_ENV === 'production' ? '/' : '/',
 });
