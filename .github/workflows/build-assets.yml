@@ -52,17 +52,31 @@ jobs:
         env:
           APP_URL: ${{ secrets.APP_URL || 'https://core.fariz.dev' }}
 
-      - name: Create or Checkout production branch
+      - name: Commit and Push to production branch
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
 
-          # Try to checkout production branch, if not exists create from main
-          git checkout production 2>/dev/null || git checkout -b production origin/main
-
-          # Merge latest main into production
+          # Fetch to make sure we have latest refs
           git fetch origin main
-          git merge origin/main --no-edit
 
-      - name: Push to production branch
-        run: git push origin production --force
+          # Reset production branch to match main exactly (ignore any conflicts)
+          git checkout -b production origin/main 2>/dev/null || git checkout production
+          git reset --hard origin/main
+
+          # Temporarily unignore public/build for production
+          sed -i '/public\/build/d' .gitignore
+
+          # Add built assets and commit
+          git add public/build
+          git add .gitignore
+
+          # If there are changes, commit them
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore: build assets for production"
+          fi
+
+          # Force push to production (overwrite any remote changes)
+          git push origin production --force
