@@ -1,5 +1,8 @@
 FROM php:8.5-fpm
 
+ARG UID=1000
+ARG GID=1000
+
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
     git \
@@ -25,6 +28,10 @@ COPY . .
 
 # Install dependencies
 RUN composer install --no-dev --optimize-autoloader --no-interaction
+
+# Create user with matching UID/GID to avoid permission issues
+RUN groupadd -g $GID laravel || true
+RUN useradd -u $UID -g $GID -m -s /bin/bash laravel || true
 
 # Copy entrypoint script
 COPY docker/prod/entrypoint.sh /usr/local/bin/entrypoint.sh

@@ -3,9 +3,13 @@ services:
         build:
             context: .
             dockerfile: Dockerfile.prod
+            args:
+                UID: ${UID:-1000}
+                GID: ${GID:-1000}
         container_name: laravel-app
         restart: unless-stopped
         working_dir: /var/www/html
+        user: "${UID:-1000}:${GID:-1000}"
         volumes:
             - ./:/var/www/html
         networks:
