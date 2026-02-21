@@ -9,7 +9,7 @@ services:
         container_name: laravel-app
         restart: unless-stopped
         working_dir: /var/www/html
-        user: "${UID:-1000}:${GID:-1000}"
+        # Run as root so entrypoint can fix permissions, then PHP-FPM drops to www-data
         volumes:
             - ./:/var/www/html
         networks:
