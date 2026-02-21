@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { type BreadcrumbItem } from '@/types';
-import notes from '@/routes/notes';
-import tags from '@/routes/tags';
 import { BookOpen, Plus, Star, ExternalLink, Tag as TagIcon } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
+import AppLayout from '@/layouts/AppLayout.vue';
+import notes from '@/routes/notes';
+import { type BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -14,7 +13,7 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-const pageProps = defineProps<{
+const { notes, pagination } = defineProps<{
     notes?: Array<{
         id: string;
         name: string;

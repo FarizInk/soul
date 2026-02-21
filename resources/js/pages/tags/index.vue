@@ -1,17 +1,16 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { router } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { type BreadcrumbItem } from '@/types';
-import tags from '@/routes/tags';
-import notes from '@/routes/notes';
 import { Plus, Folder, Trash2, Pencil } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
+import AppLayout from '@/layouts/AppLayout.vue';
+import tagsRoute from '@/routes/tags';
+import { type BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
         title: 'Tags',
-        href: tags.index().url,
+        href: tagsRoute.index().url,
     },
 ];
 
@@ -25,7 +24,7 @@ defineProps<{
 
 const deleteTag = async (tag: any) => {
     if (confirm('Are you sure you want to delete this tag?')) {
-        await router.delete(tags.destroy(tag.id).url);
+        await router.delete(tagsRoute.destroy(tag.id).url);
     }
 };
 </script>
@@ -43,7 +42,7 @@ const deleteTag = async (tag: any) => {
                         Organize your content with tags
                     </p>
                 </div>
-                <Link :href="tags.create().url">
+                <Link :href="tagsRoute.create().url">
                     <Button>
                         <Plus class="mr-2 size-4" />
                         Create Tag
@@ -52,7 +51,7 @@ const deleteTag = async (tag: any) => {
             </div>
 
             <!-- Tags Grid -->
-            <div v-if="tags && tags.length > 0" class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div v-if="tags && tagsRoute.length > 0" class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 <div
                     v-for="tag in tags"
                     :key="tag.id"
@@ -77,7 +76,7 @@ const deleteTag = async (tag: any) => {
 
                     <!-- Actions -->
                     <div class="mt-4 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Link :href="tags.edit(tag.id).url" class="flex-1">
+                        <Link :href="tagsRoute.edit(tag.id).url" class="flex-1">
                             <Button variant="ghost" size="sm" class="w-full">
                                 <Pencil class="mr-1 size-3" />
                                 Edit
@@ -102,7 +101,7 @@ const deleteTag = async (tag: any) => {
                     <Folder class="mx-auto size-12 text-muted-foreground" />
                     <h3 class="mt-4 text-lg font-semibold">No tags yet</h3>
                     <p class="text-muted-foreground">Create tags to organize your notes.</p>
-                    <Link :href="tags.create().url">
+                    <Link :href="tagsRoute.create().url">
                         <Button class="mt-4">
                             <Plus class="mr-2 size-4" />
                             Create Tag

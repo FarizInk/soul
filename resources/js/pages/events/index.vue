@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { type BreadcrumbItem } from '@/types';
-import events from '@/routes/events';
 import { Plus, Calendar, MapPin, Clock, Badge } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
+import AppLayout from '@/layouts/AppLayout.vue';
+import eventsRoute from '@/routes/events';
+import { type BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
         title: 'Events',
-        href: events.index().url,
+        href: eventsRoute.index().url,
     },
 ];
 
@@ -79,7 +79,7 @@ const formatDate = (date: string) => {
                         Manage your upcoming events and schedule
                     </p>
                 </div>
-                <Link :href="events.create().url">
+                <Link :href="eventsRoute.create().url">
                     <Button>
                         <Plus class="mr-2 size-4" />
                         Create Event
@@ -88,11 +88,11 @@ const formatDate = (date: string) => {
             </div>
 
             <!-- Events Grid -->
-            <div v-if="pageProps.events && pageProps.events.length > 0" class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div v-if="pageProps.events && pageProps.eventsRoute.length > 0" class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 <Link
                     v-for="event in pageProps.events"
                     :key="event.id"
-                    :href="events.show(event.id).url"
+                    :href="eventsRoute.show(event.id).url"
                     class="group rounded-xl border border-sidebar-border/70 bg-card p-6 transition-all hover:shadow-md"
                 >
                     <div class="space-y-4">
@@ -174,7 +174,7 @@ const formatDate = (date: string) => {
                     <Calendar class="mx-auto size-12 text-muted-foreground" />
                     <h3 class="mt-4 text-lg font-semibold">No events yet</h3>
                     <p class="text-muted-foreground">Create events to track your schedule.</p>
-                    <Link :href="events.create().url">
+                    <Link :href="eventsRoute.create().url">
                         <Button class="mt-4">
                             <Plus class="mr-2 size-4" />
                             Create Event

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3'
+import events from '@/routes/events'
 import notes from '@/routes/notes'
 import tags from '@/routes/tags'
-import events from '@/routes/events'
 
 defineProps<{
     canRegister?: boolean;

@@ -1,5 +1,5 @@
-import { createApp, h } from 'vue'
 import { createInertiaApp } from '@inertiajs/vue3'
+import { createApp, h } from 'vue'
 
 createInertiaApp({
     title: 'Soul',

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import { BookOpen, Folder, Calendar } from 'lucide-vue-next';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { type BreadcrumbItem } from '@/types';
 import { dashboard } from '@/routes';
+import events from '@/routes/events';
 import notes from '@/routes/notes';
 import tags from '@/routes/tags';
-import events from '@/routes/events';
-import { BookOpen, Folder, Calendar } from 'lucide-vue-next';
+import { type BreadcrumbItem } from '@/types';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
