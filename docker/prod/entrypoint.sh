@@ -1,6 +1,5 @@
 #!/bin/bash
 # Fix permissions for writable directories
-# This runs as root, so we can chown the directories
 chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache 2>/dev/null || true
 chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache 2>/dev/null || true
 
@@ -15,5 +14,5 @@ mkdir -p /var/www/html/bootstrap/cache
 chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache 2>/dev/null || true
 chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache 2>/dev/null || true
 
-# Start PHP-FPM as www-data
-exec gosu www-data php-fpm
+# Start PHP-FPM (it will drop to www-data automatically based on pool config)
+exec php-fpm -F
