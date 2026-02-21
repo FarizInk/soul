@@ -1,0 +1,324 @@
+#!/bin/bash
+
+# Mayo - Laravel Docker Helper (Dev/Prod aware)
+
+set -e
+
+# Detect TTY
+TTY=""
+if [ -t 1 ]; then
+    TTY="-it"
+else
+    TTY=""
+fi
+
+# Detect environment from .env
+if [ -f .env ]; then
+    APP_ENV=$(grep "^APP_ENV=" .env | cut -d '=' -f2 | tr -d ' ')
+else
+    APP_ENV="dev"
+fi
+
+if [ -z "$APP_ENV" ] || [ "$APP_ENV" = "local" ]; then
+    APP_ENV="dev"
+fi
+
+if [ "$APP_ENV" = "production" ] || [ "$APP_ENV" = "prod" ]; then
+    COMPOSE_FILE="docker-compose.prod.yml"
+    APP_CONTAINER="laravel-app"
+    APP_SERVICE="app"
+    MYSQL_CONTAINER="laravel-mysql"
+else
+    COMPOSE_FILE="docker-compose.yml"
+    APP_CONTAINER="soul-laravel.test-1"
+    APP_SERVICE="laravel.test"
+    MYSQL_CONTAINER="laravel-mysql"
+fi
+
+show_help() {
+    echo "Mayo - Laravel Docker Helper"
+    echo ""
+    echo "Environment: $APP_ENV ($COMPOSE_FILE)"
+    echo ""
+    echo "Usage: ./mayo [command] [arguments]"
+    echo ""
+    echo "Commands:"
+    echo "  compose <args>     Pass-through to docker compose"
+    echo "  artisan <command>  Run Laravel artisan command"
+    echo "  mysql              Open MySQL shell"
+    echo "  db:export          Export/backup database"
+    echo "  db:restore         Restore database from backup"
+    echo "  db:list            List available backups"
+    echo "  update             Update project to latest version"
+    echo "  shell              Open shell in app container"
+    echo "  tinker             Open Laravel tinker"
+    echo "  test               Run tests"
+    echo "  npm <command>      Run npm command in app container"
+    echo "  composer <command> Run composer command in app container"
+    echo "  logs               Show app container logs"
+    echo "  logs-all           Show all container logs"
+    echo "  down               Stop and remove containers"
+    echo "  up                 Start containers"
+    echo "  ps                 Show running containers"
+    echo "  help               Show this help message"
+    echo ""
+    echo "Examples:"
+    echo "  ./mayo compose ps"
+    echo "  ./mayo artisan migrate"
+    echo "  ./mayo mysql"
+    echo "  ./mayo db:export"
+    echo "  ./mayo db:restore"
+    echo "  ./mayo update"
+}
+
+get_container_name() {
+    local expected=$1
+    docker ps --format "{{.Names}}" | grep -E "^${expected}(-[0-9]+)?$" | head -1
+}
+
+ensure_running() {
+    if ! docker ps --format "{{.Names}}" | grep -qE "^${APP_CONTAINER}"; then
+        echo "Containers not running. Starting..."
+        docker compose -f "$COMPOSE_FILE" up -d
+    fi
+}
+
+db_export() {
+    ensure_running
+    ACTUAL_CONTAINER=$(get_container_name "$APP_CONTAINER")
+
+    echo "Exporting database..."
+    docker compose -f "$COMPOSE_FILE" exec -T "$APP_SERVICE" php artisan backup:run --only-db --disable-notifications
+
+    # Copy backup from container to host (for Docker dev environment)
+    if [ "$APP_ENV" = "dev" ]; then
+        local app_name=$(grep "^APP_NAME=" .env 2>/dev/null | cut -d '=' -f2 | tr -d ' ')
+        if [ -z "$app_name" ]; then
+            app_name="laravel-backup"
+        fi
+
+        local backup_dir="backup/$app_name"
+        mkdir -p "$backup_dir"
+
+        echo ""
+        echo "Copying backups to host..."
+        # Fix permissions inside container first
+        docker exec "$ACTUAL_CONTAINER" chmod -R 755 "backup/$app_name" 2>/dev/null || true
+        docker exec "$ACTUAL_CONTAINER" chown -R "$(id -u):$(id -g)" "backup/$app_name" 2>/dev/null || true
+
+        # Copy to host
+        docker cp "$ACTUAL_CONTAINER:backup/$app_name/." "$backup_dir/" 2>/dev/null || true
+    fi
+
+    echo ""
+    echo "Backup completed!"
+    echo ""
+    db_list
+}
+
+db_list() {
+    local app_name=$(grep "^APP_NAME=" .env 2>/dev/null | cut -d '=' -f2 | tr -d ' ')
+    if [ -z "$app_name" ]; then
+        app_name="laravel-backup"
+    fi
+
+    echo "Available backups:"
+    echo ""
+
+    if [ "$APP_ENV" = "dev" ]; then
+        local backup_dir="backup/$app_name"
+        if [ -d "$backup_dir" ]; then
+            ls -lh "$backup_dir"/*.zip 2>/dev/null | awk '{print "  " $9 " (" $5 ") - " $6 " " $7 " " $8}' || echo "No backups found (run: ./mayo db:export)"
+        else
+            echo "No backups found (run: ./mayo db:export)"
+        fi
+    else
+        ensure_running
+        ACTUAL_CONTAINER=$(get_container_name "$APP_CONTAINER")
+        docker exec "$ACTUAL_CONTAINER" ls -lh "backup/$app_name"/*.zip 2>/dev/null | awk '{print "  " $9 " (" $5 ") - " $6 " " $7 " " $8}' || echo "No backups found."
+    fi
+}
+
+db_restore() {
+    local backup_file=$1
+
+    if [ -z "$backup_file" ]; then
+        echo "Available backups:"
+        echo ""
+        db_list
+        echo ""
+        echo "Usage: ./mayo db:restore <backup-file.zip>"
+        echo ""
+        echo "Or use: ./mayo db:restore --latest"
+        exit 1
+    fi
+
+    if [ "$backup_file" = "--latest" ]; then
+        local app_name=$(grep "^APP_NAME=" .env 2>/dev/null | cut -d '=' -f2 | tr -d ' ')
+        if [ -z "$app_name" ]; then
+            app_name="laravel-backup"
+        fi
+
+        if [ "$APP_ENV" = "dev" ]; then
+            backup_file=$(find "backup/$app_name" -name "*.zip" -type f -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -1 | cut -d' ' -f2 | xargs basename 2>/dev/null)
+        else
+            backup_file=$(docker exec "$APP_CONTAINER" ls -t "backup/$app_name"/*.zip 2>/dev/null | head -1 | xargs basename 2>/dev/null)
+        fi
+
+        if [ -z "$backup_file" ]; then
+            echo "No backups found."
+            exit 1
+        fi
+        echo "Restoring latest backup: $backup_file"
+    fi
+
+    ensure_running
+    ACTUAL_CONTAINER=$(get_container_name "$APP_CONTAINER")
+
+    echo "Restoring database from: $backup_file"
+
+    docker exec $TTY "$ACTUAL_CONTAINER" php artisan db:restore "$backup_file"
+}
+
+COMMAND=${1:-help}
+shift || true
+
+case "$COMMAND" in
+    compose)
+        docker compose -f "$COMPOSE_FILE" "$@"
+        ;;
+
+    artisan)
+        ensure_running
+        ACTUAL_CONTAINER=$(get_container_name "$APP_CONTAINER")
+        docker exec $TTY "$ACTUAL_CONTAINER" php artisan "$@"
+        ;;
+
+    mysql)
+        ACTUAL_CONTAINER=$(get_container_name "$MYSQL_CONTAINER")
+        if [ -z "$ACTUAL_CONTAINER" ]; then
+            echo "MySQL container not running"
+            exit 1
+        fi
+
+        DB_USER=${DB_USERNAME:-fariz}
+        DB_PASS=${DB_PASSWORD:-secret}
+        DB_NAME=${DB_DATABASE:-fariz}
+
+        docker exec $TTY "$ACTUAL_CONTAINER" mysql -u"$DB_USER" -p"$DB_PASS" "$DB_NAME"
+        ;;
+
+    db:export|backup)
+        db_export
+        ;;
+
+    db:list|db:list-backups|backups)
+        db_list
+        ;;
+
+    db:restore|restore)
+        db_restore "$@"
+        ;;
+
+    update)
+        echo "Updating project to latest version..."
+        echo ""
+        
+        echo "→ Pulling latest code..."
+        git pull
+        
+        echo "→ Rebuilding Docker images..."
+        docker compose -f "$COMPOSE_FILE" build
+        
+        echo "→ Restarting containers..."
+        docker compose -f "$COMPOSE_FILE" up -d
+        
+        echo "→ Running migrations..."
+        docker compose -f "$COMPOSE_FILE" exec -T app php artisan migrate --force
+        
+        echo "→ Clearing caches..."
+        docker compose -f "$COMPOSE_FILE" exec -T app php artisan cache:clear
+        docker compose -f "$COMPOSE_FILE" exec -T app php artisan config:clear
+        docker compose -f "$COMPOSE_FILE" exec -T app php artisan route:clear
+        docker compose -f "$COMPOSE_FILE" exec -T app php artisan view:clear
+        
+        if git diff HEAD@{1} HEAD --name-only 2>/dev/null | grep -q "composer.lock"; then
+            echo "→ Updating composer dependencies..."
+            docker compose -f "$COMPOSE_FILE" exec -T app composer install --no-dev --optimize-autoloader
+        fi
+        
+        if git diff HEAD@{1} HEAD --name-only 2>/dev/null | grep -q "package-lock.json"; then
+            echo "→ Updating npm dependencies..."
+            docker compose -f "$COMPOSE_FILE" exec -T app npm ci
+        fi
+        
+        echo ""
+        echo "✓ Update completed!"
+        ;;
+
+    shell|bash)
+        ensure_running
+        ACTUAL_CONTAINER=$(get_container_name "$APP_CONTAINER")
+        docker exec $TTY "$ACTUAL_CONTAINER" bash
+        ;;
+
+    tinker)
+        ensure_running
+        ACTUAL_CONTAINER=$(get_container_name "$APP_CONTAINER")
+        docker exec $TTY "$ACTUAL_CONTAINER" php artisan tinker
+        ;;
+
+    test)
+        ensure_running
+        ACTUAL_CONTAINER=$(get_container_name "$APP_CONTAINER")
+        docker exec $TTY "$ACTUAL_CONTAINER" php artisan test "$@"
+        ;;
+
+    npm)
+        ensure_running
+        ACTUAL_CONTAINER=$(get_container_name "$APP_CONTAINER")
+        docker exec $TTY "$ACTUAL_CONTAINER" npm "$@"
+        ;;
+
+    composer)
+        ensure_running
+        ACTUAL_CONTAINER=$(get_container_name "$APP_CONTAINER")
+        docker exec $TTY "$ACTUAL_CONTAINER" composer "$@"
+        ;;
+
+    logs)
+        ACTUAL_CONTAINER=$(get_container_name "$APP_CONTAINER")
+        docker logs -f "$ACTUAL_CONTAINER"
+        ;;
+
+    logs-all)
+        docker compose -f "$COMPOSE_FILE" logs -f
+        ;;
+
+    down)
+        docker compose -f "$COMPOSE_FILE" down
+        ;;
+
+    up)
+        docker compose -f "$COMPOSE_FILE" up -d
+        ;;
+
+    restart)
+        docker compose -f "$COMPOSE_FILE" restart
+        ;;
+
+    ps)
+        docker compose -f "$COMPOSE_FILE" ps
+        ;;
+
+    help|--help|-h)
+        show_help
+        ;;
+
+    *)
+        echo "Unknown command: $COMMAND"
+        echo ""
+        show_help
+        exit 1
+        ;;
+esac

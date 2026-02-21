@@ -1,0 +1,64 @@
+services:
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile.prod
+        container_name: laravel-app
+        restart: unless-stopped
+        working_dir: /var/www/html
+        volumes:
+            - ./:/var/www/html
+        networks:
+            - laravel
+        depends_on:
+            - mysql
+        environment:
+            DB_HOST: mysql
+            DB_PORT: 3306
+            DB_DATABASE: '${DB_DATABASE:-fariz}'
+            DB_USERNAME: '${DB_USERNAME:-fariz}'
+            DB_PASSWORD: '${DB_PASSWORD:-secret}'
+
+    mysql:
+        image: mysql:8.0
+        container_name: laravel-mysql
+        restart: unless-stopped
+        ports:
+            - '${FORWARD_DB_PORT:-3307}:3306'
+        environment:
+            MYSQL_ROOT_PASSWORD: '${DB_ROOT_PASSWORD:-secret}'
+            MYSQL_DATABASE: '${DB_DATABASE:-fariz}'
+            MYSQL_USER: '${DB_USERNAME:-fariz}'
+            MYSQL_PASSWORD: '${DB_PASSWORD:-secret}'
+            MYSQL_ALLOW_EMPTY_PASSWORD: 'no'
+        volumes:
+            - 'mysql-data:/var/lib/mysql'
+        networks:
+            - laravel
+        healthcheck:
+            test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost']
+            retries: 3
+            timeout: 5s
+
+    nginx:
+        image: nginx:alpine
+        container_name: laravel-nginx
+        restart: unless-stopped
+        ports:
+            - '${APP_PORT:-80}:80'
+            - "443:443"
+        volumes:
+            - ./:/var/www/html
+            - ./docker/nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+        networks:
+            - laravel
+        depends_on:
+            - app
+
+networks:
+    laravel:
+        driver: bridge
+
+volumes:
+    mysql-data:
+        driver: local
