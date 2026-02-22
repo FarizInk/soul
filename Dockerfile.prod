@@ -154,6 +154,7 @@ RUN apt-get update \
         > /etc/apt/sources.list.d/ppa_ondrej_php.list \
     && apt-get update \
     && apt-get install -y --no-install-recommends \
+        default-mysql-client \
         php${PHP_VERSION}-cli \
         php${PHP_VERSION}-bcmath \
         php${PHP_VERSION}-curl \
