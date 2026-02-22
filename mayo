@@ -25,14 +25,14 @@ fi
 
 if [ "$APP_ENV" = "production" ] || [ "$APP_ENV" = "prod" ]; then
     COMPOSE_FILE="docker-compose.prod.yml"
-    APP_CONTAINER="laravel-app"
+    APP_CONTAINER="soul-app"
     APP_SERVICE="app"
-    MYSQL_CONTAINER="laravel-mysql"
+    MYSQL_CONTAINER="soul-mysql"
 else
     COMPOSE_FILE="docker-compose.yml"
     APP_CONTAINER="soul-laravel.test-1"
     APP_SERVICE="laravel.test"
-    MYSQL_CONTAINER="laravel-mysql"
+    MYSQL_CONTAINER="soul-mysql"
 fi
 
 show_help() {
