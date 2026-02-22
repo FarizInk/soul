@@ -15,11 +15,11 @@ RUN apt-get update && apt-get upgrade -y \
     && curl -sS 'https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xb8dc7e53946656efbce4c1dd71daeaab4ad4cab6' | gpg --dearmor | tee /etc/apt/keyrings/ppa_ondrej_php.gpg > /dev/null \
     && echo "deb [signed-by=/etc/apt/keyrings/ppa_ondrej_php.gpg] https://ppa.launchpadcontent.net/ondrej/php/ubuntu noble main" > /etc/apt/sources.list.d/ppa_ondrej_php.list \
     && apt-get update \
-    && apt-get install -y php8.5-cli php8.5-dev \
-       php8.5-mysql php8.5-mbstring \
-       php8.5-xml php8.5-zip php8.5-bcmath php8.5-soap \
-       php8.5-intl php8.5-readline php8.5-curl php8.5-gd \
-       php8.5-redis php8.5-memcached \
+    && apt-get install -y php8.4-cli php8.4-dev \
+       php8.4-mysql php8.4-mbstring \
+       php8.4-xml php8.4-zip php8.4-bcmath php8.4-soap \
+       php8.4-intl php8.4-readline php8.4-curl php8.4-gd \
+       php8.4-redis php8.4-memcached \
     && curl -sLS https://getcomposer.org/installer | php -- --install-dir=/usr/bin/ --filename=composer \
     && curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg \
     && echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_24.x nodistro main" > /etc/apt/sources.list.d/nodesource.list \
@@ -33,9 +33,7 @@ WORKDIR /var/www/html
 
 # Copy composer files and install dependencies
 COPY composer.json composer.lock ./
-# Add RoadRunner packages first, then install without dev
-RUN composer require spiral/roadrunner-cli spiral/roadrunner-runner spiral/roadrunner-broadcast spiral/roadrunner-cache spiral/roadrunner-jobs spiral/roadrunner-kv spiral/roadrunner-temporary --no-interaction --no-progress \
-    && composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress
 
 # Copy package files and build frontend
 COPY package.json bun.lock ./
@@ -65,11 +63,11 @@ RUN apt-get update && apt-get upgrade -y \
     && curl -sS 'https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xb8dc7e53946656efbce4c1dd71daeaab4ad4cab6' | gpg --dearmor | tee /etc/apt/keyrings/ppa_ondrej_php.gpg > /dev/null \
     && echo "deb [signed-by=/etc/apt/keyrings/ppa_ondrej_php.gpg] https://ppa.launchpadcontent.net/ondrej/php/ubuntu noble main" > /etc/apt/sources.list.d/ppa_ondrej_php.list \
     && apt-get update \
-    && apt-get install -y php8.5-cli php8.5-fpm \
-       php8.5-mysql php8.5-mbstring \
-       php8.5-xml php8.5-zip php8.5-bcmath php8.5-soap \
-       php8.5-intl php8.5-readline php8.5-curl php8.5-gd \
-       php8.5-redis php8.5-memcached \
+    && apt-get install -y php8.4-cli php8.4-fpm \
+       php8.4-mysql php8.4-mbstring \
+       php8.4-xml php8.4-zip php8.4-bcmath php8.4-soap \
+       php8.4-intl php8.4-readline php8.4-curl php8.4-gd \
+       php8.4-redis php8.4-memcached \
     && curl -sLS https://getcomposer.org/installer | php -- --install-dir=/usr/bin/ --filename=composer \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
@@ -77,7 +75,7 @@ RUN apt-get update && apt-get upgrade -y \
 WORKDIR /var/www/html
 
 # Allow PHP to bind to port 80
-RUN setcap "cap_net_bind_service=+ep" /usr/bin/php8.5
+RUN setcap "cap_net_bind_service=+ep" /usr/bin/php8.4
 
 # Create user
 RUN groupadd --force -g 1000 app \
