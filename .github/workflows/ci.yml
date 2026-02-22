@@ -10,6 +10,8 @@ on:
 env:
   DOCKER_BUILDKIT: 1
   COMPOSE_DOCKER_CLI_BUILD: 1
+  # Use production docker compose
+  COMPOSE_FILE: docker-compose.prod.yml
 
 jobs:
   # =============================================================================
@@ -45,38 +47,38 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-node-
 
-      - name: Start Docker containers
-        run: docker compose up -d
+      - name: Start Docker containers (production)
+        run: docker compose -f docker-compose.prod.yml up -d
 
       - name: Wait for containers to be ready
         run: |
           echo "Waiting for app container..."
-          timeout 60 bash -c "until docker compose exec -T app php -v > /dev/null 2>&1; do sleep 2; done"
+          timeout 60 bash -c "until docker compose -f docker-compose.prod.yml exec -T app php -v > /dev/null 2>&1; do sleep 2; done"
           echo "App container is ready"
 
       - name: Install dependencies (if cache miss)
         run: |
-          docker compose exec -T app composer install --no-interaction --prefer-dist --optimize-autoloader
-          docker compose exec -T app npm install
+          docker compose -f docker-compose.prod.yml exec -T app composer install --no-interaction --prefer-dist --optimize-autoloader
+          docker compose -f docker-compose.prod.yml exec -T app npm install
 
       - name: Setup environment
         run: |
-          docker compose exec -T app cp .env.example .env
-          docker compose exec -T app php artisan key:generate
-          docker compose exec -T app php artisan wayfinder:generate --with-form
+          docker compose -f docker-compose.prod.yml exec -T app cp .env.example .env
+          docker compose -f docker-compose.prod.yml exec -T app php artisan key:generate
+          docker compose -f docker-compose.prod.yml exec -T app php artisan wayfinder:generate --with-form
 
       - name: PHP Lint (Pint)
-        run: docker compose exec -T app composer lint
+        run: docker compose -f docker-compose.prod.yml exec -T app composer lint
 
       - name: Format Frontend
-        run: docker compose exec -T app npm run format
+        run: docker compose -f docker-compose.prod.yml exec -T app npm run format
 
       - name: Lint Frontend
-        run: docker compose exec -T app npm run lint
+        run: docker compose -f docker-compose.prod.yml exec -T app npm run lint
 
       - name: Stop Docker containers
         if: always()
-        run: docker compose down -v
+        run: docker compose -f docker-compose.prod.yml down -v
 
   # =============================================================================
   # TEST JOB - runs on all pushes/PRs
@@ -114,13 +116,13 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-node-
 
-      - name: Start Docker containers
-        run: docker compose up -d
+      - name: Start Docker containers (production)
+        run: docker compose -f docker-compose.prod.yml up -d
 
       - name: Wait for containers to be ready
         run: |
           echo "Waiting for app container..."
-          timeout 60 bash -c "until docker compose exec -T app php -v > /dev/null 2>&1; do sleep 2; done"
+          timeout 60 bash -c "until docker compose -f docker-compose.prod.yml exec -T app php -v > /dev/null 2>&1; do sleep 2; done"
           echo "App container is ready"
 
       - name: Set PHP version in container
@@ -130,24 +132,24 @@ jobs:
 
       - name: Install dependencies (if cache miss)
         run: |
-          docker compose exec -T app composer install --no-interaction --prefer-dist --optimize-autoloader
-          docker compose exec -T app npm install
+          docker compose -f docker-compose.prod.yml exec -T app composer install --no-interaction --prefer-dist --optimize-autoloader
+          docker compose -f docker-compose.prod.yml exec -T app npm install
 
       - name: Setup environment
         run: |
-          docker compose exec -T app cp .env.example .env
-          docker compose exec -T app php artisan key:generate
-          docker compose exec -T app php artisan wayfinder:generate --with-form
+          docker compose -f docker-compose.prod.yml exec -T app cp .env.example .env
+          docker compose -f docker-compose.prod.yml exec -T app php artisan key:generate
+          docker compose -f docker-compose.prod.yml exec -T app php artisan wayfinder:generate --with-form
 
       - name: Build assets
-        run: docker compose exec -T app npm run build
+        run: docker compose -f docker-compose.prod.yml exec -T app npm run build
 
       - name: Run tests
-        run: docker compose exec -T app ./vendor/bin/pest
+        run: docker compose -f docker-compose.prod.yml exec -T app ./vendor/bin/pest
 
       - name: Stop Docker containers
         if: always()
-        run: docker compose down -v
+        run: docker compose -f docker-compose.prod.yml down -v
 
   # =============================================================================
   # BUILD JOB - only on push to main, runs even if lint/test fail
@@ -187,35 +189,35 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-node-
 
-      - name: Start Docker containers
-        run: docker compose up -d
+      - name: Start Docker containers (production)
+        run: docker compose -f docker-compose.prod.yml up -d
 
       - name: Wait for containers to be ready
         run: |
           echo "Waiting for app container..."
-          timeout 60 bash -c "until docker compose exec -T app php -v > /dev/null 2>&1; do sleep 2; done"
+          timeout 60 bash -c "until docker compose -f docker-compose.prod.yml exec -T app php -v > /dev/null 2>&1; do sleep 2; done"
           echo "App container is ready"
 
       - name: Install dependencies (if cache miss)
         run: |
-          docker compose exec -T app composer install --no-interaction --prefer-dist --no-dev
-          docker compose exec -T app npm install
+          docker compose -f docker-compose.prod.yml exec -T app composer install --no-interaction --prefer-dist --no-dev
+          docker compose -f docker-compose.prod.yml exec -T app npm install
 
       - name: Setup environment for production
         run: |
-          docker compose exec -T app cp .env.example .env
-          docker compose exec -T app php artisan key:generate
-          docker compose exec -T app bash -c "sed -i 's|^APP_URL=.*|APP_URL=${{ secrets.APP_URL || 'https://core.fariz.dev' }}|' .env"
+          docker compose -f docker-compose.prod.yml exec -T app cp .env.example .env
+          docker compose -f docker-compose.prod.yml exec -T app php artisan key:generate
+          docker compose -f docker-compose.prod.yml exec -T app bash -c "sed -i 's|^APP_URL=.*|APP_URL=${{ secrets.APP_URL || 'https://core.fariz.dev' }}|' .env"
 
       - name: Generate Wayfinder routes
-        run: docker compose exec -T app php artisan wayfinder:generate --with-form
+        run: docker compose -f docker-compose.prod.yml exec -T app php artisan wayfinder:generate --with-form
 
       - name: Build assets
-        run: docker compose exec -T app npm run build
+        run: docker compose -f docker-compose.prod.yml exec -T app npm run build
 
       - name: Stop Docker containers
         if: always()
-        run: docker compose down -v
+        run: docker compose -f docker-compose.prod.yml down -v
 
       - name: Commit and Push to production branch
         run: |
