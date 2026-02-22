@@ -1,104 +1,204 @@
-# Production Dockerfile for Laravel with Octane
+# Production Dockerfile for Laravel with Octane + RoadRunner
 # Multi-stage build for optimized image size
 
+# ============================================================
+# BUILDER STAGE - Compiles assets and installs dependencies
+# ============================================================
 FROM ubuntu:24.04 AS builder
 
-LABEL maintainer="Fariz"
+# Build-time arguments
+ARG PHP_VERSION=8.4
+ARG TZ=Asia/Jakarta
+ARG NODE_MAJOR=24
 
-ENV DEBIAN_FRONTEND=noninteractive
-ENV TZ=Asia/Jakarta
+# Environment variables
+ENV DEBIAN_FRONTEND=noninteractive \
+    TZ=${TZ}
+
+# Metadata
+LABEL maintainer="Fariz" \
+      org.opencontainers.image.title="Laravel Octane (RoadRunner)" \
+      org.opencontainers.image.description="Production-ready Laravel with RoadRunner" \
+      org.opencontainers.image.source=https://github.com/FarizInk/soul
 
 # Install system dependencies
 RUN apt-get update && apt-get upgrade -y \
     && mkdir -p /etc/apt/keyrings \
-    && apt-get install -y gnupg gosu curl ca-certificates zip unzip git \
-    && curl -sS 'https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xb8dc7e53946656efbce4c1dd71daeaab4ad4cab6' | gpg --dearmor | tee /etc/apt/keyrings/ppa_ondrej_php.gpg > /dev/null \
-    && echo "deb [signed-by=/etc/apt/keyrings/ppa_ondrej_php.gpg] https://ppa.launchpadcontent.net/ondrej/php/ubuntu noble main" > /etc/apt/sources.list.d/ppa_ondrej_php.list \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        gnupg \
+        gosu \
+        git \
+        unzip \
+        zip \
+    && curl -sS 'https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xb8dc7e53946656efbce4c1dd71daeaab4ad4cab6' \
+        | gpg --dearmor | tee /etc/apt/keyrings/ppa_ondrej_php.gpg >/dev/null \
+    && echo "deb [signed-by=/etc/apt/keyrings/ppa_ondrej_php.gpg] https://ppa.launchpadcontent.net/ondrej/php/ubuntu noble main" \
+        > /etc/apt/sources.list.d/ppa_ondrej_php.list \
+    && curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key \
+        | gpg --dearmor | tee /etc/apt/keyrings/nodesource.gpg >/dev/null \
+    && echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_${NODE_MAJOR}.x nodistro main" \
+        > /etc/apt/sources.list.d/nodesource.list \
     && apt-get update \
-    && apt-get install -y php8.4-cli php8.4-dev \
-       php8.4-mysql php8.4-mbstring \
-       php8.4-xml php8.4-zip php8.4-bcmath php8.4-soap \
-       php8.4-intl php8.4-readline php8.4-curl php8.4-gd \
-       php8.4-redis php8.4-memcached \
-    && curl -sLS https://getcomposer.org/installer | php -- --install-dir=/usr/bin/ --filename=composer \
-    && curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg \
-    && echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_24.x nodistro main" > /etc/apt/sources.list.d/nodesource.list \
-    && apt-get update \
-    && apt-get install -y nodejs \
-    && npm install -g bun \
+    && apt-get install -y --no-install-recommends \
+        php${PHP_VERSION}-cli \
+        php${PHP_VERSION}-dev \
+        php${PHP_VERSION}-bcmath \
+        php${PHP_VERSION}-curl \
+        php${PHP_VERSION}-gd \
+        php${PHP_VERSION}-intl \
+        php${PHP_VERSION}-mbstring \
+        php${PHP_VERSION}-mysql \
+        php${PHP_VERSION}-readline \
+        php${PHP_VERSION}-redis \
+        php${PHP_VERSION}-xml \
+        php${PHP_VERSION}-zip \
+        nodejs \
+    && curl -sLS https://getcomposer.org/installer | php -- --install-dir=/usr/bin --filename=composer \
+    && curl -fsSL https://bun.sh/install | BUN_INSTALL=/usr bash \
+    && apt-get -y autoremove \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
 WORKDIR /var/www/html
 
-# Copy composer files and install dependencies
-COPY composer.json composer.lock ./
-RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+# Install composer dependencies first (better layer caching)
+COPY --link composer.json composer.lock ./
+RUN composer install \
+    --no-dev \
+    --no-interaction \
+    --no-ansi \
+    --no-progress \
+    --no-scripts \
+    --audit \
+    --optimize-autoloader
 
-# Copy package files and build frontend
-COPY package.json bun.lock ./
+# Install node dependencies and build assets
+COPY --link package.json bun.lock ./
 RUN bun install --frozen-lockfile
-COPY . .
+
+# Copy application files
+COPY --link . .
+
+# Build frontend assets
 RUN bun run build
 
-# Remove development files
-RUN rm -rf node_modules .git tests resources/js resources/ts resources/css vite.config.ts tsconfig.json eslint.config.js \
-    && composer dump-autoload --optimize
+# Remove development files to minimize image size
+RUN rm -rf \
+    node_modules \
+    .git \
+    tests \
+    resources/js \
+    resources/ts \
+    resources/css \
+    vite.config.ts \
+    tsconfig.json \
+    eslint.config.js \
+    .gitignore \
+    .dockerignore \
+    README.md \
+    CHANGELOG.md \
+    && composer dump-autoload --optimize --classmap-authoritative
 
-# Production stage
+# ============================================================
+# PRODUCTION STAGE - Minimal runtime image
+# ============================================================
 FROM ubuntu:24.04
 
-LABEL maintainer="Fariz"
+# Build-time arguments
+ARG PHP_VERSION=8.4
+ARG TZ=Asia/Jakarta
+ARG USER_ID=1000
+ARG GROUP_ID=1000
 
-ENV DEBIAN_FRONTEND=noninteractive
-ENV TZ=Asia/Jakarta
-ENV APP_ENV=production
-ENV OCTANE_SERVER=roadrunner
+# Environment variables
+ENV DEBIAN_FRONTEND=noninteractive \
+    TZ=${TZ} \
+    APP_ENV=production \
+    APP_DEBUG=false \
+    OCTANE_SERVER=roadrunner \
+    LOG_CHANNEL=stderr \
+    LOG_LEVEL=warning
 
-RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
+# Metadata
+LABEL maintainer="Fariz" \
+      org.opencontainers.image.title="Laravel Octane (RoadRunner)" \
+      org.opencontainers.image.description="Production-ready Laravel with RoadRunner"
 
-RUN apt-get update && apt-get upgrade -y \
+# Set timezone
+RUN ln -snf /usr/share/zoneinfo/${TZ} /etc/localtime \
+    && echo ${TZ} >/etc/timezone
+
+# Install runtime dependencies only
+RUN apt-get update \
+    && apt-get upgrade -y \
     && mkdir -p /etc/apt/keyrings \
-    && apt-get install -y gnupg gosu curl ca-certificates zip unzip git supervisor libcap2-bin \
-    && curl -sS 'https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xb8dc7e53946656efbce4c1dd71daeaab4ad4cab6' | gpg --dearmor | tee /etc/apt/keyrings/ppa_ondrej_php.gpg > /dev/null \
-    && echo "deb [signed-by=/etc/apt/keyrings/ppa_ondrej_php.gpg] https://ppa.launchpadcontent.net/ondrej/php/ubuntu noble main" > /etc/apt/sources.list.d/ppa_ondrej_php.list \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        gnupg \
+        gosu \
+        libcap2-bin \
+        zip \
+    && curl -sS 'https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xb8dc7e53946656efbce4c1dd71daeaab4ad4cab6' \
+        | gpg --dearmor | tee /etc/apt/keyrings/ppa_ondrej_php.gpg >/dev/null \
+    && echo "deb [signed-by=/etc/apt/keyrings/ppa_ondrej_php.gpg] https://ppa.launchpadcontent.net/ondrej/php/ubuntu noble main" \
+        > /etc/apt/sources.list.d/ppa_ondrej_php.list \
     && apt-get update \
-    && apt-get install -y php8.4-cli php8.4-fpm \
-       php8.4-mysql php8.4-mbstring \
-       php8.4-xml php8.4-zip php8.4-bcmath php8.4-soap \
-       php8.4-intl php8.4-readline php8.4-curl php8.4-gd \
-       php8.4-redis php8.4-memcached \
-    && curl -sLS https://getcomposer.org/installer | php -- --install-dir=/usr/bin/ --filename=composer \
+    && apt-get install -y --no-install-recommends \
+        php${PHP_VERSION}-cli \
+        php${PHP_VERSION}-bcmath \
+        php${PHP_VERSION}-curl \
+        php${PHP_VERSION}-gd \
+        php${PHP_VERSION}-intl \
+        php${PHP_VERSION}-mbstring \
+        php${PHP_VERSION}-mysql \
+        php${PHP_VERSION}-readline \
+        php${PHP_VERSION}-redis \
+        php${PHP_VERSION}-xml \
+        php${PHP_VERSION}-zip \
+    && curl -sLS https://getcomposer.org/installer | php -- --install-dir=/usr/bin --filename=composer \
+    && apt-get -y autoremove \
     && apt-get clean \
-    && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+    && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* \
+    && rm -rf /usr/share/doc /usr/share/man
 
 WORKDIR /var/www/html
 
-# Allow PHP to bind to port 80
-RUN setcap "cap_net_bind_service=+ep" /usr/bin/php8.4
+# Allow PHP to bind to privileged ports (<1024)
+RUN setcap "cap_net_bind_service=+ep" /usr/bin/php${PHP_VERSION}
 
-# Create user
-RUN groupadd --force -g 1000 app \
-    && useradd -ms /bin/bash --no-user-group -g app -u 1001 app \
-    && mkdir -p /var/www/html/storage /var/www/html/bootstrap/cache \
-    && chown -R app:app /var/www/html
+# Create application user (use --no-log-init to avoid issues with existing UID)
+RUN groupadd --force -g ${GROUP_ID} app \
+    && useradd -ms /bin/bash --no-log-init --no-user-group -g ${GROUP_ID} -u ${USER_ID} app
 
 # Copy application from builder
 COPY --from=builder --chown=app:app /var/www/html /var/www/html
 
-# Install RoadRunner binary
+# Copy RoadRunner configuration
 COPY --chown=app:app docker/octane/rr.yaml .rr.yaml
+
+# Install RoadRunner binary
 RUN vendor/bin/rr get-binary --location /usr/local/bin/rr
 
-# Create directories
-RUN mkdir -p storage/framework/{sessions,views,cache} \
+# Create and set permissions for Laravel directories
+RUN mkdir -p \
+    storage/framework/{sessions,views,cache} \
     storage/logs \
     bootstrap/cache \
-    && chown -R app:app storage bootstrap/cache
+    && chown -R app:app storage bootstrap/cache \
+    && chmod -R 775 storage bootstrap/cache
 
+# Switch to application user
 USER app
 
-EXPOSE 80/tcp
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+    CMD php -r "file_get_contents('http://127.0.0.1:80/health', false, stream_context_set_default(['http'=>['timeout'=>1]]));" || exit 1
 
-# Start Octane with RoadRunner
-CMD ["php", "artisan", "octane:start", "--server=roadrunner", "--host=0.0.0.0", "--port=80", "--no-tls"]
+# Expose application port
+EXPOSE 8000
+
+# Start RoadRunner with Laravel Octane
+CMD ["php", "artisan", "octane:start", "--server=roadrunner", "--host=0.0.0.0", "--port=8000", "--no-tls", "--workers=4", "--max-requests=500"]
