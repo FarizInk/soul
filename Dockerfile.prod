@@ -179,8 +179,13 @@ COPY --from=builder --chown=app:app /var/www/html /var/www/html
 # Copy RoadRunner configuration
 COPY --chown=app:app docker/octane/rr.yaml .rr.yaml
 
-# Install RoadRunner binary
-RUN vendor/bin/rr get-binary --location /usr/local/bin/rr
+# Install RoadRunner binary (download directly from GitHub)
+RUN ARCH=$(uname -m) && \
+    if [ "$ARCH" = "x86_64" ]; then RR_ARCH="amd64"; \
+    elif [ "$ARCH" = "aarch64" ]; then RR_ARCH="arm64"; \
+    else RR_ARCH="$ARCH"; fi && \
+    curl -sSL https://github.com/roadrunner-server/roadrunner/releases/latest/download/roadrunner-linux-${RR_ARCH} -o /usr/local/bin/rr && \
+    chmod +x /usr/local/bin/rr
 
 # Create and set permissions for Laravel directories
 RUN mkdir -p \
