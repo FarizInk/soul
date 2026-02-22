@@ -15,8 +15,8 @@ export default defineConfig({
         }),
         tailwindcss(),
         wayfinder({
-            formVariants: false,
-            // Don't run wayfinder:generate during build - it's handled by GitHub Actions
+            formVariants: true,
+            command: "./mayo artisan wayfinder:generate --with-form",
         }),
         vue({
             template: {
