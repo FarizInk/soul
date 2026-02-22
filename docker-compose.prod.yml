@@ -3,7 +3,7 @@
 
 services:
   app:
-    image: ghcr.io/tungau/soul:latest
+    image: ghcr.io/farizink/soul:latest
     container_name: soul-app
     restart: unless-stopped
     ports:
@@ -75,7 +75,7 @@ volumes:
 
 # Optional: Uncomment below if you need Queue Worker (only if you have Jobs)
 #  queue-worker:
-#    image: ghcr.io/tungau/soul:latest
+#    image: ghcr.io/farizink/soul:latest
 #    container_name: soul-queue-worker
 #    restart: unless-stopped
 #    command: php artisan queue:work --tries=3 --timeout=90 --sleep=3 --max-jobs=1000
@@ -92,7 +92,7 @@ volumes:
 
 # Optional: Uncomment below if you need Scheduler (for automated backups)
 #  scheduler:
-#    image: ghcr.io/tungau/soul:latest
+#    image: ghcr.io/farizink/soul:latest
 #    container_name: soul-scheduler
 #    restart: unless-stopped
 #    command: |
