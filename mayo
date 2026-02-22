@@ -230,35 +230,48 @@ case "$COMMAND" in
     update)
         echo "Updating project to latest version..."
         echo ""
-        
-        echo "→ Pulling latest code..."
-        git pull
-        
-        echo "→ Rebuilding Docker images..."
-        docker compose -f "$COMPOSE_FILE" build
-        
-        echo "→ Restarting containers..."
-        docker compose -f "$COMPOSE_FILE" up -d
-        
+
+        if [ "$APP_ENV" = "production" ] || [ "$APP_ENV" = "prod" ]; then
+            echo "→ Production mode: Pulling latest code..."
+            git pull
+
+            echo "→ Pulling latest Docker image from GHCR..."
+            docker compose -f "$COMPOSE_FILE" pull
+
+            echo "→ Recreating containers with new image..."
+            docker compose -f "$COMPOSE_FILE" up -d --force-recreate
+        else
+            echo "→ Development mode: Pulling latest code..."
+            git pull
+
+            echo "→ Rebuilding Docker images..."
+            docker compose -f "$COMPOSE_FILE" build
+
+            echo "→ Restarting containers..."
+            docker compose -f "$COMPOSE_FILE" up -d
+        fi
+
         echo "→ Running migrations..."
         docker compose -f "$COMPOSE_FILE" exec -T app php artisan migrate --force
-        
+
         echo "→ Clearing caches..."
         docker compose -f "$COMPOSE_FILE" exec -T app php artisan cache:clear
         docker compose -f "$COMPOSE_FILE" exec -T app php artisan config:clear
         docker compose -f "$COMPOSE_FILE" exec -T app php artisan route:clear
         docker compose -f "$COMPOSE_FILE" exec -T app php artisan view:clear
-        
-        if git diff HEAD@{1} HEAD --name-only 2>/dev/null | grep -q "composer.lock"; then
-            echo "→ Updating composer dependencies..."
-            docker compose -f "$COMPOSE_FILE" exec -T app composer install --no-dev --optimize-autoloader
+
+        if [ "$APP_ENV" = "dev" ]; then
+            if git diff HEAD@{1} HEAD --name-only 2>/dev/null | grep -q "composer.lock"; then
+                echo "→ Updating composer dependencies..."
+                docker compose -f "$COMPOSE_FILE" exec -T app composer install
+            fi
+
+            if git diff HEAD@{1} HEAD --name-only 2>/dev/null | grep -q "package-lock.json"; then
+                echo "→ Updating npm dependencies..."
+                docker compose -f "$COMPOSE_FILE" exec -T app npm ci
+            fi
         fi
-        
-        if git diff HEAD@{1} HEAD --name-only 2>/dev/null | grep -q "package-lock.json"; then
-            echo "→ Updating npm dependencies..."
-            docker compose -f "$COMPOSE_FILE" exec -T app npm ci
-        fi
-        
+
         echo ""
         echo "✓ Update completed!"
         ;;
