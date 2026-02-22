@@ -23,8 +23,6 @@ http:
   headers:
     response:
       "X-Powered-By": "Laravel Octane"
-  fcgi:
-    - address: "unix://var/run/php-fpm.sock"
 
 logs:
   mode: production
