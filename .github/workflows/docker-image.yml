@@ -136,4 +136,4 @@ jobs:
             -e APP_ENV=production \
             -e APP_KEY=base64:test-key-for-github-actions-only \
             "$IMAGE_TAG" \
-            artisan --version
+            php artisan --version
