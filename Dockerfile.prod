@@ -184,7 +184,7 @@ RUN ARCH=$(uname -m) && \
     if [ "$ARCH" = "x86_64" ]; then RR_ARCH="amd64"; \
     elif [ "$ARCH" = "aarch64" ]; then RR_ARCH="arm64"; \
     else RR_ARCH="$ARCH"; fi && \
-    curl -sSL https://github.com/roadrunner-server/roadrunner/releases/latest/download/roadrunner-linux-${RR_ARCH} -o /usr/local/bin/rr && \
+    curl -sSL https://github.com/roadrunner-server/roadrunner/releases/latest/download/rr-linux-${RR_ARCH} -o /usr/local/bin/rr && \
     chmod +x /usr/local/bin/rr
 
 # Create and set permissions for Laravel directories
