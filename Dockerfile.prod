@@ -79,7 +79,7 @@ RUN setcap "cap_net_bind_service=+ep" /usr/bin/php8.5
 
 # Create user
 RUN groupadd --force -g 1000 app \
-    && useradd -ms /bin/bash --no-user-group -g app -u 1000 app \
+    && useradd -ms /bin/bash --no-user-group -g app -u 1001 app \
     && mkdir -p /var/www/html/storage /var/www/html/bootstrap/cache \
     && chown -R app:app /var/www/html
 
