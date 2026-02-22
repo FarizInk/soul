@@ -11,6 +11,8 @@ services:
     env_file:
       - .env
     volumes:
+      # Mount env file for configuration
+      - ./.env:/var/www/html/.env
       # Mount storage folder for persistent data
       - ./storage:/var/www/html/storage
       # Mount backup folder for import/export (shared host/container)
