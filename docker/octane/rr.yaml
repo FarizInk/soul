@@ -1,0 +1,57 @@
+# RoadRunner Configuration for Laravel Octane Production
+
+version: "3.0"
+
+server:
+  command: "php /var/www/html/artisan octane:roadrunner"
+  env:
+    - APP_ENV: production
+    - LARAVEL_OCTANE: 1
+
+http:
+  address: 0.0.0.0:80
+  pool:
+    num_workers: 4
+    max_jobs: 1000
+  middleware:
+    - "static"
+    - "gzip"
+    - "headers"
+  static:
+    dir: "/var/www/html/public"
+    forbid: [".php", ".htaccess"]
+  headers:
+    response:
+      "X-Powered-By": "Laravel Octane"
+  fcgi:
+    - address: "unix://var/run/php-fpm.sock"
+
+logs:
+  mode: production
+  level: warning
+  encoding: json
+  channels:
+    http:
+      level: info
+    server:
+      level: warning
+    relay:
+      level: warning
+
+reload:
+  interval: 1s
+  patterns: [ ".env", "config/**/*.php", "routes/**/*.php" ]
+  services:
+    http:
+      - "routes"
+      - "config"
+      - "app"
+      - "bootstrap"
+      - ".env"
+
+services:
+  http:
+    command: "php /var/www/html/artisan octane:roadrunner --rpc"
+    process_num: 4
+    exec_timeout: 0
+    restart_sec: 5

@@ -1,0 +1,113 @@
+# Production Docker Compose for VPS Deployment
+# Usage: docker-compose -f docker-compose.prod.yml up -d
+
+services:
+  app:
+    image: ghcr.io/tungau/soul:latest
+    container_name: soul-app
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-80}:80"
+    env_file:
+      - .env
+    volumes:
+      # Mount storage folder for persistent data
+      - ./storage:/var/www/html/storage
+      # Mount backup folder for import/export (shared host/container)
+      - ./backup:/var/www/html/backup
+    networks:
+      - soul-network
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  mysql:
+    image: mysql:8.0
+    container_name: soul-mysql
+    restart: unless-stopped
+    ports:
+      - "${FORWARD_DB_PORT:-3307}:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:-secret}"
+      MYSQL_DATABASE: "${DB_DATABASE:-fariz}"
+      MYSQL_USER: "${DB_USERNAME:-fariz}"
+      MYSQL_PASSWORD: "${DB_PASSWORD:-secret}"
+      MYSQL_ALLOW_EMPTY_PASSWORD: "no"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - soul-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+networks:
+  soul-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
+    driver: local
+
+# Optional: Uncomment below if you need Redis
+#  redis:
+#    image: redis:7-alpine
+#    container_name: soul-redis
+#    restart: unless-stopped
+#    ports:
+#      - "${FORWARD_REDIS_PORT:-6380}:6379"
+#    volumes:
+#      - redis-data:/data
+#    networks:
+#      - soul-network
+#    healthcheck:
+#      test: ["CMD", "redis-cli", "ping"]
+#      interval: 10s
+#      timeout: 3s
+#      retries: 3
+#
+# volumes:
+#   redis-data:
+#     driver: local
+
+# Optional: Uncomment below if you need Queue Worker (only if you have Jobs)
+#  queue-worker:
+#    image: ghcr.io/tungau/soul:latest
+#    container_name: soul-queue-worker
+#    restart: unless-stopped
+#    command: php artisan queue:work --tries=3 --timeout=90 --sleep=3 --max-jobs=1000
+#    env_file:
+#      - .env
+#    volumes:
+#      - ./storage:/var/www/html/storage
+#      - ./backup:/var/www/html/backup
+#    networks:
+#      - soul-network
+#    depends_on:
+#      - mysql
+#      - redis
+
+# Optional: Uncomment below if you need Scheduler (for automated backups)
+#  scheduler:
+#    image: ghcr.io/tungau/soul:latest
+#    container_name: soul-scheduler
+#    restart: unless-stopped
+#    command: |
+#      sh -c "
+#      while true; do
+#        php artisan schedule:run --verbose --no-interaction &
+#        sleep 60
+#      done
+#      "
+#    env_file:
+#      - .env
+#    volumes:
+#      - ./storage:/var/www/html/storage
+#      - ./backup:/var/www/html/backup
+#    networks:
+#      - soul-network
+#    depends_on:
+#      - mysql

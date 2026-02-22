@@ -7,9 +7,7 @@ npm-debug.log
 README.md
 CHANGELOG.md
 docker-compose.yml
-docker-compose.prod.yml
 Dockerfile.prod
-deploy.sh
 .editorconfig
 .idea
 .vscode
