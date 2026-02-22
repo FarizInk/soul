@@ -206,7 +206,7 @@ USER app
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD php -r "file_get_contents('http://127.0.0.1:80/health', false, stream_context_set_default(['http'=>['timeout'=>1]]));" || exit 1
+    CMD php -r "file_get_contents('http://127.0.0.1:8000/health', false, stream_context_set_default(['http'=>['timeout'=>1]]));" || exit 1
 
 # Expose application port
 EXPOSE 8000
