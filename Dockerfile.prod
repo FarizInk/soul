@@ -36,7 +36,7 @@ COPY composer.json composer.lock ./
 RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress --with=spiral/roadrunner-cli,spiral/roadrunner-runner,spiral/roadrunner-broadcast,spiral/roadrunner-cache,spiral/roadrunner-jobs,spiral/roadrunner-kv,spiral/roadrunner-temporary
 
 # Copy package files and build frontend
-COPY package.json bun.lockb ./
+COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 COPY . .
 RUN bun run build
