@@ -33,11 +33,11 @@ jobs:
         run: |
           cp .env.example .env
           php artisan key:generate
+          # Set production APP_URL for wayfinder and asset generation
+          sed -i 's|^APP_URL=.*|APP_URL=${{ secrets.APP_URL || 'https://core.fariz.dev' }}|' .env
 
       - name: Generate Wayfinder routes
         run: php artisan wayfinder:generate
-        env:
-          APP_URL: ${{ secrets.APP_URL || 'https://core.fariz.dev' }}
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -49,8 +49,6 @@ jobs:
 
       - name: Build assets
         run: bun run build
-        env:
-          APP_URL: ${{ secrets.APP_URL || 'https://core.fariz.dev' }}
 
       - name: Commit and Push to production branch
         run: |
@@ -63,6 +61,9 @@ jobs:
           # Reset production branch to match main exactly (ignore any conflicts)
           git checkout -b production origin/main 2>/dev/null || git checkout production
           git reset --hard origin/main
+
+          # Build assets again after reset (to ensure they're in the working directory)
+          bun run build
 
           # Temporarily unignore public/build for production
           sed -i '/public\/build/d' .gitignore

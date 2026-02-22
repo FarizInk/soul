@@ -10,12 +10,14 @@ export default defineConfig({
             input: ['resources/js/app.ts'],
             ssr: 'resources/js/ssr.ts',
             refresh: true,
+            // Explicitly set build directory for production
+            buildDirectory: 'build',
         }),
         tailwindcss(),
-        // wayfinder({
-        //     formVariants: false,
-        //     command: './vendor/bin/sail artisan wayfinder:generate',
-        // }),
+        wayfinder({
+            formVariants: false,
+            // Don't run wayfinder:generate during build - it's handled by GitHub Actions
+        }),
         vue({
             template: {
                 transformAssetUrls: {
@@ -34,6 +36,6 @@ export default defineConfig({
             host: 'localhost',
         },
     },
-    // Use relative paths for assets to work with both HTTP and HTTPS
-    base: process.env.NODE_ENV === 'production' ? '/' : '/',
+    // Set base to /build/ for production assets
+    base: '/build/',
 });
