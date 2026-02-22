@@ -37,5 +37,5 @@ export default defineConfig({
         },
     },
     // Set base to /build/ for production assets
-    base: '/build/',
+    // base: '/build/',
 });
