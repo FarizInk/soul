@@ -33,7 +33,9 @@ WORKDIR /var/www/html
 
 # Copy composer files and install dependencies
 COPY composer.json composer.lock ./
-RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress --with=spiral/roadrunner-cli,spiral/roadrunner-runner,spiral/roadrunner-broadcast,spiral/roadrunner-cache,spiral/roadrunner-jobs,spiral/roadrunner-kv,spiral/roadrunner-temporary
+# Add RoadRunner packages first, then install without dev
+RUN composer require spiral/roadrunner-cli spiral/roadrunner-runner spiral/roadrunner-broadcast spiral/roadrunner-cache spiral/roadrunner-jobs spiral/roadrunner-kv spiral/roadrunner-temporary --no-interaction --no-progress \
+    && composer install --no-dev --optimize-autoloader --no-interaction --no-progress
 
 # Copy package files and build frontend
 COPY package.json bun.lock ./
