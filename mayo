@@ -189,9 +189,16 @@ case "$COMMAND" in
         ;;
 
     artisan)
-        ensure_running
-        ACTUAL_CONTAINER=$(get_container_name "$APP_CONTAINER")
-        docker exec $TTY "$ACTUAL_CONTAINER" php artisan "$@"
+        # Check if docker is available and containers are running
+        if docker compose -f "$COMPOSE_FILE" ps &>/dev/null && \
+           ACTUAL_CONTAINER=$(get_container_name "$APP_CONTAINER") && \
+           [ -n "$ACTUAL_CONTAINER" ]; then
+            # Docker is available, use it
+            docker exec $TTY "$ACTUAL_CONTAINER" php artisan "$@"
+        else
+            # Docker not available, fallback to native php
+            php artisan "$@"
+        fi
         ;;
 
     mysql)
@@ -269,21 +276,42 @@ case "$COMMAND" in
         ;;
 
     test)
-        ensure_running
-        ACTUAL_CONTAINER=$(get_container_name "$APP_CONTAINER")
-        docker exec $TTY "$ACTUAL_CONTAINER" php artisan test "$@"
+        # Check if docker is available and containers are running
+        if docker compose -f "$COMPOSE_FILE" ps &>/dev/null && \
+           ACTUAL_CONTAINER=$(get_container_name "$APP_CONTAINER") && \
+           [ -n "$ACTUAL_CONTAINER" ]; then
+            # Docker is available, use it
+            docker exec $TTY "$ACTUAL_CONTAINER" php artisan test "$@"
+        else
+            # Docker not available, fallback to native php
+            php artisan test "$@"
+        fi
         ;;
 
     npm)
-        ensure_running
-        ACTUAL_CONTAINER=$(get_container_name "$APP_CONTAINER")
-        docker exec $TTY "$ACTUAL_CONTAINER" npm "$@"
+        # Check if docker is available and containers are running
+        if docker compose -f "$COMPOSE_FILE" ps &>/dev/null && \
+           ACTUAL_CONTAINER=$(get_container_name "$APP_CONTAINER") && \
+           [ -n "$ACTUAL_CONTAINER" ]; then
+            # Docker is available, use it
+            docker exec $TTY "$ACTUAL_CONTAINER" npm "$@"
+        else
+            # Docker not available, fallback to native npm
+            npm "$@"
+        fi
         ;;
 
     composer)
-        ensure_running
-        ACTUAL_CONTAINER=$(get_container_name "$APP_CONTAINER")
-        docker exec $TTY "$ACTUAL_CONTAINER" composer "$@"
+        # Check if docker is available and containers are running
+        if docker compose -f "$COMPOSE_FILE" ps &>/dev/null && \
+           ACTUAL_CONTAINER=$(get_container_name "$APP_CONTAINER") && \
+           [ -n "$ACTUAL_CONTAINER" ]; then
+            # Docker is available, use it
+            docker exec $TTY "$ACTUAL_CONTAINER" composer "$@"
+        else
+            # Docker not available, fallback to native composer
+            composer "$@"
+        fi
         ;;
 
     logs)
