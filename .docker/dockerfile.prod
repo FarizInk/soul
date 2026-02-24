@@ -26,6 +26,5 @@ RUN groupadd --force -g $DOCKER_PGID $DOCKER_USER \
 
 EXPOSE 80/tcp
 
-# Use dokar-php's built-in entrypoint
-ENTRYPOINT ["/usr/local/bin/entrypoint"]
-CMD ["octane"]
+# Use dokar-php's default /runner.sh which handles Octane startup
+# DOCKER_ENV=production will be set to trigger production mode
