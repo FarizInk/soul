@@ -248,11 +248,11 @@ case "$COMMAND" in
         echo ""
 
         if [ "$APP_ENV" = "production" ] || [ "$APP_ENV" = "prod" ]; then
-            echo "→ Production mode: Pulling latest code..."
-            git pull
+            echo "→ Production mode: Pulling latest image from GHCR..."
+            docker compose -f "$COMPOSE_FILE" pull
 
-            echo "→ Rebuilding and starting containers..."
-            docker compose -f "$COMPOSE_FILE" up -d --build --force-recreate
+            echo "→ Recreating containers with new image..."
+            docker compose -f "$COMPOSE_FILE" up -d --force-recreate
         else
             echo "→ Development mode: Pulling latest code..."
             git pull
