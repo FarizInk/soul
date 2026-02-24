@@ -8,7 +8,7 @@ services:
         container_name: soul-app
         restart: unless-stopped
         ports:
-            - '${APP_PORT:-8000}:8000'
+            - '${APP_PORT:-8000}:80'
         environment:
             DOCKER_ENV: 'production'
             DOCKER_WORKERS: '${DOCKER_WORKERS:-auto}'

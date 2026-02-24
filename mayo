@@ -271,10 +271,10 @@ case "$COMMAND" in
         docker compose -f "$COMPOSE_FILE" exec -T "$APP_SERVICE" php artisan migrate --force
 
         echo "→ Clearing caches..."
-        docker compose -f "$COMPOSE_FILE" exec -T "$APP_SERVICE" php artisan cache:clear
-        docker compose -f "$COMPOSE_FILE" exec -T "$APP_SERVICE" php artisan config:clear
-        docker compose -f "$COMPOSE_FILE" exec -T "$APP_SERVICE" php artisan route:clear
-        docker compose -f "$COMPOSE_FILE" exec -T "$APP_SERVICE" php artisan view:clear
+        docker compose -f "$COMPOSE_FILE" exec -T "$APP_SERVICE" php artisan cache:clear || true
+        docker compose -f "$COMPOSE_FILE" exec -T "$APP_SERVICE" php artisan config:clear || true
+        docker compose -f "$COMPOSE_FILE" exec -T "$APP_SERVICE" php artisan route:clear || true
+        docker compose -f "$COMPOSE_FILE" exec -T "$APP_SERVICE" php artisan view:clear || true
 
         if [ "$APP_ENV" = "dev" ]; then
             if git diff HEAD@{1} HEAD --name-only 2>/dev/null | grep -q "composer.lock"; then
