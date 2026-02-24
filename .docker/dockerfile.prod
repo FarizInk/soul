@@ -12,6 +12,9 @@ ENV DEBIAN_FRONTEND=noninteractive
 ENV TZ=Asia/Jakarta
 ENV DOCKER_ENV=production
 ENV DOCKER_WORKERS=auto
+ENV APP_ENV=production
+ENV APP_DEBUG=false
+ENV OCTANE_SERVER=swoole
 
 # Install additional packages for production
 RUN apt update \
@@ -23,6 +26,21 @@ RUN apt update \
 RUN groupadd --force -g $DOCKER_PGID $DOCKER_USER \
     && useradd -ms /bin/bash --no-user-group -g $DOCKER_PGID -o -u $DOCKER_PUID $DOCKER_USER \
     && git config --global --add safe.directory /var/www
+
+# Copy application files
+COPY --chown=$DOCKER_USER:$DOCKER_PGID . /var/www/
+
+# Install composer dependencies (production only)
+RUN composer install --no-dev --no-interaction --no-progress --optimize-autoloader
+
+# Build frontend assets (if package.json exists)
+RUN if [ -f package.json ]; then \
+        npm install && npm run build && rm -rf node_modules; \
+    fi
+
+# Set permissions
+RUN chown -R $DOCKER_USER:$DOCKER_PGID /var/www \
+    && chmod -R 755 /var/www
 
 EXPOSE 80/tcp
 
