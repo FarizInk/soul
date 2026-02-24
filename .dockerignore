@@ -1,19 +1,47 @@
+# Dependencies
 node_modules
+
+# NPM logs
 npm-debug.log
+yarn-error.log
+
+# Git
 .git
 .gitignore
-.env.example
-.env.backup
-README.md
-CHANGELOG.md
+
+# Environment (secrets should not be in image)
+.env
+.env.*
+!.env.example
+
+# Docker files (not needed in image)
 docker-compose.yml
-Dockerfile.prod
+docker-compose.prod.yml
+Dockerfile
+
+# IDE
 .editorconfig
 .idea
 .vscode
+
+# Documentation
+README.md
+CHANGELOG.md
+LICENSE
+
+# Logs
 *.log
-storage/logs/*
-storage/framework/cache/*
-storage/framework/sessions/*
-storage/framework/views/*
+
+# Local files (development only)
+.env.backup
+.env.production.example
+
+# Storage (mounted as volumes in production)
+storage/
+
+# Generated files (will be built during docker build)
+public/build
+public/hot
+
+# Cache directories
 bootstrap/cache/config.php
