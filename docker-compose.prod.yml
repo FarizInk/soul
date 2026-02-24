@@ -34,12 +34,10 @@ services:
             AWS_BACKUP_ENDPOINT: '${AWS_BACKUP_ENDPOINT:-}'
             AWS_BACKUP_PATH: '${AWS_BACKUP_PATH:-backups}'
         volumes:
-            # Persistent storage for user uploads and app data
-            - storage-app:/var/www/storage/app
-            - Storage-framework-cache:/var/www/storage/framework/cache
-            - storage-framework-sessions:/var/www/storage/framework/sessions
-            - storage-framework-views:/var/www/storage/framework/views
-            - storage-logs:/var/www/storage/logs
+            # Bind mount to local storage folder (outside container)
+            - ./storage:/var/www/storage
+            # Bind mount for local backups
+            - ./backup:/var/www/backup
         networks:
             - backend
         logging:
@@ -60,7 +58,8 @@ services:
         command:
           - |
             mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs storage/app
-            chmod -R 775 storage
+            mkdir -p backup
+            chmod -R 775 storage backup
             exec /runner.sh
 
     mysql:
@@ -97,14 +96,4 @@ networks:
 
 volumes:
     mysql-prod-data:
-        driver: local
-    storage-app:
-        driver: local
-    Storage-framework-cache:
-        driver: local
-    storage-framework-sessions:
-        driver: local
-    storage-framework-views:
-        driver: local
-    storage-logs:
         driver: local
