@@ -39,7 +39,7 @@ return [
         'client_id' => env('SPOTIFY_CLIENT_ID'),
         'client_secret' => env('SPOTIFY_CLIENT_SECRET'),
         'redirect_uri' => env('SPOTIFY_REDIRECT_URI'),
-        'scopes' => env('SPOTIFY_SCOPES', 'user-read-private,user-read-currently-playing,user-top-read'),
+        'scopes' => env('SPOTIFY_SCOPES', 'user-read-private,user-read-currently-playing,user-top-read,user-read-playback-state'),
     ],
 
 ];
