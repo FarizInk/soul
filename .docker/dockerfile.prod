@@ -33,6 +33,9 @@ COPY --chown=$DOCKER_USER:$DOCKER_PGID . /var/www/
 # Install composer dependencies (production only)
 RUN composer install --no-dev --no-interaction --no-progress --optimize-autoloader
 
+# Generate Wayfinder routes before building frontend
+RUN php artisan wayfinder:generate
+
 # Build frontend assets (if package.json exists)
 RUN if [ -f package.json ]; then \
         npm install && npm run build && rm -rf node_modules; \
