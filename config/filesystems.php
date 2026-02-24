@@ -9,7 +9,7 @@ return [
     |
     | Here you may specify the default filesystem disk that should be used
     | by the framework. The "local" disk, as well as a variety of cloud
-    | based disks are available to your application for file storage.
+    | based disks are available for your application for file storage.
     |
     */
 
@@ -47,11 +47,25 @@ return [
             'report' => false,
         ],
 
-        'backup' => [
+        'backup_local' => [
             'driver' => 'local',
-            'root' => base_path('backup'),
+            'root' => env('BACKUP_ROOT', base_path('backup')),
             'throw' => false,
             'report' => false,
+        ],
+
+        'backup_s3' => [
+            'driver' => 's3',
+            'key' => env('AWS_BACKUP_ACCESS_KEY_ID', env('AWS_ACCESS_KEY_ID')),
+            'secret' => env('AWS_BACKUP_SECRET_ACCESS_KEY', env('AWS_SECRET_ACCESS_KEY')),
+            'region' => env('AWS_BACKUP_REGION', env('AWS_DEFAULT_REGION', 'us-east-1')),
+            'bucket' => env('AWS_BACKUP_BUCKET'),
+            'url' => env('AWS_BACKUP_URL'),
+            'endpoint' => env('AWS_BACKUP_ENDPOINT'),
+            'use_path_style_endpoint' => env('AWS_BACKUP_USE_PATH_STYLE_ENDPOINT', false),
+            'throw' => false,
+            'report' => false,
+            'path' => env('AWS_BACKUP_PATH', 'backups'),
         ],
 
         's3' => [
@@ -66,7 +80,6 @@ return [
             'throw' => false,
             'report' => false,
         ],
-
     ],
 
     /*

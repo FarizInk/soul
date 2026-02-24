@@ -151,9 +151,10 @@ return [
 
             /*
              * The disk names on which the backups will be stored.
+             * Dynamically select between local and S3 based on BACKUP_DISK env.
              */
             'disks' => [
-                'backup',
+                env('BACKUP_DISK', 'local') === 's3' ? 'backup_s3' : 'backup_local',
             ],
 
             /*

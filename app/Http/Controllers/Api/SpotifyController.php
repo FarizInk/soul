@@ -4,13 +4,82 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Metadata;
+use App\Services\SpotifyService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SpotifyController extends Controller
 {
+    public function __construct(
+        private SpotifyService $spotify
+    ) {}
+
+    public function test(): JsonResponse
+    {
+        return response()->json([
+            'status' => 'ok',
+            'message' => 'Spotify API is working',
+        ]);
+    }
+
+    public function stream()
+    {
+        $response = new StreamedResponse(function () {
+            $startTime = time();
+            $maxDuration = 300; // maksimal 5 menit
+
+            while (true) {
+                // Stop setelah maxDuration
+                if (time() - $startTime > $maxDuration) {
+                    echo "data: " . json_encode(['status' => 'closed']) . "\n\n";
+                    ob_flush();
+                    flush();
+                    break;
+                }
+
+                // Break jika client disconnect
+                if (connection_aborted()) {
+                    break;
+                }
+
+                try {
+                    $track = $this->spotify->getCurrentlyPlaying();
+
+                    $data = [
+                        'status' => $track ? 'playing' : 'idle',
+                        'track' => $track,
+                        'timestamp' => now()->toIso8601String(),
+                    ];
+                } catch (\Throwable $e) {
+                    $data = [
+                        'status' => 'error',
+                        'error' => $e->getMessage(),
+                        'timestamp' => now()->toIso8601String(),
+                    ];
+                }
+
+                // Echo required SSE format: "data: <message>\n\n"
+                echo "data: " . json_encode($data) . "\n\n";
+
+                // Flush buffer to ensure data is sent immediately
+                ob_flush();
+                flush();
+
+                // Poll setiap 3 detik
+                sleep(3);
+            }
+        });
+
+        $response->headers->set('Content-Type', 'text/event-stream');
+        $response->headers->set('Cache-Control', 'no-cache');
+        $response->headers->set('X-Accel-Buffering', 'no'); // Disable Nginx buffering
+
+        return $response;
+    }
+
     private function getSpotifyToken(): ?array
     {
         $metadata = Metadata::where('name', 'spotify-token')->first();
@@ -22,6 +91,7 @@ class SpotifyController extends Controller
                 'expires_in' => 0,
                 'refresh_token' => '',
                 'scope' => '',
+                'expires_at' => null,
             ];
 
             Metadata::create([
@@ -37,9 +107,53 @@ class SpotifyController extends Controller
 
     private function updateSpotifyToken(array $token): void
     {
+        // Add expires_at timestamp
+        if (isset($token['expires_in']) && $token['expires_in'] > 0) {
+            $token['expires_at'] = now()->addSeconds($token['expires_in'])->toIso8601String();
+        }
+
         Metadata::where('name', 'spotify-token')->update([
             'data' => $token,
         ]);
+    }
+
+    private function ensureValidToken(): bool
+    {
+        $token = $this->getSpotifyToken();
+
+        // Check if token exists and has refresh_token
+        if (!$token || empty($token['refresh_token'])) {
+            return false;
+        }
+
+        // Check if token is expired or will expire in next 60 seconds
+        $expiresAt = $token['expires_at'] ?? null;
+        if ($expiresAt && now()->parse($expiresAt)->subSeconds(60)->isFuture()) {
+            // Token is still valid
+            return true;
+        }
+
+        // Token is expired, refresh it
+        try {
+            $response = Http::asForm()->post('https://accounts.spotify.com/api/token', [
+                'grant_type' => 'refresh_token',
+                'refresh_token' => $token['refresh_token'],
+            ])->throw();
+
+            $updatedToken = [
+                'access_token' => $response->json('access_token', ''),
+                'token_type' => $response->json('token_type', ''),
+                'expires_in' => $response->json('expires_in', 0),
+                'refresh_token' => $token['refresh_token'],
+                'scope' => $response->json('scope', ''),
+            ];
+
+            $this->updateSpotifyToken($updatedToken);
+            return true;
+        } catch (\Throwable $e) {
+            // Refresh failed
+            return false;
+        }
     }
 
     public function scopes(): JsonResponse
@@ -50,16 +164,6 @@ class SpotifyController extends Controller
         return response()->json([
             'success' => true,
             'data' => $scopes,
-        ]);
-    }
-
-    public function token(): JsonResponse
-    {
-        $token = $this->getSpotifyToken();
-
-        return response()->json([
-            'success' => true,
-            'data' => $token,
         ]);
     }
 
@@ -109,60 +213,6 @@ class SpotifyController extends Controller
         ]);
     }
 
-    public function callback(Request $request): JsonResponse
-    {
-        $code = $request->query('code');
-        $error = $request->query('error');
-
-        if ($error) {
-            return response()->json([
-                'success' => false,
-                'error' => [
-                    'code' => 'OAUTH_ERROR',
-                    'message' => $error,
-                ],
-            ], 400);
-        }
-
-        if (!$code) {
-            return response()->json([
-                'success' => false,
-                'error' => [
-                    'code' => 'INVALID_CODE',
-                    'message' => 'Authorization code is required',
-                ],
-            ], 400);
-        }
-
-        $clientId = config('services.spotify.client_id');
-        $clientSecret = config('services.spotify.client_secret');
-        $redirectUri = config('services.spotify.redirect_uri');
-
-        $response = Http::asForm()->post('https://accounts.spotify.com/api/token', [
-            'code' => $code,
-            'redirect_uri' => $redirectUri,
-            'grant_type' => 'authorization_code',
-        ])->throw();
-
-        $tokenData = [
-            'access_token' => $response->json('access_token', ''),
-            'token_type' => $response->json('token_type', ''),
-            'expires_in' => $response->json('expires_in', 0),
-            'refresh_token' => $response->json('refresh_token', ''),
-            'scope' => $response->json('scope', ''),
-        ];
-
-        $this->updateSpotifyToken($tokenData);
-
-        return response()->json([
-            'success' => true,
-            'data' => [
-                'message' => 'Token stored successfully',
-                'redirect' => '/api/spotify/token',
-            ],
-        ]);
-    }
-
     public function refresh(): JsonResponse
     {
         $existingToken = $this->getSpotifyToken();
@@ -190,6 +240,7 @@ class SpotifyController extends Controller
             'scope' => $response->json('scope', ''),
         ];
 
+        // Use updateSpotifyToken to set expires_at
         $this->updateSpotifyToken($updatedToken);
 
         return response()->json([
@@ -230,5 +281,48 @@ class SpotifyController extends Controller
             'success' => true,
             'data' => $response->json(),
         ]);
+    }
+
+    public function testStream()
+    {
+        $response = new StreamedResponse(function () {
+            $startTime = time();
+            $maxDuration = 30; // maksimal 30 detik
+
+            while (true) {
+                // Stop setelah 30 detik
+                if (time() - $startTime > $maxDuration) {
+                    echo "data: " . json_encode(['status' => 'closed']) . "\n\n";
+                    ob_flush();
+                    flush();
+                    break;
+                }
+
+                // Break jika client disconnect
+                if (connection_aborted()) {
+                    break;
+                }
+
+                $data = [
+                    'time' => now()->toDateTimeString(),
+                    'memory' => memory_get_usage(true),
+                ];
+
+                // Echo required SSE format: "data: <message>\n\n"
+                echo "data: " . json_encode($data) . "\n\n";
+
+                // Flush buffer
+                ob_flush();
+                flush();
+
+                sleep(2);
+            }
+        });
+
+        $response->headers->set('Content-Type', 'text/event-stream');
+        $response->headers->set('Cache-Control', 'no-cache');
+        $response->headers->set('X-Accel-Buffering', 'no');
+
+        return $response;
     }
 }

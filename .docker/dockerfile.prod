@@ -1,0 +1,31 @@
+FROM ghcr.io/digital-entropy/dokar-php/octane:8.4
+
+LABEL maintainer="Fariz <tungau>"
+
+ARG DOCKER_USER=app
+ARG DOCKER_PUID=1000
+ARG DOCKER_PGID=1000
+
+WORKDIR /var/www
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV TZ=Asia/Jakarta
+ENV DOCKER_ENV=production
+ENV DOCKER_WORKERS=auto
+
+# Install additional packages for production
+RUN apt update \
+    && apt install -y --no-install-recommends ghostscript mysql-client \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* /usr/share/doc/*
+
+# Create user with configurable UID/GID
+RUN groupadd --force -g $DOCKER_PGID $DOCKER_USER \
+    && useradd -ms /bin/bash --no-user-group -g $DOCKER_PGID -o -u $DOCKER_PUID $DOCKER_USER \
+    && git config --global --add safe.directory /var/www
+
+EXPOSE 80/tcp
+
+# Use dokar-php's built-in entrypoint
+ENTRYPOINT ["/usr/local/bin/entrypoint"]
+CMD ["octane"]

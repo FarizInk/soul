@@ -16,13 +16,8 @@ Route::get('health', [HealthController::class, '__invoke'])->name('api.health');
 // API Authentication Routes (public for login)
 Route::post('login', [AuthController::class, 'login'])->name('api.login');
 
-// Spotify OAuth Routes (public endpoints)
-Route::prefix('spotify')->group(function () {
-    Route::get('scopes', [SpotifyController::class, 'scopes'])->name('api.spotify.scopes');
-    Route::get('token', [SpotifyController::class, 'token'])->name('api.spotify.token');
-    Route::post('generate', [SpotifyController::class, 'generate'])->name('api.spotify.generate');
-    Route::get('callback', [SpotifyController::class, 'callback'])->name('api.spotify.callback');
-});
+// Spotify Stream Route (public SSE endpoint)
+Route::get('spotify/stream', [SpotifyController::class, 'stream'])->name('api.spotify.stream');
 
 // Public Notes Routes (with optional auth for admin access)
 Route::middleware([OptionalAuth::class])->prefix('notes')->group(function () {
@@ -62,10 +57,4 @@ Route::middleware('auth:sanctum')->group(function () {
     // Auth Routes
     Route::post('logout', [AuthController::class, 'logout'])->name('api.logout');
     Route::get('me', [AuthController::class, 'me'])->name('api.me');
-
-    // Spotify Protected Routes
-    Route::prefix('spotify')->group(function () {
-        Route::get('refresh', [SpotifyController::class, 'refresh'])->name('api.spotify.refresh');
-        Route::get('profile', [SpotifyController::class, 'profile'])->name('api.spotify.profile');
-    });
 });

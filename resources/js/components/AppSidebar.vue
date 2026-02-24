@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { BookOpen, Folder, LayoutGrid, Calendar } from 'lucide-vue-next';
+import { BookOpen, Folder, LayoutGrid, Calendar, Music } from 'lucide-vue-next';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
@@ -13,7 +13,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
+import { dashboard, spotify } from '@/routes';
 import events from '@/routes/events';
 import notes from '@/routes/notes';
 import tags from '@/routes/tags';
@@ -40,6 +40,11 @@ const mainNavItems: NavItem[] = [
         title: 'Events',
         href: events.index(),
         icon: Calendar,
+    },
+    {
+        title: 'Spotify',
+        href: spotify(),
+        icon: Music,
     },
 ];
 

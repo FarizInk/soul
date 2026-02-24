@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+
+# Get user from environment or default to sail
+DOCKER_USER=${DOCKER_USER:-sail}
+
+if [ ! -d /.composer ]; then
+    mkdir -p /.composer
+fi
+
+chmod -R ugo+rw /.composer
+
+if [ $# -gt 0 ]; then
+    # Run custom command
+    if [ "$DOCKER_USER" = "root" ] || [ "$(id -u)" = "0" ]; then
+        exec "$@"
+    else
+        exec gosu $DOCKER_USER "$@"
+    fi
+else
+    # Start supervisord
+    exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
+fi

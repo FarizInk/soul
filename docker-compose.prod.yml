@@ -1,61 +1,94 @@
 # Production Docker Compose for VPS Deployment
-# Usage: docker-compose -f docker-compose.prod.yml up -d
+# Usage: docker compose -f docker-compose.prod.yml up -d --build
 
 services:
-  app:
-    image: ghcr.io/farizink/soul:latest
-    container_name: soul-app
-    restart: unless-stopped
-    ports:
-      - "${APP_PORT:-8000}:8000"
-    env_file:
-      - .env
-    volumes:
-      # Mount env file for configuration
-      - ./.env:/var/www/html/.env
-      # Mount storage folder for persistent data
-      - ./storage:/var/www/html/storage
-      # Mount backup folder for import/export (shared host/container)
-      - ./backup:/var/www/html/backup
-    networks:
-      - soul-network
-    depends_on:
-      mysql:
-        condition: service_healthy
+    app:
+        hostname: ${DOCKER_HOSTNAME:-soul-prod}
+        build:
+            context: .
+            dockerfile: .docker/dockerfile.prod
+            args:
+                DOCKER_USER: '${DOCKER_USER:-app}'
+                DOCKER_PUID: '${DOCKER_PUID:-1000}'
+                DOCKER_PGID: '${DOCKER_PGID:-1000}'
+        image: soul-8.4/prod:latest
+        container_name: soul-app
+        user: ${DOCKER_USER:-app}
+        restart: unless-stopped
+        ports:
+            - '${DOCKER_PORT:-80}:80'
+        environment:
+            DOCKER_ENV: '${APP_ENV:-production}'
+            DOCKER_WORKERS: '${DOCKER_WORKERS:-auto}'
+            TZ: '${TZ:-Asia/Jakarta}'
+            APP_NAME: '${APP_NAME}'
+            APP_ENV: '${APP_ENV:-production}'
+            APP_KEY: '${APP_KEY}'
+            APP_DEBUG: '${APP_DEBUG:-false}'
+            APP_URL: '${APP_URL}'
+            LOG_LEVEL: '${LOG_LEVEL:-info}'
+            DB_CONNECTION: '${DB_CONNECTION:-mysql}'
+            DB_HOST: '${DB_HOST:-mysql}'
+            DB_PORT: '${DB_PORT:-3306}'
+            DB_DATABASE: '${DB_DATABASE}'
+            DB_USERNAME: '${DB_USERNAME}'
+            DB_PASSWORD: '${DB_PASSWORD}'
+        volumes:
+            - ./:/var/www
+            - ./storage/app/psysh:/home/${DOCKER_USER:-app}/.config/psysh
+        networks:
+            - backend
+        working_dir: /var/www
+        logging:
+            driver: "json-file"
+            options:
+                max-size: "10m"
+                max-file: "3"
+        healthcheck:
+            test: ["CMD", "curl", "-f", "http://localhost/up"]
+            interval: 10s
+            timeout: 3s
+            retries: 3
+            start_period: 10s
+        depends_on:
+            mysql:
+                condition: service_healthy
 
-  mysql:
-    image: mysql:8.0
-    container_name: soul-mysql
-    restart: unless-stopped
-    ports:
-      - "${FORWARD_DB_PORT:-3307}:3306"
-    env_file:
-      - .env
-    environment:
-      # Map .env variables to MySQL environment variables
-      MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD}"
-      MYSQL_DATABASE: "${DB_DATABASE}"
-      MYSQL_USER: "${DB_USERNAME}"
-      MYSQL_PASSWORD: "${DB_PASSWORD}"
-      MYSQL_ALLOW_EMPTY_PASSWORD: "no"
-    volumes:
-      - mysql-data:/var/lib/mysql
-    networks:
-      - soul-network
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-      start_period: 30s
+    mysql:
+        image: mysql:8.0
+        container_name: soul-mysql
+        restart: unless-stopped
+        ports:
+            - "${FORWARD_DB_PORT:-3307}:3306"
+        environment:
+            MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD}"
+            MYSQL_DATABASE: "${DB_DATABASE}"
+            MYSQL_USER: "${DB_USERNAME}"
+            MYSQL_PASSWORD: "${DB_PASSWORD}"
+            MYSQL_ALLOW_EMPTY_PASSWORD: "no"
+        volumes:
+            - mysql-prod-data:/var/lib/mysql
+        networks:
+            - backend
+        healthcheck:
+            test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+            interval: 10s
+            timeout: 5s
+            retries: 3
+            start_period: 30s
+        logging:
+            driver: "json-file"
+            options:
+                max-size: "10m"
+                max-file: "3"
 
 networks:
-  soul-network:
-    driver: bridge
+    backend:
+        driver: bridge
 
 volumes:
-  mysql-data:
-    driver: local
+    mysql-prod-data:
+        driver: local
 
 # Optional: Uncomment below if you need Redis
 #  redis:
@@ -67,7 +100,7 @@ volumes:
 #    volumes:
 #      - redis-data:/data
 #    networks:
-#      - soul-network
+#      - backend
 #    healthcheck:
 #      test: ["CMD", "redis-cli", "ping"]
 #      interval: 10s
@@ -80,25 +113,45 @@ volumes:
 
 # Optional: Uncomment below if you need Queue Worker (only if you have Jobs)
 #  queue-worker:
-#    image: ghcr.io/farizink/soul:latest
+#    build:
+#        context: .
+#        dockerfile: .docker/dockerfile.prod
+#        args:
+#            DOCKER_USER: '${DOCKER_USER:-app}'
+#            DOCKER_PUID: '${DOCKER_PUID:-1000}'
+#            DOCKER_PGID: '${DOCKER_PGID:-1000}'
+#    image: soul-8.4/prod:latest
 #    container_name: soul-queue-worker
+#    user: ${DOCKER_USER:-app}
 #    restart: unless-stopped
 #    command: php artisan queue:work --tries=3 --timeout=90 --sleep=3 --max-jobs=1000
-#    env_file:
-#      - .env
+#    environment:
+#        DOCKER_ENV: '${APP_ENV:-production}'
+#        APP_NAME: '${APP_NAME}'
+#        APP_ENV: '${APP_ENV:-production}'
+#        APP_KEY: '${APP_KEY}'
+#        APP_DEBUG: '${APP_DEBUG:-false}'
+#        APP_URL: '${APP_URL}'
 #    volumes:
-#      - ./storage:/var/www/html/storage
-#      - ./backup:/var/www/html/backup
+#      - ./:/var/www
 #    networks:
-#      - soul-network
+#      - backend
 #    depends_on:
 #      - mysql
 #      - redis
 
 # Optional: Uncomment below if you need Scheduler (for automated backups)
 #  scheduler:
-#    image: ghcr.io/farizink/soul:latest
+#    build:
+#        context: .
+#        dockerfile: .docker/dockerfile.prod
+#        args:
+#            DOCKER_USER: '${DOCKER_USER:-app}'
+#            DOCKER_PUID: '${DOCKER_PUID:-1000}'
+#            DOCKER_PGID: '${DOCKER_PGID:-1000}'
+#    image: soul-8.4/prod:latest
 #    container_name: soul-scheduler
+#    user: ${DOCKER_USER:-app}
 #    restart: unless-stopped
 #    command: |
 #      sh -c "
@@ -107,12 +160,16 @@ volumes:
 #        sleep 60
 #      done
 #      "
-#    env_file:
-#      - .env
+#    environment:
+#        DOCKER_ENV: '${APP_ENV:-production}'
+#        APP_NAME: '${APP_NAME}'
+#        APP_ENV: '${APP_ENV:-production}'
+#        APP_KEY: '${APP_KEY}'
+#        APP_DEBUG: '${APP_DEBUG:-false}'
+#        APP_URL: '${APP_URL}'
 #    volumes:
-#      - ./storage:/var/www/html/storage
-#      - ./backup:/var/www/html/backup
+#      - ./:/var/www
 #    networks:
-#      - soul-network
+#      - backend
 #    depends_on:
 #      - mysql

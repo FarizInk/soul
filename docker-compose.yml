@@ -1,52 +1,63 @@
-# For more information: https://laravel.com/docs/sail
 services:
-    laravel.test:
+    app:
+        hostname: ${DOCKER_HOSTNAME:-soul-dev}
         build:
-            context: ./docker/8.5
-            dockerfile: Dockerfile
+            context: .
+            dockerfile: .docker/dockerfile.dev
             args:
-                WWWGROUP: '${WWWGROUP}'
-        image: sail-8.5/app
+                DOCKER_USER: '${DOCKER_USER:-sail}'
+                DOCKER_PUID: '${DOCKER_PUID:-1000}'
+                DOCKER_PGID: '${DOCKER_PGID:-1000}'
+        image: soul-dev
         extra_hosts:
             - 'host.docker.internal:host-gateway'
         ports:
             - '${APP_PORT:-80}:80'
-#            - '${VITE_PORT:-5173}:5173'
         environment:
-            WWWUSER: '${WWWUSER}'
-            LARAVEL_SAIL: 1
-            XDEBUG_MODE: '${SAIL_XDEBUG_MODE:-off}'
-            XDEBUG_CONFIG: '${SAIL_XDEBUG_CONFIG:-client_host=host.docker.internal}'
-            IGNITION_LOCAL_SITES_PATH: '${PWD}'
+            DOCKER_ENV: '${APP_ENV:-local}'
+            DOCKER_WORKERS: '${DOCKER_WORKERS:-4}'
+            TZ: '${TZ:-Asia/Jakarta}'
+            PHP_IDE_CONFIG: serverName=dokar
+            XDEBUG_MODE: '${XDEBUG_MODE:-debug,coverage,develop}'
+            XDEBUG_CONFIG: '${XDEBUG_CONFIG:-client_host=host.docker.internal}'
         volumes:
             - '.:/var/www/html'
+            - ./storage/app/psysh:/home/${DOCKER_USER:-tungau}/.config/psysh
         networks:
-            - sail
+            - backend
         depends_on:
-            - mysql
+            mysql:
+                condition: service_healthy
+        working_dir: /var/www/html
+        restart: unless-stopped
+        logging:
+            driver: "json-file"
+            options:
+                max-size: "10m"
+                max-file: "3"
 
     mysql:
         image: mysql:8.0
-        container_name: laravel-mysql
+        container_name: soul-mysql
         ports:
-            - '${FORWARD_DB_PORT:-3307}:3306'
+            - '${FORWARD_DB_PORT:-3306}:3306'
         environment:
             MYSQL_ROOT_PASSWORD: '${DB_ROOT_PASSWORD:-secret}'
-            MYSQL_DATABASE: '${DB_DATABASE:-fariz}'
-            MYSQL_USER: '${DB_USERNAME:-fariz}'
+            MYSQL_DATABASE: '${DB_DATABASE:-soul}'
+            MYSQL_USER: '${DB_USERNAME:-soul}'
             MYSQL_PASSWORD: '${DB_PASSWORD:-secret}'
             MYSQL_ALLOW_EMPTY_PASSWORD: 'no'
         volumes:
             - 'mysql-data:/var/lib/mysql'
         networks:
-            - sail
+            - backend
         healthcheck:
             test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost']
             retries: 3
             timeout: 5s
 
 networks:
-    sail:
+    backend:
         driver: bridge
 
 volumes:

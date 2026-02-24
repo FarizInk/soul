@@ -11,24 +11,32 @@ class RestoreDatabase extends Command
 {
     protected $signature = 'db:restore
                             {backup? : Backup filename}
-                            {--path= : Direct path to backup file}';
+                            {--path= : Direct path to backup file}
+                            {--disk= : Backup disk to use (default: from BACKUP_DISK env)}';
 
-    protected $description = 'Restore database from backup';
+    protected $description = 'Restore database from backup (supports local and S3)';
+
+    private bool $isS3Backup;
+    private string $backupDisk;
 
     public function handle(): int
     {
+        $backupType = $this->option('disk') ?? env('BACKUP_DISK', 'local');
+        $this->isS3Backup = $backupType === 's3';
+        $this->backupDisk = $this->isS3Backup ? 'backup_s3' : 'backup_local';
+
         if (!$this->argument('backup') && !$this->option('path')) {
             return $this->listBackups();
         }
 
         $backupPath = $this->getBackupPath();
 
-        if (!$backupPath || !File::exists($backupPath)) {
-            $this->error("Backup file not found: {$backupPath}");
+        if (!$backupPath) {
+            $this->error("Backup file not found.");
             return Command::FAILURE;
         }
 
-        $this->info("Restoring from: {$backupPath}");
+        $this->info("Restoring from: {$this->getBackupName()}");
 
         if (!$this->confirm('This will REPLACE your current database. Continue?', false)) {
             $this->info('Restore cancelled.');
@@ -40,29 +48,25 @@ class RestoreDatabase extends Command
 
     private function listBackups(): int
     {
-        $backupPath = $this->getBackupDirectory();
+        $backupType = env('BACKUP_DISK', 'local');
+        $this->info("Backup type: <info>{$backupType}</info>");
+        $this->newLine();
 
-        if (!File::exists($backupPath)) {
-            $this->warn('No backups directory found.');
-            return Command::SUCCESS;
-        }
-
-        $files = File::glob($backupPath . '/*.zip');
+        $appName = config('backup.name', env('APP_NAME', 'laravel-backup'));
+        $files = $this->getBackupFiles($appName);
 
         if (empty($files)) {
             $this->warn('No backups found.');
             return Command::SUCCESS;
         }
 
-        usort($files, fn($a, $b) => filemtime($b) - filemtime($a));
-
         $this->info('Available backups:');
         $this->newLine();
 
         foreach ($files as $index => $file) {
-            $size = $this->formatSize(File::size($file));
-            $date = date('Y-m-d H:i:s', filemtime($file));
-            $name = basename($file);
+            $size = $this->formatSize($file['size']);
+            $date = $file['date'];
+            $name = $file['name'];
 
             $this->line("  <fg=green>[" . ($index + 1) . "]</> {$name}");
             $this->line("      Size: {$size} | Date: {$date}");
@@ -73,14 +77,72 @@ class RestoreDatabase extends Command
         return Command::SUCCESS;
     }
 
-    private function getBackupDirectory(): string
+    private function getBackupFiles(string $appName): array
     {
-        $appName = config('backup.name', env('APP_NAME', 'laravel-backup'));
+        if ($this->isS3Backup) {
+            // S3 - backups are stored at {APP_NAME}/ directly in bucket root
+            $prefix = $appName;
+            $files = Storage::disk($this->backupDisk)->files($prefix);
 
-        // Use the 'backup' disk root path from filesystems config
-        $backupRoot = config('filesystems.disks.backup.root');
+            $result = [];
+            foreach ($files as $file) {
+                if (str_ends_with($file, '.zip')) {
+                    // Try to get metadata, fallback to filename timestamp
+                    try {
+                        $size = Storage::disk($this->backupDisk)->size($file);
+                        $lastModified = Storage::disk($this->backupDisk)->lastModified($file);
+                        $date = date('Y-m-d H:i:s', $lastModified);
+                    } catch (\Exception $e) {
+                        $size = 0;
+                        // Extract timestamp from filename: 2026-02-23-19-07-30
+                        $date = 'Unknown';
+                        if (preg_match('/(\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2})/', basename($file), $matches)) {
+                            $timestamp = str_replace('-', '', $matches[1]);
+                            $timestamp = substr($timestamp, 0, 4) . '-' . substr($timestamp, 4, 2) . '-' . substr($timestamp, 6, 2) .
+                                         ' ' . substr($timestamp, 8, 2) . ':' . substr($timestamp, 10, 2) . ':' . substr($timestamp, 12, 2);
+                            $date = $timestamp;
+                        }
+                    }
 
-        return $backupRoot . '/' . $appName;
+                    $result[] = [
+                        'name' => basename($file),
+                        'path' => $file,
+                        'size' => $size,
+                        'date' => $date,
+                    ];
+                }
+            }
+
+            // Sort by date descending (try to parse dates)
+            usort($result, fn($a, $b) => strtotime($b['date']) - strtotime($a['date']));
+
+            return $result;
+        } else {
+            // Local - use File facade
+            $backupRoot = config('filesystems.disks.backup_local.root', base_path('backup'));
+            $backupPath = $backupRoot . '/' . $appName;
+
+            if (!File::exists($backupPath)) {
+                return [];
+            }
+
+            $localFiles = File::glob($backupPath . '/*.zip');
+            $result = [];
+
+            foreach ($localFiles as $file) {
+                $result[] = [
+                    'name' => basename($file),
+                    'path' => $file,
+                    'size' => File::size($file),
+                    'date' => date('Y-m-d H:i:s', filemtime($file)),
+                ];
+            }
+
+            // Sort by date descending
+            usort($result, fn($a, $b) => strtotime($b['date']) - strtotime($a['date']));
+
+            return $result;
+        }
     }
 
     private function getBackupPath(): ?string
@@ -90,14 +152,33 @@ class RestoreDatabase extends Command
         }
 
         $backup = $this->argument('backup');
+        $appName = config('backup.name', env('APP_NAME', 'laravel-backup'));
 
         if (!str_ends_with($backup, '.zip')) {
             $backup .= '.zip';
         }
 
-        $backupPath = $this->getBackupDirectory() . '/' . $backup;
+        if ($this->isS3Backup) {
+            $prefix = $appName;
+            $path = $prefix . '/' . $backup;
 
-        return File::exists($backupPath) ? $backupPath : null;
+            // Skip existence check for S3 and assume path is correct
+            // (some S3-compatible services have issues with exists() method)
+            return $path;
+        } else {
+            $backupRoot = config('filesystems.disks.backup_local.root', base_path('backup'));
+            $backupPath = $backupRoot . '/' . $appName . '/' . $backup;
+
+            if (File::exists($backupPath)) {
+                return $backupPath;
+            }
+            return null;
+        }
+    }
+
+    private function getBackupName(): string
+    {
+        return $this->argument('backup') ?? $this->option('path') ?? 'backup';
     }
 
     private function restore(string $backupPath): int
@@ -107,9 +188,26 @@ class RestoreDatabase extends Command
         $tempDir = storage_path('app/backup-temp-restore');
         File::ensureDirectoryExists($tempDir);
 
+        if ($this->isS3Backup) {
+            $this->info('Downloading from S3...');
+            $content = Storage::disk($this->backupDisk)->get($backupPath);
+
+            if (!$content) {
+                $this->error('Failed to download backup from S3.');
+                File::deleteDirectory($tempDir);
+                return Command::FAILURE;
+            }
+
+            $zipPath = $tempDir . '/backup.zip';
+            File::put($zipPath, $content);
+        } else {
+            $zipPath = $backupPath;
+        }
+
         $zip = new ZipArchive;
-        if ($zip->open($backupPath) !== true) {
+        if ($zip->open($zipPath) !== TRUE) {
             $this->error('Failed to open backup file.');
+            File::deleteDirectory($tempDir);
             return Command::FAILURE;
         }
 
@@ -135,7 +233,7 @@ class RestoreDatabase extends Command
         }
 
         $sqlFile = $sqlFiles[0];
-        $this->info("Found SQL dump: " . $sqlFile);
+        $this->info("Found SQL dump: {$sqlFile}");
 
         $result = $this->importSql($sqlFile);
         File::deleteDirectory($tempDir);
@@ -159,12 +257,12 @@ class RestoreDatabase extends Command
         $password = $config['password'];
 
         $containerName = $this->getMysqlContainerName();
-        
+
         if ($containerName) {
             $this->info("Using Docker container: {$containerName}");
             $containerSqlPath = '/tmp/restore.sql';
             system("docker cp {$sqlFile} {$containerName}:{$containerSqlPath}", $returnCode);
-            
+
             if ($returnCode !== 0) {
                 $this->error('Failed to copy SQL file to container.');
                 return false;
@@ -207,7 +305,7 @@ class RestoreDatabase extends Command
     private function getMysqlContainerName(): ?string
     {
         $output = [];
-        exec('docker ps --filter "ancestor=mysql" --format "{{.Names}}" 2>/dev/null', $output, $returnCode);
+        exec('docker ps --filter "name=mysql" --format "{{.Names}}" 2>/dev/null', $output, $returnCode);
         return $returnCode === 0 && !empty($output) ? $output[0] : null;
     }
 

@@ -25,7 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
         ]);
 
-        $middleware->api(EnsureFrontendRequestsAreStateful::class);
+        // $middleware->api(EnsureFrontendRequestsAreStateful::class);
 
         $middleware->alias([
             'auth.optional' => OptionalAuth::class,
