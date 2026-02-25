@@ -17,19 +17,39 @@ class SpotifyController extends Controller
         private SpotifyService $spotify
     ) {}
 
-    public function test(): JsonResponse
-    {
-        return response()->json([
-            'status' => 'ok',
-            'message' => 'Spotify API is working',
-        ]);
-    }
-
     public function stream()
     {
-        $response = new StreamedResponse(function () {
+        // Stream configuration
+        $loopInterval = 1.5; // detik
+        $maxDuration = 210; // detik (3.5 menit)
+
+        // 1. Get spotify token dari metadata, taruh di variable
+        $tokenData = $this->getSpotifyToken();
+
+        if (!$tokenData || empty($tokenData['access_token'])) {
+            return response()->json([
+                'success' => false,
+                'error' => [
+                    'code' => 'NO_TOKEN',
+                    'message' => 'No Spotify token available',
+                ],
+            ], 404);
+        }
+
+        $accessToken = $tokenData['access_token'];
+
+        // 2. Kalkulasi: jika token expired dalam maxDuration, refresh dulu
+        $expiresAt = $tokenData['expires_at'] ?? null;
+        if ($expiresAt && now()->parse($expiresAt)->subSeconds($maxDuration)->isPast()) {
+            $newToken = $this->refreshSpotifyToken($tokenData);
+            if ($newToken) {
+                $accessToken = $newToken['access_token'];
+            }
+        }
+
+        // 3. Buat Stream Response dengan loop (tanpa DB query di dalam)
+        $response = new StreamedResponse(function () use ($accessToken, $maxDuration, $loopInterval) {
             $startTime = time();
-            $maxDuration = 300; // maksimal 5 menit
 
             while (true) {
                 // Stop setelah maxDuration
@@ -45,8 +65,9 @@ class SpotifyController extends Controller
                     break;
                 }
 
+                // 4. Hanya hit API ke Spotify (tanpa query DB)
                 try {
-                    $track = $this->spotify->getCurrentlyPlaying();
+                    $track = $this->spotify->fetchCurrentlyPlaying($accessToken);
 
                     $data = [
                         'status' => $track ? 'playing' : 'idle',
@@ -61,21 +82,19 @@ class SpotifyController extends Controller
                     ];
                 }
 
-                // Echo required SSE format: "data: <message>\n\n"
+                // Echo required SSE format
                 echo "data: " . json_encode($data) . "\n\n";
-
-                // Flush buffer to ensure data is sent immediately
                 ob_flush();
                 flush();
 
-                // Poll setiap 3 detik
-                sleep(3);
+                // Poll setiap $loopInterval detik
+                usleep($loopInterval * 1000000);
             }
         });
 
         $response->headers->set('Content-Type', 'text/event-stream');
         $response->headers->set('Cache-Control', 'no-cache');
-        $response->headers->set('X-Accel-Buffering', 'no'); // Disable Nginx buffering
+        $response->headers->set('X-Accel-Buffering', 'no');
 
         return $response;
     }
@@ -115,6 +134,34 @@ class SpotifyController extends Controller
         Metadata::where('name', 'spotify-token')->update([
             'data' => $token,
         ]);
+    }
+
+    private function refreshSpotifyToken(array $currentToken): ?array
+    {
+        if (empty($currentToken['refresh_token'])) {
+            return null;
+        }
+
+        $response = Http::asForm()->post('https://accounts.spotify.com/api/token', [
+            'grant_type' => 'refresh_token',
+            'refresh_token' => $currentToken['refresh_token'],
+        ]);
+
+        if (!$response->successful()) {
+            return null;
+        }
+
+        $newTokenData = [
+            'access_token' => $response->json('access_token'),
+            'token_type' => $response->json('token_type'),
+            'expires_in' => $response->json('expires_in'),
+            'refresh_token' => $currentToken['refresh_token'],
+            'scope' => $response->json('scope'),
+        ];
+
+        $this->updateSpotifyToken($newTokenData);
+
+        return $newTokenData;
     }
 
     private function ensureValidToken(): bool
@@ -281,48 +328,5 @@ class SpotifyController extends Controller
             'success' => true,
             'data' => $response->json(),
         ]);
-    }
-
-    public function testStream()
-    {
-        $response = new StreamedResponse(function () {
-            $startTime = time();
-            $maxDuration = 30; // maksimal 30 detik
-
-            while (true) {
-                // Stop setelah 30 detik
-                if (time() - $startTime > $maxDuration) {
-                    echo "data: " . json_encode(['status' => 'closed']) . "\n\n";
-                    ob_flush();
-                    flush();
-                    break;
-                }
-
-                // Break jika client disconnect
-                if (connection_aborted()) {
-                    break;
-                }
-
-                $data = [
-                    'time' => now()->toDateTimeString(),
-                    'memory' => memory_get_usage(true),
-                ];
-
-                // Echo required SSE format: "data: <message>\n\n"
-                echo "data: " . json_encode($data) . "\n\n";
-
-                // Flush buffer
-                ob_flush();
-                flush();
-
-                sleep(2);
-            }
-        });
-
-        $response->headers->set('Content-Type', 'text/event-stream');
-        $response->headers->set('Cache-Control', 'no-cache');
-        $response->headers->set('X-Accel-Buffering', 'no');
-
-        return $response;
     }
 }

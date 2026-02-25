@@ -40,16 +40,16 @@ class NoteController extends Controller
             $query->where('is_favorite', $request->boolean('is_favorite'));
         }
 
-        // Filter by tag (legacy, for backward compatibility)
+        // Filter by tag_id (legacy, for backward compatibility)
         if ($request->has('tag')) {
-            $query->whereHas('tags', fn($q) => $q->where('tag', $request->input('tag')));
+            $query->whereHas('tags', fn($q) => $q->where('tags.id', $request->input('tag')));
         }
 
         // Admin-only filters: include_tags
         if ($isAdmin && $request->has('include_tags')) {
             $includeTags = explode(',', $request->input('include_tags'));
             $query->whereHas('tags', function ($q) use ($includeTags) {
-                $q->whereIn('tag', $includeTags);
+                $q->whereIn('tags.id', $includeTags);
             });
         }
 
@@ -57,7 +57,7 @@ class NoteController extends Controller
         if ($isAdmin && $request->has('exclude_tags')) {
             $excludeTags = explode(',', $request->input('exclude_tags'));
             $query->whereDoesntHave('tags', function ($q) use ($excludeTags) {
-                $q->whereIn('tag', $excludeTags);
+                $q->whereIn('tags.id', $excludeTags);
             });
         }
 
@@ -458,9 +458,9 @@ class NoteController extends Controller
             });
         }
 
-        // Filter by single tag
+        // Filter by single tag_id
         if ($request->has('tag')) {
-            $query->whereHas('tags', fn($q) => $q->where('tag', $request->input('tag')));
+            $query->whereHas('tags', fn($q) => $q->where('tags.id', $request->input('tag')));
         }
 
         $notes = $query->orderBy('deleted_at', 'desc')

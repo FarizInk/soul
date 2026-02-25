@@ -18,6 +18,23 @@ class SpotifyService
         $this->clientSecret = config('services.spotify.client_secret');
     }
 
+    public function fetchCurrentlyPlaying(string $accessToken): ?array
+    {
+        $response = Http::withToken($accessToken)
+            ->acceptJson()
+            ->get($this->baseUrl . '/me/player');
+
+        if ($response->status() === 204) {
+            return null;
+        }
+
+        if (!$response->successful()) {
+            return null;
+        }
+
+        return $this->formatTrackData($response->json());
+    }
+
     public function getCurrentlyPlaying(): ?array
     {
         $token = $this->getAccessToken();
