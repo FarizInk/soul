@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { Head, useForm } from '@inertiajs/vue3'
-import { Music, Shield, Lock, Info } from 'lucide-vue-next'
+import { Music, Shield, Lock, Info, Play, Pause, SkipBack, SkipForward, Volume2, Wifi, WifiOff, Loader2 } from 'lucide-vue-next'
 import AppLayout from '@/layouts/AppLayout.vue'
 import { type BreadcrumbItem } from '@/types'
 import { generate } from '@/actions/App/Http/Controllers/SpotifyController'
+import { useSpotifyWebSocket } from '@/composables/useSpotifyWebSocket'
 
 interface Props {
     scopes?: string[]
@@ -55,6 +56,19 @@ const handleSubmit = () => {
         },
     })
 }
+
+// WebSocket integration
+const {
+    currentTrack,
+    isConnected,
+    isConnecting,
+    error: wsError,
+    formatTime,
+    formatProgress,
+} = useSpotifyWebSocket()
+
+// Animation state for progress bar
+const progressAnimation = ref(0)
 </script>
 
 <template>
@@ -72,6 +86,108 @@ const handleSubmit = () => {
                     <div>
                         <h1 class="text-2xl font-bold">Spotify Integration</h1>
                         <p class="text-muted-foreground">Connect your Spotify account to enable API features</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Now Playing Section (Real-time) -->
+            <div class="rounded-xl border border-sidebar-border/70 bg-card overflow-hidden">
+                <div class="bg-gradient-to-r from-green-500/10 to-emerald-500/10 px-6 py-4 border-b border-sidebar-border/50">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="flex size-8 items-center justify-center rounded-lg bg-green-500/20">
+                                <Play v-if="currentTrack?.status === 'playing'" class="size-4 text-green-500 animate-pulse" />
+                                <Pause v-else class="size-4 text-muted-foreground" />
+                            </div>
+                            <div>
+                                <h2 class="font-semibold">Now Playing</h2>
+                                <p class="text-sm text-muted-foreground flex items-center gap-2">
+                                    <Wifi v-if="isConnected" class="size-3 text-green-500" />
+                                    <WifiOff v-else class="size-3 text-red-500" />
+                                    {{ isConnected ? 'Live' : isConnecting ? 'Connecting...' : 'Disconnected' }}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <Loader2 v-if="isConnecting" class="size-4 animate-spin text-muted-foreground" />
+                            <div v-if="wsError" class="text-xs text-red-500">{{ wsError }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Track Info -->
+                <div class="p-6">
+                    <div v-if="currentTrack?.status === 'playing' && currentTrack.track" class="space-y-4">
+                        <!-- Album Art & Info -->
+                        <div class="flex gap-6">
+                            <!-- Album Art -->
+                            <div class="relative shrink-0">
+                                <img
+                                    :src="currentTrack.track.album_img || '/placeholder-album.png'"
+                                    :alt="currentTrack.track.album"
+                                    class="w-32 h-32 rounded-lg shadow-lg object-cover"
+                                />
+                                <div v-if="currentTrack.track.is_playing" class="absolute -bottom-2 -right-2 size-6 bg-green-500 rounded-full flex items-center justify-center shadow-lg">
+                                    <Play class="size-3 text-white fill-white" />
+                                </div>
+                            </div>
+
+                            <!-- Track Details -->
+                            <div class="flex-1 min-w-0">
+                                <h3 class="text-xl font-bold truncate">{{ currentTrack.track.name }}</h3>
+                                <p class="text-muted-foreground truncate">{{ currentTrack.track.artists.join(', ') }}</p>
+                                <p class="text-sm text-muted-foreground mt-1">{{ currentTrack.track.album }}</p>
+
+                                <!-- Device Info -->
+                                <div class="flex items-center gap-2 mt-3 text-sm text-muted-foreground">
+                                    <Volume2 class="size-4" />
+                                    <span>{{ currentTrack.track.device.name }}</span>
+                                    <span>•</span>
+                                    <span>{{ currentTrack.track.device.volume_percent }}%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="space-y-2">
+                            <div class="h-2 bg-secondary rounded-full overflow-hidden">
+                                <div
+                                    class="h-full bg-green-500 transition-all duration-300 ease-linear"
+                                    :style="{ width: formatProgress(currentTrack.track.progress_ms, currentTrack.track.duration_ms) + '%' }"
+                                />
+                            </div>
+                            <div class="flex justify-between text-xs text-muted-foreground">
+                                <span>{{ formatTime(currentTrack.track.progress_ms) }}</span>
+                                <span>{{ formatTime(currentTrack.track.duration_ms) }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Open in Spotify -->
+                        <a
+                            v-if="currentTrack.track.url"
+                            :href="currentTrack.track.url"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex items-center gap-2 text-sm text-green-500 hover:text-green-600 transition-colors"
+                        >
+                            <Music class="size-4" />
+                            Open in Spotify
+                        </a>
+                    </div>
+
+                    <!-- Idle State -->
+                    <div v-else class="text-center py-8">
+                        <div class="inline-flex size-16 items-center justify-center rounded-full bg-muted mb-4">
+                            <Pause class="size-8 text-muted-foreground" />
+                        </div>
+                        <p class="text-muted-foreground">No music playing</p>
+                        <p class="text-sm text-muted-foreground mt-1">Start playing something on Spotify to see it here!</p>
+                    </div>
+
+                    <!-- Loading State -->
+                    <div v-if="isConnecting && !currentTrack" class="text-center py-8">
+                        <Loader2 class="size-8 animate-spin text-muted-foreground mx-auto mb-4" />
+                        <p class="text-muted-foreground">Connecting to Spotify...</p>
                     </div>
                 </div>
             </div>
@@ -106,15 +222,6 @@ const handleSubmit = () => {
                 </div>
             </div>
 
-            <!-- Error Message -->
-            <div class="flex items-start gap-3">
-                <div class="flex size-5 shrink-0 items-center justify-center rounded-full bg-red-100">
-                    <Info class="size-3 text-red-600" />
-                </div>
-                <div class="text-sm text-red-600">
-                    {{ error }}
-                </div>
-            </div>
             <!-- Main Card -->
         <div class="rounded-xl border border-sidebar-border/70 bg-card p-6">
             <form @submit.prevent="handleSubmit" class="space-y-6">
@@ -171,10 +278,10 @@ const handleSubmit = () => {
                     <div class="flex size-8 items-center justify-center rounded-lg bg-green-500/10">
                         <Music class="size-4 text-green-500" />
                     </div>
-                    <h3 class="font-semibold">Token Storage</h3>
+                    <h3 class="font-semibold">Real-time Updates</h3>
                 </div>
                 <p class="text-sm text-muted-foreground">
-                    Tokens are stored securely in the database and automatically refreshed when expired.
+                    Music updates are delivered instantly via WebSocket. The page automatically refreshes when you play, pause, or skip tracks.
                 </p>
             </div>
         </div>

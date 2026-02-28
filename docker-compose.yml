@@ -20,6 +20,14 @@ services:
             PHP_IDE_CONFIG: serverName=dokar
             XDEBUG_MODE: '${XDEBUG_MODE:-debug,coverage,develop}'
             XDEBUG_CONFIG: '${XDEBUG_CONFIG:-client_host=host.docker.internal}'
+            REDIS_HOST: 'redis'
+            REDIS_PORT: '6379'
+            CACHE_DRIVER: 'redis'
+            BROADCAST_CONNECTION: 'reverb'
+            REVERB_CLIENT_HOST: 'reverb'
+            REVERB_APP_ID: '${REVERB_APP_ID:-local-app}'
+            REVERB_APP_KEY: '${REVERB_APP_KEY:-local-app-key}'
+            REVERB_APP_SECRET: '${REVERB_APP_SECRET:-local-app-secret}'
         volumes:
             - '.:/var/www/html'
             - ./storage/app/psysh:/home/${DOCKER_USER:-tungau}/.config/psysh
@@ -27,6 +35,8 @@ services:
             - backend
         depends_on:
             mysql:
+                condition: service_healthy
+            redis:
                 condition: service_healthy
         working_dir: /var/www/html
         restart: unless-stopped
@@ -55,6 +65,65 @@ services:
             test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost']
             retries: 3
             timeout: 5s
+
+    redis:
+        image: redis:8-alpine
+        container_name: soul-redis
+        ports:
+            - '${FORWARD_REDIS_PORT:-6379}:6379'
+        networks:
+            - backend
+        healthcheck:
+            test: ['CMD', 'redis-cli', 'ping']
+            retries: 3
+            timeout: 5s
+        restart: unless-stopped
+
+    reverb:
+        hostname: ${DOCKER_HOSTNAME:-soul-dev}
+        build:
+            context: .
+            dockerfile: .docker/dockerfile.dev
+            args:
+                DOCKER_USER: '${DOCKER_USER:-sail}'
+                DOCKER_PUID: '${DOCKER_PUID:-1000}'
+                DOCKER_PGID: '${DOCKER_PGID:-1000}'
+        image: soul-dev
+        entrypoint: ["/usr/bin/php", "/var/www/html/artisan"]
+        command: ["reverb:start"]
+        ports:
+            - '${REVERB_PORT:-8080}:8080'
+            - '${REVERB_SSL_PORT:-8443}:8443'
+        environment:
+            DOCKER_ENV: '${APP_ENV:-local}'
+            TZ: '${TZ:-Asia/Jakarta}'
+            REVERB_APP_ID: '${REVERB_APP_ID:-local-app}'
+            REVERB_APP_KEY: '${REVERB_APP_KEY:-local-app-key}'
+            REVERB_APP_SECRET: '${REVERB_APP_SECRET:-local-app-secret}'
+            REVERB_HOST: '${REVERB_HOST:-0.0.0.0}'
+            REVERB_PORT: '${REVERB_PORT:-8080}'
+            REVERB_SCHEME: '${REVERB_SCHEME:-http}'
+            REVERB_SCALING_ENABLED: 'true'
+            REVERB_SCALING_CHANNEL: 'reverb'
+            BROADCAST_CONNECTION: 'reverb'
+            REDIS_HOST: 'redis'
+            REDIS_PORT: '6379'
+            CACHE_DRIVER: 'redis'
+            SESSION_DRIVER: 'redis'
+        volumes:
+            - '.:/var/www/html'
+        networks:
+            - backend
+        depends_on:
+            redis:
+                condition: service_healthy
+        working_dir: /var/www/html
+        restart: unless-stopped
+        logging:
+            driver: "json-file"
+            options:
+                max-size: "10m"
+                max-file: "3"
 
 networks:
     backend:

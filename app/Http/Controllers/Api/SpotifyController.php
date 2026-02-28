@@ -9,6 +9,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Redis;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SpotifyController extends Controller
@@ -327,6 +329,85 @@ class SpotifyController extends Controller
         return response()->json([
             'success' => true,
             'data' => $response->json(),
+        ]);
+    }
+
+    /**
+     * Register WebSocket connection for Spotify track updates
+     *
+     * @return JsonResponse
+     */
+    public function registerConnection(Request $request): JsonResponse
+    {
+        $connectionId = Str::uuid()->toString();
+
+        // Register connection in Redis
+        Redis::sadd('spotify:stream:active_connections', $connectionId);
+        Redis::set('spotify:stream:last_activity', now()->timestamp);
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'connection_id' => $connectionId,
+                'channel' => 'spotify.track',
+                'event' => 'SpotifyTrackUpdated',
+                'message' => 'Connection registered successfully',
+            ],
+        ]);
+    }
+
+    /**
+     * Unregister WebSocket connection
+     *
+     * @return JsonResponse
+     */
+    public function unregisterConnection(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'connection_id' => ['required', 'string'],
+        ]);
+
+        $connectionId = $validated['connection_id'];
+
+        // Remove connection from Redis
+        $removed = Redis::srem('spotify:stream:active_connections', $connectionId);
+
+        $activeCount = Redis::scard('spotify:stream:active_connections');
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'connection_id' => $connectionId,
+                'was_removed' => $removed > 0,
+                'active_connections' => $activeCount,
+                'message' => 'Connection unregistered successfully',
+            ],
+        ]);
+    }
+
+    /**
+     * Get WebSocket connection info for external clients
+     *
+     * @return JsonResponse
+     */
+    public function websocketInfo(): JsonResponse
+    {
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'reverb' => [
+                    'host' => env('REVERB_HOST', 'localhost'),
+                    'port' => env('REVERB_PORT', 8080),
+                    'scheme' => env('REVERB_SCHEME', 'http'),
+                    'app_key' => env('REVERB_APP_KEY'),
+                ],
+                'channel' => 'spotify.track',
+                'event' => 'SpotifyTrackUpdated',
+                'endpoints' => [
+                    'register' => route('api.spotify.register-connection'),
+                    'unregister' => route('api.spotify.unregister-connection'),
+                ],
+            ],
         ]);
     }
 }

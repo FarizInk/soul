@@ -19,6 +19,13 @@ Route::post('login', [AuthController::class, 'login'])->name('api.login');
 // Spotify Stream Route (public SSE endpoint)
 Route::get('spotify/stream', [SpotifyController::class, 'stream'])->name('api.spotify.stream');
 
+// Spotify WebSocket Routes (public for external apps)
+Route::prefix('spotify/websocket')->group(function () {
+    Route::get('info', [SpotifyController::class, 'websocketInfo'])->name('api.spotify.websocket-info');
+    Route::post('register', [SpotifyController::class, 'registerConnection'])->name('api.spotify.register-connection');
+    Route::post('unregister', [SpotifyController::class, 'unregisterConnection'])->name('api.spotify.unregister-connection');
+});
+
 // Public Notes Routes (with optional auth for admin access)
 Route::middleware([OptionalAuth::class])->prefix('notes')->group(function () {
     Route::get('/', [NoteController::class, 'index'])->name('api.notes.index');
