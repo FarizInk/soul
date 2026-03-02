@@ -8,11 +8,14 @@ import { renderToString } from 'vue/server-renderer';
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 createServer(
-    (page) =>
-        createInertiaApp({
+    (page) => {
+        // Use runtime app name from shared props (config('app.name'))
+        const runtimeAppName = (page.props as any).name || appName;
+
+        return createInertiaApp({
             page,
             render: renderToString,
-            title: (title) => (title ? `${title} - ${appName}` : appName),
+            title: (title) => (title ? `${title} - ${runtimeAppName}` : runtimeAppName),
             resolve: (name) =>
                 resolvePageComponent(
                     `./pages/${name}.vue`,
@@ -20,6 +23,7 @@ createServer(
                 ),
             setup: ({ App, props, plugin }) =>
                 createSSRApp({ render: () => h(App, props) }).use(plugin),
-        }),
+        });
+    },
     { cluster: true },
 );

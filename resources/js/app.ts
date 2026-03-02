@@ -5,7 +5,8 @@ import { createApp, h } from 'vue';
 import '../css/app.css';
 import { initializeTheme } from './composables/useAppearance';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+// App name that can be updated at runtime
+let appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
@@ -15,6 +16,14 @@ createInertiaApp({
             import.meta.glob<DefineComponent>('./pages/**/*.vue'),
         ),
     setup({ el, App, props, plugin }) {
+        // Update appName from shared prop (runtime, from config('app.name'))
+        const runtimeAppName = (props.initialPage.props as any).name;
+        if (runtimeAppName) {
+            appName = runtimeAppName;
+            // Update document.title immediately
+            document.title = appName;
+        }
+
         createApp({ render: () => h(App, props) })
             .use(plugin)
             .mount(el);

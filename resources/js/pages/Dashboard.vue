@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import { BookOpen, Folder, Calendar } from 'lucide-vue-next';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { dashboard } from '@/routes';
@@ -8,7 +8,8 @@ import notes from '@/routes/notes';
 import tags from '@/routes/tags';
 import { type BreadcrumbItem } from '@/types';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+// Use runtime app name from shared props (config('app.name'))
+const appName = usePage().props.name as string || import.meta.env.VITE_APP_NAME || 'Laravel';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {

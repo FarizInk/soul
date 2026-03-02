@@ -5,6 +5,7 @@ LABEL maintainer="Fariz <tungau>"
 ARG DOCKER_USER=app
 ARG DOCKER_PUID=1000
 ARG DOCKER_PGID=1000
+ARG APP_NAME=Soul
 
 WORKDIR /var/www
 
@@ -14,6 +15,8 @@ ENV DOCKER_ENV=production
 ENV DOCKER_WORKERS=auto
 ENV APP_ENV=production
 ENV APP_DEBUG=false
+ENV APP_NAME=${APP_NAME}
+ENV VITE_APP_NAME=${APP_NAME}
 ENV OCTANE_SERVER=swoole
 
 # Install additional packages for production

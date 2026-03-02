@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import { usePage } from '@inertiajs/vue3';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+// Use runtime app name from shared props (config('app.name'))
+const appName = usePage().props.name as string || import.meta.env.VITE_APP_NAME || 'Laravel';
 </script>
 
 <template>
