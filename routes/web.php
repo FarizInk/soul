@@ -6,9 +6,18 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Web\EventController;
 use App\Http\Controllers\Web\NoteController;
 use App\Http\Controllers\Web\TagController;
+use App\Http\Controllers\Web\HomeController;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-Route::get('/', fn () => redirect('/dashboard'))->name('home');
+// Test route - simple closure
+Route::get('/test', function () {
+    return response()->json(['message' => 'Test works!', 'auth' => auth()->check()]);
+});
+
+// Home route - explicitly without middleware
+Route::get('/', function () {
+    return Inertia\Inertia::render('Home');
+})->name('home')->withoutMiddleware([\Illuminate\Auth\Middleware\Authenticate::class]);
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', \App\Http\Controllers\Web\DashboardController::class)->name('dashboard');
@@ -54,13 +63,13 @@ Route::get('/spotify/callback', [\App\Http\Controllers\SpotifyController::class,
 //         while (true) {
 //             // Echo required SSE format: "data: <message>\n\n"
 //             echo "data: The time is " . now()->toDateTimeString() . "\n\n";
-            
+
 //             // Flush buffer to ensure data is sent immediately
 //             ob_flush();
 //             flush();
 
 //             sleep(1); // Simulate work/interval
-            
+
 //             // Break if client disconnects
 //             if (connection_aborted()) break;
 //         }
