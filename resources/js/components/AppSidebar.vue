@@ -12,8 +12,9 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
+    SidebarSeparator,
 } from '@/components/ui/sidebar';
-import { dashboard, spotify } from '@/routes';
+import { dashboard, home, spotify } from '@/routes';
 import events from '@/routes/events';
 import notes from '@/routes/notes';
 import tags from '@/routes/tags';
@@ -63,12 +64,12 @@ const footerNavItems: NavItem[] = [
 </script>
 
 <template>
-    <Sidebar collapsible="icon" variant="inset">
-        <SidebarHeader>
+    <Sidebar collapsible="icon" variant="inset" class="border-themed bg-themed-sidebar backdrop-blur-xl">
+        <SidebarHeader class="border-themed">
             <SidebarMenu>
                 <SidebarMenuItem>
-                    <SidebarMenuButton size="lg" as-child>
-                        <Link :href="dashboard()">
+                    <SidebarMenuButton size="lg" as-child class="hover:bg-themed-hover data-[active=true]:bg-primary/10 data-[active=true]:text-primary">
+                        <Link :href="home()">
                             <AppLogo />
                         </Link>
                     </SidebarMenuButton>
@@ -76,12 +77,13 @@ const footerNavItems: NavItem[] = [
             </SidebarMenu>
         </SidebarHeader>
 
-        <SidebarContent>
+        <SidebarContent class="bg-transparent">
             <NavMain :items="mainNavItems" />
         </SidebarContent>
 
-        <SidebarFooter>
+        <SidebarFooter class="border-t border-themed bg-transparent">
             <NavFooter :items="footerNavItems" />
+            <SidebarSeparator class="border-themed" />
             <NavUser />
         </SidebarFooter>
     </Sidebar>
