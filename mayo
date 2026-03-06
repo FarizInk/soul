@@ -205,7 +205,7 @@ case "$COMMAND" in
            ACTUAL_CONTAINER=$(get_container_name "$APP_CONTAINER") && \
            [ -n "$ACTUAL_CONTAINER" ]; then
             # Docker is available, use it
-            docker exec $TTY "$ACTUAL_CONTAINER" php artisan "$@"
+            docker exec $TTY -u "$(id -u):$(id -g)" "$ACTUAL_CONTAINER" php artisan "$@"
         else
             # Docker not available, fallback to native php
             php artisan "$@"
@@ -268,24 +268,51 @@ case "$COMMAND" in
         sleep 5
 
         echo "→ Running migrations..."
-        docker compose -f "$COMPOSE_FILE" exec -T "$APP_SERVICE" php artisan migrate --force
+        docker compose -f "$COMPOSE_FILE" exec -T -u "$(id -u):$(id -g)" "$APP_SERVICE" php artisan migrate --force
 
         echo "→ Clearing caches..."
-        docker compose -f "$COMPOSE_FILE" exec -T "$APP_SERVICE" php artisan cache:clear || true
-        docker compose -f "$COMPOSE_FILE" exec -T "$APP_SERVICE" php artisan config:clear || true
-        docker compose -f "$COMPOSE_FILE" exec -T "$APP_SERVICE" php artisan route:clear || true
-        docker compose -f "$COMPOSE_FILE" exec -T "$APP_SERVICE" php artisan view:clear || true
+        docker compose -f "$COMPOSE_FILE" exec -T -u "$(id -u):$(id -g)" "$APP_SERVICE" php artisan cache:clear || true
+        docker compose -f "$COMPOSE_FILE" exec -T -u "$(id -u):$(id -g)" "$APP_SERVICE" php artisan config:clear || true
+        docker compose -f "$COMPOSE_FILE" exec -T -u "$(id -u):$(id -g)" "$APP_SERVICE" php artisan route:clear || true
+        docker compose -f "$COMPOSE_FILE" exec -T -u "$(id -u):$(id -g)" "$APP_SERVICE" php artisan view:clear || true
 
         if [ "$APP_ENV" = "dev" ]; then
             if git diff HEAD@{1} HEAD --name-only 2>/dev/null | grep -q "composer.lock"; then
                 echo "→ Updating composer dependencies..."
-                docker compose -f "$COMPOSE_FILE" exec -T "$APP_SERVICE" composer install
+                docker compose -f "$COMPOSE_FILE" exec -T -u "$(id -u):$(id -g)" "$APP_SERVICE" composer install
             fi
 
             if git diff HEAD@{1} HEAD --name-only 2>/dev/null | grep -q "package-lock.json"; then
                 echo "→ Updating npm dependencies..."
-                docker compose -f "$COMPOSE_FILE" exec -T "$APP_SERVICE" npm ci
+                docker compose -f "$COMPOSE_FILE" exec -T -u "$(id -u):$(id -g)" "$APP_SERVICE" npm ci
             fi
+        fi
+
+        echo ""
+        echo "→ Cleaning up unused images from this project..."
+
+        # Get current project image name from docker-compose
+        if [ "$APP_ENV" = "production" ] || [ "$APP_ENV" = "prod" ]; then
+            # For production, clean up old soul images from GHCR
+            CURRENT_IMAGE=$(docker compose -f "$COMPOSE_FILE" ps -q "$APP_SERVICE" | xargs -r docker inspect --format='{{.Config.Image}}' 2>/dev/null | head -1)
+
+            # Remove dangling images (safe cleanup)
+            docker image prune -f --filter "label=com.docker.compose.project.working_dir=$(pwd)" 2>/dev/null || true
+
+            # Remove old versions of this project's images (keep latest)
+            if [ -n "$CURRENT_IMAGE" ]; then
+                # Get image repository (without tag)
+                IMAGE_REPO=$(echo "$CURRENT_IMAGE" | cut -d':' -f1)
+
+                # Remove all tagged versions except the current one
+                docker images --format "{{.Repository}}:{{.Tag}}" | grep "^$IMAGE_REPO" | grep -v "$CURRENT_IMAGE" | while read -r old_img; do
+                    echo "  Removing old image: $old_img"
+                    docker rmi "$old_img" 2>/dev/null || true
+                done
+            fi
+        else
+            # For development, clean up dangling images from this project
+            docker image prune -f --filter "label=com.docker.compose.project.working_dir=$(pwd)" 2>/dev/null || true
         fi
 
         echo ""
@@ -295,13 +322,13 @@ case "$COMMAND" in
     shell|bash)
         ensure_running
         ACTUAL_CONTAINER=$(get_container_name "$APP_CONTAINER")
-        docker exec $TTY "$ACTUAL_CONTAINER" bash
+        docker exec $TTY -u "$(id -u):$(id -g)" "$ACTUAL_CONTAINER" bash
         ;;
 
     tinker)
         ensure_running
         ACTUAL_CONTAINER=$(get_container_name "$APP_CONTAINER")
-        docker exec $TTY "$ACTUAL_CONTAINER" php artisan tinker
+        docker exec $TTY -u "$(id -u):$(id -g)" "$ACTUAL_CONTAINER" php artisan tinker
         ;;
 
     test)
@@ -310,7 +337,7 @@ case "$COMMAND" in
            ACTUAL_CONTAINER=$(get_container_name "$APP_CONTAINER") && \
            [ -n "$ACTUAL_CONTAINER" ]; then
             # Docker is available, use it
-            docker exec $TTY "$ACTUAL_CONTAINER" php artisan test "$@"
+            docker exec $TTY -u "$(id -u):$(id -g)" "$ACTUAL_CONTAINER" php artisan test "$@"
         else
             # Docker not available, fallback to native php
             php artisan test "$@"
@@ -323,7 +350,7 @@ case "$COMMAND" in
            ACTUAL_CONTAINER=$(get_container_name "$APP_CONTAINER") && \
            [ -n "$ACTUAL_CONTAINER" ]; then
             # Docker is available, use it
-            docker exec $TTY "$ACTUAL_CONTAINER" npm "$@"
+            docker exec $TTY -u "$(id -u):$(id -g)" "$ACTUAL_CONTAINER" npm "$@"
         else
             # Docker not available, fallback to native npm
             npm "$@"
@@ -336,7 +363,7 @@ case "$COMMAND" in
            ACTUAL_CONTAINER=$(get_container_name "$APP_CONTAINER") && \
            [ -n "$ACTUAL_CONTAINER" ]; then
             # Docker is available, use it
-            docker exec $TTY "$ACTUAL_CONTAINER" composer "$@"
+            docker exec $TTY -u "$(id -u):$(id -g)" "$ACTUAL_CONTAINER" composer "$@"
         else
             # Docker not available, fallback to native composer
             composer "$@"
@@ -387,13 +414,13 @@ case "$COMMAND" in
             sleep 15
 
             echo "→ Running migrations..."
-            docker compose -f "$COMPOSE_FILE" exec -T "$APP_SERVICE" php artisan migrate --force
+            docker compose -f "$COMPOSE_FILE" exec -T -u "$(id -u):$(id -g)" "$APP_SERVICE" php artisan migrate --force
 
             echo "→ Clearing caches..."
-            docker compose -f "$COMPOSE_FILE" exec -T "$APP_SERVICE" php artisan cache:clear
-            docker compose -f "$COMPOSE_FILE" exec -T "$APP_SERVICE" php artisan config:clear
-            docker compose -f "$COMPOSE_FILE" exec -T "$APP_SERVICE" php artisan route:clear
-            docker compose -f "$COMPOSE_FILE" exec -T "$APP_SERVICE" php artisan view:clear
+            docker compose -f "$COMPOSE_FILE" exec -T -u "$(id -u):$(id -g)" "$APP_SERVICE" php artisan cache:clear
+            docker compose -f "$COMPOSE_FILE" exec -T -u "$(id -u):$(id -g)" "$APP_SERVICE" php artisan config:clear
+            docker compose -f "$COMPOSE_FILE" exec -T -u "$(id -u):$(id -g)" "$APP_SERVICE" php artisan route:clear
+            docker compose -f "$COMPOSE_FILE" exec -T -u "$(id -u):$(id -g)" "$APP_SERVICE" php artisan view:clear
 
             echo ""
             echo "✓ Reset completed! Fresh install ready."
