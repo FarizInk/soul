@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { router } from '@inertiajs/vue3';
-import { Plus, Folder, Trash2, Pencil } from 'lucide-vue-next';
+import { Plus, Folder, Trash2, Pencil, Palette } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import tagsRoute from '@/routes/tags';
@@ -33,76 +33,93 @@ const deleteTag = async (tag: any) => {
     <Head title="Tags" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="flex h-full flex-1 flex-col gap-6 p-6">
-            <!-- Header -->
-            <div class="flex items-center justify-between">
-                <div>
-                    <h1 class="text-3xl font-bold tracking-tight">Tags</h1>
-                    <p class="text-muted-foreground">
-                        Organize your content with tags
-                    </p>
-                </div>
-                <Link :href="tagsRoute.create().url">
-                    <Button>
-                        <Plus class="mr-2 size-4" />
-                        Create Tag
-                    </Button>
-                </Link>
+        <div class="relative min-h-screen theme-bg-gradient bg-noise-overlay">
+            <!-- Animated Background Blobs -->
+            <div class="fixed inset-0 overflow-hidden pointer-events-none">
+                <div class="gradient-blob blob-1 blob-blue blob-blue-light blob-blue-dark light-blob" />
+                <div class="gradient-blob blob-2 blob-blue blob-blue-light blob-blue-dark light-blob" />
+                <div class="gradient-blob blob-3 blob-blue blob-blue-light blob-blue-dark light-blob" />
             </div>
 
-            <!-- Tags Grid -->
-            <div v-if="tags && tagsRoute.length > 0" class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                <div
-                    v-for="tag in tags"
-                    :key="tag.id"
-                    class="group rounded-xl border border-sidebar-border/70 bg-card p-6 transition-all hover:shadow-md"
-                >
-                    <div class="flex items-start justify-between">
-                        <div class="flex-1">
-                            <div
-                                class="mb-2 inline-flex items-center gap-2 rounded-lg px-3 py-1.5"
-                                :style="{ backgroundColor: tag.color + '20' }"
-                            >
-                                <Folder class="size-4" :style="{ color: tag.color }" />
-                                <span class="font-semibold" :style="{ color: tag.color }">
-                                    {{ tag.name }}
-                                </span>
+            <div class="relative z-10 max-w-6xl mx-auto p-6 sm:p-8">
+                <!-- Header -->
+                <header class="flex items-center justify-between py-8 mb-6 animate-fade-in">
+                    <div class="flex items-center gap-4">
+                        <div class="relative">
+                            <div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 opacity-50 animate-pulse" />
+                            <div class="relative w-16 h-16 flex items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 shadow-lg shadow-blue-500/30">
+                                <Folder :size="28" class="text-themed-primary" />
                             </div>
-                            <p class="text-xs text-muted-foreground">
-                                {{ tag.color }}
-                            </p>
+                        </div>
+                        <div>
+                            <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-themed-primary">Tags</h1>
+                            <p class="text-themed-secondary">Organize your content with tags</p>
                         </div>
                     </div>
-
-                    <!-- Actions -->
-                    <div class="mt-4 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Link :href="tagsRoute.edit(tag.id).url" class="flex-1">
-                            <Button variant="ghost" size="sm" class="w-full">
-                                <Pencil class="mr-1 size-3" />
-                                Edit
-                            </Button>
-                        </Link>
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            class="flex-1 text-destructive hover:text-destructive"
-                            @click="deleteTag(tag)"
-                        >
-                            <Trash2 class="mr-1 size-3" />
-                            Delete
+                    <Link :href="tagsRoute.create().url">
+                        <Button class="bg-gradient-to-br from-blue-500 to-blue-600 hover:shadow-xl hover:shadow-blue-500/30 text-themed-primary border-0">
+                            <Plus class="mr-2 size-4" />
+                            Create Tag
                         </Button>
+                    </Link>
+                </header>
+
+                <!-- Tags Grid -->
+                <div v-if="tags && tags.length > 0" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 animate-fade-in" style="--delay: 0.1s">
+                    <div
+                        v-for="tag in tags"
+                        :key="tag.id"
+                        class="group rounded-2xl card-themed backdrop-blur-xl p-6 transition-all duration-300 hover:bg-themed-hover hover:border-themed hover:-translate-y-0.5"
+                    >
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="flex-1">
+                                <div
+                                    class="inline-flex items-center gap-2 rounded-xl px-4 py-2 mb-2"
+                                    :style="{ backgroundColor: tag.color + '20', border: `1px solid ${tag.color}30` }"
+                                >
+                                    <Palette :size="16" :style="{ color: tag.color }" />
+                                    <span class="font-bold" :style="{ color: tag.color }">
+                                        {{ tag.name }}
+                                    </span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <div
+                                        class="w-6 h-6 rounded-md border-2 border-white/10"
+                                        :style="{ backgroundColor: tag.color }"
+                                    ></div>
+                                    <p class="text-xs text-themed-quaternary font-mono">{{ tag.color }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <Link :href="tagsRoute.edit(tag.id).url" class="flex-1">
+                                <button class="w-full flex items-center justify-center gap-1 px-3 py-2 rounded-lg bg-themed-input border border-themed text-themed-secondary hover:bg-themed-hover hover:text-themed-primary transition-all text-sm">
+                                    <Pencil :size="14" />
+                                    Edit
+                                </button>
+                            </Link>
+                            <button
+                                @click="deleteTag(tag)"
+                                class="flex-1 flex items-center justify-center gap-1 px-3 py-2 rounded-lg bg-red-500/5 border border-red-500/10 text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-all text-sm"
+                            >
+                                <Trash2 :size="14" />
+                                Delete
+                            </button>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Empty State -->
-            <div v-else class="flex flex-1 items-center justify-center rounded-xl border border-sidebar-border/70 bg-card p-12">
-                <div class="text-center">
-                    <Folder class="mx-auto size-12 text-muted-foreground" />
-                    <h3 class="mt-4 text-lg font-semibold">No tags yet</h3>
-                    <p class="text-muted-foreground">Create tags to organize your notes.</p>
+                <!-- Empty State -->
+                <div v-else class="flex flex-col items-center justify-center p-12 rounded-2xl card-themed backdrop-blur-xl animate-fade-in" style="--delay: 0.1s">
+                    <div class="w-16 h-16 flex items-center justify-center rounded-2xl bg-themed-input border border-themed mb-4">
+                        <Folder :size="32" class="text-themed-quaternary" />
+                    </div>
+                    <h3 class="text-xl font-bold text-themed-primary mb-2">No tags yet</h3>
+                    <p class="text-themed-tertiary mb-6">Create tags to organize your notes</p>
                     <Link :href="tagsRoute.create().url">
-                        <Button class="mt-4">
+                        <Button class="bg-gradient-to-br from-blue-500 to-blue-600 hover:shadow-xl hover:shadow-blue-500/30 text-themed-primary border-0">
                             <Plus class="mr-2 size-4" />
                             Create Tag
                         </Button>

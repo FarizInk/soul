@@ -1,6 +1,13 @@
 <script setup lang="ts">
-import { Head, Link, useForm, router } from '@inertiajs/vue3'
-import notes from '@/routes/notes'
+import { Head, Link, useForm, router } from '@inertiajs/vue3';
+import { ArrowLeft, Save, X, Globe, Lock, Star, Tag as TagIcon, BookOpen } from 'lucide-vue-next';
+import AppLayout from '@/layouts/AppLayout.vue';
+import notes from '@/routes/notes';
+import { type BreadcrumbItem } from '@/types';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
 
 const pageProps = defineProps<{
     note: {
@@ -17,6 +24,21 @@ const pageProps = defineProps<{
         }>
     }
 }>()
+
+const breadcrumbs: BreadcrumbItem[] = [
+    {
+        title: 'Notes',
+        href: notes.index().url,
+    },
+    {
+        title: pageProps.note.name,
+        href: notes.show(pageProps.note.id).url,
+    },
+    {
+        title: 'Edit',
+        href: notes.edit(pageProps.note.id).url,
+    },
+]
 
 const form = useForm({
     name: pageProps.note.name,
@@ -39,107 +61,148 @@ const getTagsForNote = (note: any) => {
 </script>
 
 <template>
-    <Head :title="`${pageProps.note.name} - Edit Note - Soul`" />
-    <div class="min-h-screen bg-gray-50">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
-            <div class="w-full max-w-3xl">
-                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden">
-                    <div class="p-8">
-                        <div class="flex items-center justify-between mb-6">
-                            <div class="flex items-center space-x-4">
-                                <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Edit Note</h1>
+    <Head :title="`Edit ${pageProps.note.name} - Note`" />
+
+    <AppLayout :breadcrumbs="breadcrumbs">
+        <div class="relative min-h-screen theme-bg-gradient bg-noise-overlay">
+            <!-- Animated Background Blobs -->
+            <div class="fixed inset-0 overflow-hidden pointer-events-none">
+                <div class="gradient-blob blob-1 blob-yellow blob-yellow-light blob-yellow-dark light-blob" />
+                <div class="gradient-blob blob-2 blob-yellow blob-yellow-light blob-yellow-dark light-blob" />
+                <div class="gradient-blob blob-3 blob-yellow blob-yellow-light blob-yellow-dark light-blob" />
+            </div>
+
+            <div class="relative z-10 max-w-3xl mx-auto p-6 sm:p-8">
+                <!-- Header -->
+                <header class="flex items-center gap-4 py-8 mb-6 animate-fade-in">
+                    <Link :href="notes.show(pageProps.note.id).url">
+                        <div class="w-12 h-12 flex items-center justify-center rounded-xl card-themed border border-themed hover:bg-themed-hover transition-colors">
+                            <ArrowLeft :size="20" class="text-themed-secondary" />
+                        </div>
+                    </Link>
+                    <div class="flex items-center gap-4">
+                        <div class="relative">
+                            <div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-[#FFD700] to-[#EAB308] opacity-50 animate-pulse" />
+                            <div class="relative w-14 h-14 flex items-center justify-center rounded-2xl bg-gradient-to-br from-[#FFD700] to-[#EAB308] shadow-lg shadow-[#FFD700]/30">
+                                <BookOpen :size="24" class="text-themed-primary" />
                             </div>
-                            <Link :href="notes.show(pageProps.note.id).url" class="text-sm text-gray-500 hover:underline">
-                                ← Cancel
-                            </Link>
+                        </div>
+                        <div>
+                            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-themed-primary">Edit Note</h1>
+                            <p class="text-themed-secondary">Make changes to "{{ pageProps.note.name }}"</p>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Form Card -->
+                <form @submit.prevent="submit" class="p-6 rounded-2xl card-themed backdrop-blur-xl animate-fade-in" style="--delay: 0.1s">
+                    <div class="space-y-6">
+                        <!-- Name -->
+                        <div class="space-y-2">
+                            <Label for="name" class="text-themed-primary">Name *</Label>
+                            <Input
+                                id="name"
+                                v-model="form.name"
+                                placeholder="Enter note name"
+                                class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary focus:border-[#FFD700]/50 focus:ring-[#FFD700]/20"
+                                :class="{ 'border-red-500/50': form.errors.name }"
+                            />
+                            <p v-if="form.errors.name" class="text-sm text-red-400">{{ form.errors.name }}</p>
                         </div>
 
-                        <form @submit.prevent="submit" class="space-y-6">
-                            <div>
-                                <label for="name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Name</label>
-                                <input
-                                    id="name"
-                                    v-model="form.name"
-                                    type="text"
-                                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                                    :class="{ 'border-red-500 focus:border-red-500 focus:ring-red-500': form.errors.name }"
-                                />
-                                <p v-if="form.errors.name" class="mt-2 text-sm text-red-600">{{ form.errors.name }}</p>
-                            </div>
+                        <!-- Link -->
+                        <div class="space-y-2">
+                            <Label for="link" class="text-themed-primary">Link (URL)</Label>
+                            <Input
+                                id="link"
+                                v-model="form.link"
+                                type="url"
+                                placeholder="https://example.com"
+                                class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary focus:border-[#FFD700]/50 focus:ring-[#FFD700]/20"
+                                :class="{ 'border-red-500/50': form.errors.link }"
+                            />
+                            <p v-if="form.errors.link" class="text-sm text-red-400">{{ form.errors.link }}</p>
+                        </div>
 
-                            <div>
-                                <label for="link" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Link (URL)</label>
-                                <input
-                                    id="link"
-                                    v-model="form.link"
-                                    type="url"
-                                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                                    :class="{ 'border-red-500 focus:border-red-500 focus:ring-red-500': form.errors.link }"
-                                />
-                                <p v-if="form.errors.link" class="mt-2 text-sm text-red-600">{{ form.errors.link }}</p>
-                            </div>
+                        <!-- Description -->
+                        <div class="space-y-2">
+                            <Label for="description" class="text-themed-primary">Description</Label>
+                            <textarea
+                                id="description"
+                                v-model="form.description"
+                                rows="6"
+                                placeholder="Enter note description (HTML supported)"
+                                class="flex min-h-[120px] w-full rounded-xl bg-themed-input border border-themed px-4 py-3 text-sm text-themed-primary placeholder:text-themed-quaternary focus:outline-none focus:border-[#FFD700]/50 focus:ring-2 focus:ring-[#FFD700]/20 resize-y"
+                                :class="{ 'border-red-500/50': form.errors.description }"
+                            ></textarea>
+                            <p v-if="form.errors.description" class="text-sm text-red-400">{{ form.errors.description }}</p>
+                            <p class="text-xs text-themed-quaternary">HTML tags are supported for formatting</p>
+                        </div>
 
-                            <div>
-                                <label for="description" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Description</label>
-                                <textarea
-                                    id="description"
-                                    v-model="form.description"
-                                    rows="4"
-                                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                                    :class="{ 'border-red-500 focus:border-red-500 focus:ring-red-500': form.errors.description }"
-                                />
-                                <p v-if="form.errors.description" class="mt-2 text-sm text-red-600">{{ form.errors.description }}</p>
-                            </div>
-
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Tags</label>
-                                <div v-if="getTagsForNote(pageProps.note).length > 0" class="mt-2 flex flex-wrap gap-2">
-                                    <div
-                                        v-for="tag in getTagsForNote(pageProps.note)"
-                                        :key="tag.id"
-                                        class="px-3 py-1 text-sm font-medium rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-                                    >
-                                        {{ tag.name }}
-                                    </div>
-                                </div>
-                                <p v-else class="mt-2 text-sm text-gray-500">No tags assigned</p>
-                            </div>
-
-                            <div class="flex items-center space-x-6">
-                                <div class="flex items-center">
-                                    <input
-                                        id="is_public"
-                                        v-model="form.is_public"
-                                        type="checkbox"
-                                        class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                                    />
-                                    <label for="is_public" class="ml-2 block text-sm text-gray-700 dark:text-gray-300">Public</label>
-                                </div>
-
-                                <div class="flex items-center">
-                                    <input
-                                        id="is_favorite"
-                                        v-model="form.is_favorite"
-                                        type="checkbox"
-                                        class="h-4 w-4 rounded border-gray-300 text-yellow-600 focus:ring-yellow-500"
-                                    />
-                                    <label for="is_favorite" class="ml-2 block text-sm text-gray-700 dark:text-gray-300">Favorite</label>
-                                </div>
-                            </div>
-
-                            <div class="flex justify-between">
-                                <button
-                                    type="submit"
-                                    :disabled="form.processing"
-                                    class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                        <!-- Tags Display (Read-only for now) -->
+                        <div class="space-y-2">
+                            <Label class="text-themed-primary">Tags</Label>
+                            <div v-if="getTagsForNote(pageProps.note).length > 0" class="flex flex-wrap gap-2">
+                                <span
+                                    v-for="tag in getTagsForNote(pageProps.note)"
+                                    :key="tag.tag"
+                                    class="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-medium"
+                                    :style="{ backgroundColor: tag.color + '20', color: tag.color }"
                                 >
-                                    {{ form.processing ? 'Updating...' : 'Update Note' }}
-                                </button>
+                                    <TagIcon :size="12" />
+                                    {{ tag.name }}
+                                </span>
                             </div>
-                        </form>
+                            <p v-else class="text-sm text-themed-tertiary">No tags assigned</p>
+                        </div>
+
+                        <!-- Toggles -->
+                        <div class="flex flex-wrap gap-4">
+                            <button
+                                type="button"
+                                @click="form.is_public = !form.is_public"
+                                class="flex items-center gap-3 px-4 py-3 rounded-xl border transition-all duration-200"
+                                :class="form.is_public
+                                    ? 'bg-[#FFD700]/10 border-[#FFD700]/30 text-[#FFD700]'
+                                    : 'bg-themed-input border-themed text-themed-secondary hover:bg-themed-hover'"
+                            >
+                                <Globe :size="18" />
+                                <span class="text-sm font-medium">{{ form.is_public ? 'Public' : 'Private' }}</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                @click="form.is_favorite = !form.is_favorite"
+                                class="flex items-center gap-3 px-4 py-3 rounded-xl border transition-all duration-200"
+                                :class="form.is_favorite
+                                    ? 'bg-yellow-500/10 border-yellow-500/30 text-yellow-500'
+                                    : 'bg-themed-input border-themed text-themed-secondary hover:bg-themed-hover'"
+                            >
+                                <Star :size="18" :class="form.is_favorite ? 'fill-yellow-500' : ''" />
+                                <span class="text-sm font-medium">{{ form.is_favorite ? 'Favorite' : 'Not Favorite' }}</span>
+                            </button>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="flex items-center justify-end gap-3 pt-4 border-t border-themed">
+                            <Link :href="notes.show(pageProps.note.id).url">
+                                <button type="button" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-themed-input border border-themed text-themed-secondary hover:bg-themed-hover hover:text-themed-primary transition-all">
+                                    <X :size="16" />
+                                    Cancel
+                                </button>
+                            </Link>
+                            <button
+                                type="submit"
+                                :disabled="form.processing"
+                                class="flex items-center gap-2 px-6 py-2.5 rounded-xl font-semibold bg-gradient-to-br from-[#FFD700] to-[#EAB308] text-themed-primary hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#FFD700]/30 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                            >
+                                <Save :size="16" />
+                                {{ form.processing ? 'Saving...' : 'Save Changes' }}
+                            </button>
+                        </div>
                     </div>
-                </div>
+                </form>
             </div>
         </div>
-    </div>
+    </AppLayout>
 </template>

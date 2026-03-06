@@ -39,7 +39,7 @@ defineProps<{
                                     <span class="text-3xl font-bold text-gray-400 dark:text-gray-200">Welcome to
                                         Soul</span>
                                 </div>
-                                <h2 class="text-2xl font-semibold text-gray-900 dark:text-white">Your Digital Workspace
+                                <h2 class="text-2xl font-semibold text-gray-900 dark:text-themed-primary">Your Digital Workspace
                                 </h2>
                             </div>
                         </div>
@@ -55,7 +55,7 @@ defineProps<{
                         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
                             <div class="flex items-center justify-between">
                                 <div>
-                                    <div class="text-3xl font-bold text-gray-900 dark:text-white">Total Notes</div>
+                                    <div class="text-3xl font-bold text-gray-900 dark:text-themed-primary">Total Notes</div>
                                     <div class="text-4xl font-semibold text-blue-600 dark:text-blue-400">{{
                                         stats?.notesCount || 0 }}</div>
                                 </div>
@@ -66,7 +66,7 @@ defineProps<{
                         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
                             <div class="flex items-center justify-between">
                                 <div>
-                                    <div class="text-3xl font-bold text-gray-900 dark:text-white">Total Tags</div>
+                                    <div class="text-3xl font-bold text-gray-900 dark:text-themed-primary">Total Tags</div>
                                     <div class="text-4xl font-semibold text-purple-600 dark:text-purple-400">{{
                                         stats?.tagsCount || 0 }}</div>
                                 </div>
@@ -77,7 +77,7 @@ defineProps<{
                         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
                             <div class="flex items-center justify-between">
                                 <div>
-                                    <div class="text-3xl font-bold text-gray-900 dark:text-white">Total Events</div>
+                                    <div class="text-3xl font-bold text-gray-900 dark:text-themed-primary">Total Events</div>
                                     <div class="text-4xl font-semibold text-green-600 dark:text-green-400">{{
                                         stats?.eventsCount || 0 }}</div>
                                 </div>
@@ -89,21 +89,21 @@ defineProps<{
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-12">
                         <Link :href="notes.index().url"
                             class="flex items-center justify-center p-4 bg-blue-500 hover:bg-blue-600 transition-colors duration-200 rounded-lg shadow">
-                            <div class="text-2xl font-semibold text-white">Notes</div>
+                            <div class="text-2xl font-semibold text-themed-primary">Notes</div>
                         </Link>
                         <Link :href="tags.index().url"
                             class="flex items-center justify-center p-4 bg-purple-500 hover:bg-purple-600 transition-colors duration-200 rounded-lg shadow">
-                            <div class="text-2xl font-semibold text-white">Tags</div>
+                            <div class="text-2xl font-semibold text-themed-primary">Tags</div>
                         </Link>
                         <Link :href="events.index().url"
                             class="flex items-center justify-center p-4 bg-green-500 hover:bg-green-600 transition-colors duration-200 rounded-lg shadow">
-                            <div class="text-2xl font-semibold text-white">Events</div>
+                            <div class="text-2xl font-semibold text-themed-primary">Events</div>
                         </Link>
                     </div>
 
                     <!-- Recent Activity -->
                     <div v-if="stats?.recentNotes && stats.recentNotes.length > 0" class="mt-12">
-                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Recent Activity</h3>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-themed-primary">Recent Activity</h3>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div v-for="note in stats.recentNotes" :key="note.id"
                                 class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">

@@ -17,7 +17,7 @@ const { getInitials } = useInitials();
 
 // Compute whether we should show the avatar image
 const showAvatar = computed(
-    () => props.user?.avatar && props.user.avatar !== '',
+    () => props.user?.avatar && props.user?.avatar !== '',
 );
 
 // Display name - fallback to 'User' if null
@@ -26,16 +26,16 @@ const displayEmail = computed(() => props.user?.email || '');
 </script>
 
 <template>
-    <Avatar class="h-8 w-8 overflow-hidden rounded-lg">
+    <Avatar class="h-8 w-8 overflow-hidden rounded-lg ring-2 ring-themed">
         <AvatarImage v-if="showAvatar" :src="user?.avatar!" :alt="displayName" />
-        <AvatarFallback class="rounded-lg text-black dark:text-white">
+        <AvatarFallback class="rounded-lg bg-gradient-to-br from-[#FFD700] to-[#EAB308] text-white font-semibold text-xs">
             {{ getInitials(displayName) }}
         </AvatarFallback>
     </Avatar>
 
     <div class="grid flex-1 text-left text-sm leading-tight">
-        <span class="truncate font-medium">{{ displayName }}</span>
-        <span v-if="showEmail && displayEmail" class="truncate text-xs text-muted-foreground">{{
+        <span class="truncate font-medium text-themed-primary">{{ displayName }}</span>
+        <span v-if="showEmail && displayEmail" class="truncate text-xs text-themed-tertiary">{{
             displayEmail
         }}</span>
     </div>

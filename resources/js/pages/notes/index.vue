@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { BookOpen, Plus, Star, ExternalLink, Tag as TagIcon } from 'lucide-vue-next';
+import { BookOpen, Plus, Star, ExternalLink, Tag as TagIcon, Image, Video, Music, FileText, Paperclip } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import notesRoute from '@/routes/notes';
@@ -46,104 +46,119 @@ function getTagsForNote(note: any) {
     <Head title="Notes" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="flex h-full flex-1 flex-col gap-6 p-6">
-            <!-- Header -->
-            <div class="flex items-center justify-between">
-                <div>
-                    <h1 class="text-3xl font-bold tracking-tight">Notes</h1>
-                    <p class="text-muted-foreground">
-                        Manage and organize your notes
-                    </p>
-                </div>
-                <Link :href="notesRoute.create().url">
-                    <Button>
-                        <Plus class="mr-2 size-4" />
-                        Create Note
-                    </Button>
-                </Link>
+        <div class="relative min-h-screen theme-bg-gradient bg-noise-overlay">
+            <!-- Animated Background Blobs -->
+            <div class="fixed inset-0 overflow-hidden pointer-events-none">
+                <div class="gradient-blob blob-1 blob-yellow blob-yellow-light blob-yellow-dark light-blob" />
+                <div class="gradient-blob blob-2 blob-yellow blob-yellow-light blob-yellow-dark light-blob" />
+                <div class="gradient-blob blob-3 blob-yellow blob-yellow-light blob-yellow-dark light-blob" />
             </div>
 
-            <!-- Notes Grid -->
-            <div v-if="notes && notesRoute.length > 0" class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                <Link
-                    v-for="note in notes"
-                    :key="note.id"
-                    :href="notesRoute.show(note.id).url"
-                    class="group rounded-xl border border-sidebar-border/70 bg-card p-6 transition-colors hover:bg-accent"
-                >
-                    <div class="flex items-start justify-between gap-4">
-                        <div class="flex-1 space-y-3">
-                            <div class="flex items-center gap-2">
-                                <h3 class="font-semibold group-hover:text-primary transition-colors">
-                                    {{ note.name }}
-                                </h3>
-                                <Star
-                                    v-if="note.is_favorite"
-                                    class="size-4 fill-yellow-500 text-yellow-500"
-                                />
-                            </div>
-
-                            <p
-                                v-if="note.description"
-                                class="text-sm text-muted-foreground line-clamp-2"
-                            >
-                                {{ note.description }}
-                            </p>
-                            <p v-else class="text-sm text-muted-foreground italic">
-                                No description
-                            </p>
-
-                            <!-- Tags -->
-                            <div v-if="getTagsForNote(note).length > 0" class="flex flex-wrap gap-2">
-                                <span
-                                    v-for="tag in getTagsForNote(note)"
-                                    :key="tag.id"
-                                    class="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium"
-                                    :style="{ backgroundColor: tag.color + '20', color: tag.color }"
-                                >
-                                    <TagIcon class="size-3" />
-                                    {{ tag.name }}
-                                </span>
-                            </div>
-
-                            <!-- Link -->
-                            <div v-if="note.link" class="flex items-center gap-1 text-xs text-muted-foreground">
-                                <ExternalLink class="size-3" />
-                                <span class="truncate">{{ note.link }}</span>
+            <div class="relative z-10 max-w-6xl mx-auto p-6 sm:p-8">
+                <!-- Header -->
+                <header class="flex items-center justify-between py-8 mb-6 animate-fade-in">
+                    <div class="flex items-center gap-4">
+                        <div class="relative">
+                            <div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-[#FFD700] to-[#EAB308] opacity-50 animate-pulse" />
+                            <div class="relative w-16 h-16 flex items-center justify-center rounded-2xl bg-gradient-to-br from-[#FFD700] to-[#EAB308] shadow-lg shadow-[#FFD700]/30">
+                                <BookOpen :size="28" class="text-themed-primary" />
                             </div>
                         </div>
+                        <div>
+                            <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-themed-primary">Notes</h1>
+                            <p class="text-themed-secondary">Manage and organize your notes</p>
+                        </div>
                     </div>
-                </Link>
-            </div>
-
-            <!-- Empty State -->
-            <div v-else class="flex flex-1 items-center justify-center rounded-xl border border-sidebar-border/70 bg-card p-12">
-                <div class="text-center">
-                    <BookOpen class="mx-auto size-12 text-muted-foreground" />
-                    <h3 class="mt-4 text-lg font-semibold">No notes yet</h3>
-                    <p class="text-muted-foreground">Get started by creating your first note.</p>
                     <Link :href="notesRoute.create().url">
-                        <Button class="mt-4">
+                        <Button class="bg-gradient-to-br from-[#FFD700] to-[#EAB308] hover:shadow-xl hover:shadow-[#FFD700]/30 text-themed-primary border-0">
+                            <Plus class="mr-2 size-4" />
+                            Create Note
+                        </Button>
+                    </Link>
+                </header>
+
+                <!-- Notes Grid -->
+                <div v-if="notes && notes.length > 0" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 animate-fade-in" style="--delay: 0.1s">
+                    <Link
+                        v-for="note in notes"
+                        :key="note.id"
+                        :href="notesRoute.show(note.id).url"
+                        class="group rounded-2xl card-themed backdrop-blur-xl p-6 transition-all duration-300 hover:bg-themed-hover hover:border-themed hover:-translate-y-0.5 overflow-hidden"
+                    >
+                        <div class="flex items-start justify-between gap-4 min-w-0">
+                            <div class="flex-1 space-y-3 min-w-0 overflow-hidden">
+                                <div class="flex items-center gap-2">
+                                    <h3 class="font-semibold text-themed-primary group-hover:text-[#FFD700] transition-colors truncate">
+                                        {{ note.name }}
+                                    </h3>
+                                    <Star
+                                        v-if="note.is_favorite"
+                                        class="size-4 fill-yellow-500 text-yellow-500 shrink-0"
+                                    />
+                                </div>
+
+                                <div
+                                    v-if="note.description"
+                                    class="text-sm text-themed-tertiary line-clamp-2"
+                                    v-html="note.description"
+                                ></div>
+                                <p v-else class="text-sm text-themed-tertiary italic">
+                                    No description
+                                </p>
+
+                                <!-- Tags -->
+                                <div v-if="getTagsForNote(note).length > 0" class="flex flex-wrap gap-2">
+                                    <span
+                                        v-for="tag in getTagsForNote(note)"
+                                        :key="tag.id"
+                                        class="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium"
+                                        :style="{ backgroundColor: tag.color + '20', color: tag.color }"
+                                    >
+                                        <TagIcon class="size-3" />
+                                        <span class="truncate max-w-[120px]">{{ tag.name }}</span>
+                                    </span>
+                                </div>
+
+                                <!-- Link -->
+                                <div v-if="note.link" class="flex items-center gap-1 text-xs text-themed-tertiary">
+                                    <ExternalLink class="size-3 shrink-0" />
+                                    <span class="truncate min-w-0">{{ note.link }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </Link>
+                </div>
+
+                <!-- Empty State -->
+                <div v-else class="flex flex-col items-center justify-center p-12 rounded-2xl card-themed backdrop-blur-xl animate-fade-in" style="--delay: 0.1s">
+                    <div class="w-16 h-16 flex items-center justify-center rounded-2xl bg-themed-input border border-themed mb-4">
+                        <BookOpen :size="32" class="text-themed-quaternary" />
+                    </div>
+                    <h3 class="text-xl font-bold text-themed-primary mb-2">No notes yet</h3>
+                    <p class="text-themed-tertiary mb-6">Get started by creating your first note</p>
+                    <Link :href="notesRoute.create().url">
+                        <Button class="bg-gradient-to-br from-[#FFD700] to-[#EAB308] hover:shadow-xl hover:shadow-[#FFD700]/30 text-themed-primary border-0">
                             <Plus class="mr-2 size-4" />
                             Create Note
                         </Button>
                     </Link>
                 </div>
-            </div>
 
-            <!-- Pagination -->
-            <div v-if="pagination && pagination.totalPages > 1" class="flex items-center justify-center gap-2">
-                <Link
-                    v-for="page in pagination.totalPages"
-                    :key="page"
-                    :href="notesRoute.index({ query: { page } }).url"
-                    class="rounded-md px-3 py-2 text-sm"
-                    :class="pagination.page === page
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-card text-muted-foreground hover:bg-accent'"
-                >
-                    {{ page }}
-                </Link>
+                <!-- Pagination -->
+                <div v-if="pagination && pagination.totalPages > 1" class="flex items-center justify-center gap-2 mt-8 animate-fade-in" style="--delay: 0.2s">
+                    <Link
+                        v-for="page in pagination.totalPages"
+                        :key="page"
+                        :href="notesRoute.index({ query: { page } }).url"
+                        class="w-10 h-10 flex items-center justify-center rounded-xl text-sm font-medium transition-all duration-200"
+                        :class="pagination.page === page
+                            ? 'bg-gradient-to-br from-[#FFD700] to-[#EAB308] text-themed-primary shadow-lg shadow-[#FFD700]/20'
+                            : 'card-themed border border-themed text-themed-secondary hover:bg-themed-hover hover:border-themed'
+                        "
+                    >
+                        {{ page }}
+                    </Link>
+                </div>
             </div>
         </div>
     </AppLayout>

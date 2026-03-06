@@ -48,7 +48,7 @@
     --color-chart-1: var(--chart-1);
     --color-chart-2: var(--chart-2);
     --color-chart-3: var(--chart-3);
-    --color-chart-4: var(--chart-4);
+    --color-4: var(--chart-4);
     --color-chart-5: var(--chart-5);
 
     --color-sidebar: var(--sidebar-background);
@@ -89,78 +89,631 @@
     }
 }
 
+/* ============================================
+   Lightning Yellow Theme - Works in Both Light & Dark
+   ============================================ */
+
+/* Light Mode - Fresh & Clean */
 :root {
-    --background: hsl(0 0% 100%);
-    --foreground: hsl(0 0% 3.9%);
+    --background: hsl(0 0% 99%);
+    --foreground: hsl(0 0% 9%);
     --card: hsl(0 0% 100%);
-    --card-foreground: hsl(0 0% 3.9%);
+    --card-foreground: hsl(0 0% 9%);
     --popover: hsl(0 0% 100%);
-    --popover-foreground: hsl(0 0% 3.9%);
-    --primary: hsl(0 0% 9%);
-    --primary-foreground: hsl(0 0% 98%);
-    --secondary: hsl(0 0% 92.1%);
-    --secondary-foreground: hsl(0 0% 9%);
-    --muted: hsl(0 0% 96.1%);
-    --muted-foreground: hsl(0 0% 45.1%);
-    --accent: hsl(0 0% 96.1%);
-    --accent-foreground: hsl(0 0% 9%);
-    --destructive: hsl(0 84.2% 60.2%);
+    --popover-foreground: hsl(0 0% 9%);
+    --primary: hsl(45 100% 50%);  /* Lightning yellow */
+    --primary-foreground: hsl(0 0% 9%);
+    --secondary: hsl(45 20% 96%);
+    --secondary-foreground: hsl(45 20% 10%);
+    --muted: hsl(45 20% 96%);
+    --muted-foreground: hsl(45 20% 35%);
+    --accent: hsl(45 100% 50%);
+    --accent-foreground: hsl(0 0% 100%);
+    --destructive: hsl(0 84% 60%);
     --destructive-foreground: hsl(0 0% 98%);
-    --border: hsl(0 0% 92.8%);
-    --input: hsl(0 0% 89.8%);
-    --ring: hsl(0 0% 3.9%);
-    --chart-1: hsl(12 76% 61%);
-    --chart-2: hsl(173 58% 39%);
-    --chart-3: hsl(197 37% 24%);
-    --chart-4: hsl(43 74% 66%);
-    --chart-5: hsl(27 87% 67%);
+    --border: hsl(214 32% 91%);
+    --input: hsl(214 32% 97%);
+    --ring: hsl(45 100% 50%);
+    --chart-1: hsl(45 100% 50%);
+    --chart-2: hsl(217 91% 60%);
+    --chart-3: hsl(270 100% 65%);
+    --chart-4: hsl(30 80% 55%);
+    --chart-5: hsl(340 75% 55%);
     --radius: 0.5rem;
     --sidebar-background: hsl(0 0% 98%);
-    --sidebar-foreground: hsl(240 5.3% 26.1%);
-    --sidebar-primary: hsl(0 0% 10%);
-    --sidebar-primary-foreground: hsl(0 0% 98%);
-    --sidebar-accent: hsl(0 0% 94%);
-    --sidebar-accent-foreground: hsl(0 0% 30%);
-    --sidebar-border: hsl(0 0% 91%);
-    --sidebar-ring: hsl(217.2 91.2% 59.8%);
+    --sidebar-foreground: hsl(240 5.9% 10%);
+    --sidebar-primary: hsl(45 100% 50%);
+    --sidebar-primary-foreground: hsl(0 0% 9%);
+    --sidebar-accent: hsl(45 100% 50% / 0.1);
+    --sidebar-accent-foreground: hsl(45 80% 45%);
+    --sidebar-border: hsl(45 20% 91%);
+    --sidebar-ring: hsl(45 100% 50%);
     --sidebar: hsl(0 0% 98%);
 }
 
+/* Dark Mode - Deep & Rich */
 .dark {
-    --background: hsl(0 0% 3.9%);
+    --background: hsl(0 0% 5%);
     --foreground: hsl(0 0% 98%);
-    --card: hsl(0 0% 3.9%);
+    --card: hsl(0 0% 8%);
     --card-foreground: hsl(0 0% 98%);
-    --popover: hsl(0 0% 3.9%);
+    --popover: hsl(0 0% 8%);
     --popover-foreground: hsl(0 0% 98%);
-    --primary: hsl(0 0% 98%);
+    --primary: hsl(45 100% 50%);
     --primary-foreground: hsl(0 0% 9%);
-    --secondary: hsl(0 0% 14.9%);
+    --secondary: hsl(0 0% 20%);
     --secondary-foreground: hsl(0 0% 98%);
-    --muted: hsl(0 0% 16.08%);
-    --muted-foreground: hsl(0 0% 63.9%);
-    --accent: hsl(0 0% 14.9%);
-    --accent-foreground: hsl(0 0% 98%);
+    --muted: hsl(0 0% 12%);
+    --muted-foreground: hsl(0 0% 55%);
+    --accent: hsl(45 100% 50%);
+    --accent-foreground: hsl(0 0% 100%);
     --destructive: hsl(0 84% 60%);
     --destructive-foreground: hsl(0 0% 98%);
-    --border: hsl(0 0% 14.9%);
-    --input: hsl(0 0% 14.9%);
-    --ring: hsl(0 0% 83.1%);
-    --chart-1: hsl(220 70% 50%);
-    --chart-2: hsl(160 60% 45%);
-    --chart-3: hsl(30 80% 55%);
-    --chart-4: hsl(280 65% 60%);
+    --border: hsl(0 0% 15%);
+    --input: hsl(0 0% 12%);
+    --ring: hsl(45 100% 50%);
+    --chart-1: hsl(45 100% 50%);
+    --chart-2: hsl(217 91% 60%);
+    --chart-3: hsl(270 100% 65%);
+    --chart-4: hsl(30 80% 55%);
     --chart-5: hsl(340 75% 55%);
-    --sidebar-background: hsl(0 0% 7%);
-    --sidebar-foreground: hsl(0 0% 95.9%);
-    --sidebar-primary: hsl(360, 100%, 100%);
-    --sidebar-primary-foreground: hsl(0 0% 100%);
-    --sidebar-accent: hsl(0 0% 15.9%);
-    --sidebar-accent-foreground: hsl(240 4.8% 95.9%);
-    --sidebar-border: hsl(0 0% 15.9%);
-    --sidebar-ring: hsl(217.2 91.2% 59.8%);
-    --sidebar: hsl(240 5.9% 10%);
+    --sidebar-background: hsl(0 0% 8%);
+    --sidebar-foreground: hsl(0 0% 85%);
+    --sidebar-primary: hsl(45 100% 50%);
+    --sidebar-primary-foreground: hsl(0 0% 9%);
+    --sidebar-accent: hsl(45 100% 50% / 0.15);
+    --sidebar-accent-foreground: hsl(45 80% 45%);
+    --sidebar-border: hsl(0 0% 12%);
+    --sidebar-ring: hsl(45 100% 50%);
+    --sidebar: hsl(0 0% 8%);
 }
+
+/* ============================================
+   Theme-Aware Background Classes
+   ============================================ */
+
+/* Light mode - Light gradient with yellow accents */
+.theme-bg {
+    background: linear-gradient(to bottom right, #fafafa, #f5f5f5, #f0f0f0);
+}
+
+.theme-bg-gradient {
+    background: linear-gradient(to bottom right, #fafafa, #f0f0f0, #e8e8e8);
+}
+
+.dark .theme-bg {
+    background: linear-gradient(to bottom right, #0a0a0a, #121212, #0d0d0d);
+}
+
+.dark .theme-bg-gradient {
+    background: linear-gradient(to bottom right, #0a0a0a, #121212, #0d0d0d);
+}
+
+/* ============================================
+   Theme-Aware Text Colors
+   ============================================ */
+
+/* Primary text - dark in light mode, white in dark mode */
+.text-themed-primary {
+    color: hsl(0 0% 9%);
+}
+
+.dark .text-themed-primary {
+    color: hsl(0 0% 98%);
+}
+
+/* Secondary text - muted in light mode, white/60 in dark mode */
+.text-themed-secondary {
+    color: hsl(215 16% 47%);
+}
+
+.dark .text-themed-secondary {
+    color: hsl(0 0% 60%);
+}
+
+/* Tertiary text - more muted in light mode, white/50 in dark mode */
+.text-themed-tertiary {
+    color: hsl(215 16% 35%);
+}
+
+.dark .text-themed-tertiary {
+    color: hsl(0 0% 50%);
+}
+
+/* Quaternary text - very muted in light mode, white/40 in dark mode */
+.text-themed-quaternary {
+    color: hsl(215 16% 25%);
+}
+
+.dark .text-themed-quaternary {
+    color: hsl(0 0% 40%);
+}
+
+/* Icon text - matches secondary text */
+.text-themed-icon {
+    color: hsl(215 16% 47%);
+}
+
+.dark .text-themed-icon {
+    color: hsl(0 0% 60%);
+}
+
+/* Hover states */
+.hover\:text-themed-primary:hover {
+    color: hsl(0 0% 9%);
+}
+
+.dark .hover\:text-themed-primary:hover {
+    color: hsl(0 0% 98%);
+}
+
+/* Input placeholder text */
+.text-themed-placeholder {
+    color: hsl(215 16% 35%);
+}
+
+.dark .text-themed-placeholder {
+    color: hsl(0 0% 40%);
+}
+
+/* ============================================
+   Theme-Aware Success/Error Colors
+   ============================================ */
+
+/* Success green - darker in light mode, lighter in dark mode */
+.text-themed-success {
+    color: hsl(142 76% 30%);
+}
+
+.dark .text-themed-success {
+    color: hsl(142 76% 55%);
+}
+
+/* Error red - darker in light mode, lighter in dark mode */
+.text-themed-error {
+    color: hsl(0 84% 55%);
+}
+
+.dark .text-themed-error {
+    color: hsl(0 84% 65%);
+}
+
+/* ============================================
+   Theme-Aware Border Colors
+   ============================================ */
+
+/* Input borders - gray in light mode, white/8 in dark mode */
+.border-themed-input {
+    border-color: hsl(214 32% 85%);
+}
+
+.dark .border-themed-input {
+    border-color: hsl(0 0% 92% / 0.08);
+}
+
+/* General borders - dark in light mode, white/8 in dark mode */
+.border-themed {
+    border-color: hsl(214 32% 85%);
+}
+
+.dark .border-themed {
+    border-color: hsl(0 0% 92% / 0.08);
+}
+
+/* ============================================
+   Theme-Aware Background Classes for Inputs/Cards
+   ============================================ */
+
+.bg-themed-input {
+    background: hsl(214 32% 97%);
+}
+
+.dark .bg-themed-input {
+    background: hsl(0 0% 98% / 0.02);
+}
+
+.bg-themed-card {
+    background: hsl(0 0% 100%);
+}
+
+.dark .bg-themed-card {
+    background: hsl(0 0% 98% / 0.02);
+}
+
+.bg-themed-hover {
+    background: hsl(214 32% 94%);
+}
+
+.dark .bg-themed-hover {
+    background: hsl(0 0% 98% / 0.05);
+}
+
+/* ============================================
+   Dropdown/Popover Background - SOLID in both modes
+   ============================================ */
+
+.bg-themed-popover {
+    background: hsl(0 0% 100%);
+}
+
+.dark .bg-themed-popover {
+    background: hsl(0 0% 8%);
+}
+
+/* ============================================
+   Ring/Focus Colors
+   ============================================ */
+
+.ring-themed {
+    --tw-ring-color: hsl(214 32% 85%);
+}
+
+.dark .ring-themed {
+    --tw-ring-color: hsl(0 0% 92% / 0.15);
+}
+
+/* ============================================
+   Animations
+   ============================================ */
+
+@keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    25% { transform: translate(30px, -30px) scale(1.05); }
+    50% { transform: translate(-20px, 20px) scale(0.95); }
+    75% { transform: translate(-30px, -20px) scale(1.02); }
+}
+
+@keyframes fadeInUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes statusPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(255, 215, 0, 0); }
+}
+
+@keyframes scaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* ============================================
+   Animated Background Blobs (Theme-Aware)
+   ============================================ */
+
+.gradient-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.3;
+    animation: float 20s ease-in-out infinite;
+    --blob-color: #FFD700;
+    background: radial-gradient(circle, var(--blob-color) 0%, transparent 70%);
+}
+
+.blob-1 {
+    width: 600px;
+    height: 600px;
+    top: -200px;
+    right: -200px;
+    animation-delay: 0s;
+}
+
+.blob-2 {
+    width: 400px;
+    height: 400px;
+    bottom: -100px;
+    left: -100px;
+    animation-delay: -7s;
+}
+
+.blob-3 {
+    width: 300px;
+    height: 300px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation-delay: - -14s;
+}
+
+/* Blob color variants - Yellow Lightning */
+.blob-yellow {
+    --blob-color: #FFD700;
+}
+
+.blob-yellow-light {
+    --blob-color: #FFED4E;
+}
+
+.blob-yellow-dark {
+    --blob-color: #EAB308;
+}
+
+.blob-blue {
+    --blob-color: #3B82F6;
+}
+
+.blob-blue-light {
+    --blob-color: #60A5FA;
+}
+
+.blob-blue-dark {
+    --blob-color: #2563EB;
+}
+
+.blob-purple {
+    --blob-color: #A855F7;
+}
+
+.blob-purple-light {
+    --blob-color: #C084FC;
+}
+
+.blob-purple-dark {
+    --blob-color: #9333EA;
+}
+
+/* Light mode - Subtle blobs */
+.light-blob {
+    opacity: 0.15;
+    filter: blur(100px);
+}
+
+/* Dark mode - More visible blobs */
+.dark .gradient-blob {
+    opacity: 0.3;
+    filter: blur(80px);
+}
+
+/* ============================================
+   Animation Classes
+   ============================================ */
+
+.animate-fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeInUp 0.6s ease-out forwards;
+}
+
+.animate-fade-in[style*="--delay"] {
+    animation-delay: calc(var(--delay, 0s) * 1s);
+}
+
+.animate-status-pulse {
+    animation: statusPulse 2s ease-in-out infinite;
+}
+
+.scale-in {
+    animation: scaleIn 0.2s ease-out forwards;
+}
+
+/* ============================================
+   Glassmorphism Utilities
+   ============================================ */
+
+.glassmorphism {
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.dark .glassmorphism {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glassmorphism-sidebar {
+    background: rgba(10, 10, 10, 0.8);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dark .glassmorphism-sidebar {
+    background: rgba(10, 10, 10, 0.8);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ============================================
+   Card Utilities (Theme-Aware)
+   ============================================ */
+
+.card-glass {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 1rem;
+}
+
+.dark .card-glass {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.card-hover {
+    transition: all 0.3s ease;
+}
+
+.card-hover:hover {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: rgba(0, 0, 0, 0.12);
+    transform: translateY(-0.125rem);
+}
+
+.dark .card-hover:hover {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.1);
+    transform: translateY(-0.125rem);
+}
+
+/* ============================================
+   Custom Scrollbar
+   ============================================ */
+
+.scrollbar-thin {
+    scrollbar-width: thin;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+}
+
+.scrollbar-thumb-white\/15::-webkit-scrollbar-thumb {
+    background: rgb(255 255 255 / 0.15);
+    border-radius: 3px;
+}
+
+.scrollbar-track-white\/5::-webkit-scrollbar-track {
+    background: rgb(255 255 255 / 0.05);
+    border-radius: 3px;
+}
+
+.hover\:scrollbar-thumb-white\/25:hover::-webkit-scrollbar-thumb {
+    background: rgb(255 255 255 / 0.25);
+}
+
+/* ============================================
+   Background Gradients (Theme-Aware)
+   ============================================ */
+
+.bg-yellow-gradient {
+    background: linear-gradient(to bottom right, #fafafa, #f0f0f0, #e8e8e8);
+}
+
+.dark .bg-yellow-gradient {
+    background: linear-gradient(to bottom right, #0a0a0a, #121212, #0d0d0d);
+}
+
+.bg-noise-overlay {
+    position: relative;
+}
+
+.bg-noise-overlay::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.03;
+    background-image: url('data:image/svg+xml,%3Csvg viewBox=%270 0 400 400%27 xmlns=%27http://www.w3.org/2000/svg%27%3E%3Cfilter id=%27noiseFilter%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.9%27 numOctaves=%274%27 stitchTiles=%27stitch%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23noiseFilter)%27/%3E%3C/svg%3E');
+    pointer-events: none;
+}
+
+.dark .bg-noise-overlay::after {
+    opacity: 0.03;
+}
+
+/* ============================================
+   Text Gradients
+   ============================================ */
+
+.text-yellow-gradient {
+    background: linear-gradient(to right, #FFD700, #FFED4E, #EAB308);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* ============================================
+   Theme-Aware Border & Background Colors
+   ============================================ */
+
+/* Light mode borders */
+.border-themed {
+    border-color: hsl(214 32% 85%);
+}
+
+.dark .border-themed {
+    border-color: hsl(0 0% 92% / 0.08);
+}
+
+/* Light mode card backgrounds */
+.card-themed {
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.dark .card-themed {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ============================================
+   Primary Color (Lightning Yellow)
+   ============================================ */
+
+.bg-primary {
+    background-color: hsl(45 100% 50%);
+}
+
+.bg-primary\/10 {
+    background-color: hsl(45 100% 50% / 0.1);
+}
+
+.dark .bg-primary\/10 {
+    background-color: hsl(45 100% 50% / 0.15);
+}
+
+.bg-primary\/15 {
+    background-color: hsl(45 100% 50% / 0.15);
+}
+
+.dark .bg-primary\/15 {
+    background-color: hsl(45 100% 50% / 0.15);
+}
+
+.bg-primary\/20 {
+    background-color: hsl(45 100% 50% / 0.2);
+}
+
+.dark .bg-primary\/20 {
+    background-color: hsl(45 100% 50% / 0.2);
+}
+
+.text-primary {
+    color: hsl(45 100% 50%);
+}
+
+.border-primary {
+    border-color: hsl(45 100% 50%);
+}
+
+.border-primary\/20 {
+    border-color: hsl(45 100% 50% / 0.2);
+}
+
+.dark .border-primary\/20 {
+    border-color: hsl(45 100% 50% / 0.2);
+}
+
+.border-primary\/25 {
+    border-color: hsl(45 100% 50% / 0.25);
+}
+
+.dark .border-primary\/25 {
+    border-color: hsl(45 100% 50% / 0.25);
+}
+
+.border-primary\/30 {
+    border-color: hsl(45 100% 50% / 0.3);
+}
+
+.dark .border-primary\/30 {
+    border-color: hsl(45 100% 50% / 0.3);
+}
+
+/* ============================================
+   Base Styles
+   ============================================ */
 
 @layer base {
     * {
@@ -169,4 +722,13 @@
     body {
         @apply bg-background text-foreground;
     }
+}
+
+/* Sidebar background */
+.bg-themed-sidebar {
+    background: hsl(0 0% 98%);
+}
+
+.dark .bg-themed-sidebar {
+    background: hsl(0 0% 8%);
 }

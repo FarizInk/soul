@@ -24,22 +24,22 @@ defineProps<Props>();
 </script>
 
 <template>
-    <DropdownMenuLabel class="p-0 font-normal">
-        <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+    <DropdownMenuLabel class="p-0 font-normal bg-transparent">
+        <div class="flex items-center gap-2 px-2 py-2 text-left text-sm">
             <UserInfo :user="user" :show-email="true" />
         </div>
     </DropdownMenuLabel>
-    <DropdownMenuSeparator />
+    <DropdownMenuSeparator class="bg-themed" />
     <DropdownMenuGroup>
-        <DropdownMenuItem :as-child="true">
+        <DropdownMenuItem :as-child="true" class="text-themed-secondary hover:text-themed-primary hover:bg-themed-hover focus:text-themed-primary focus:bg-themed-hover cursor-pointer">
             <Link class="block w-full cursor-pointer" :href="edit()" prefetch>
                 <Settings class="mr-2 h-4 w-4" />
                 Settings
             </Link>
         </DropdownMenuItem>
     </DropdownMenuGroup>
-    <DropdownMenuSeparator />
-    <DropdownMenuItem :as-child="true">
+    <DropdownMenuSeparator class="bg-themed" />
+    <DropdownMenuItem :as-child="true" class="text-red-400 hover:text-red-300 hover:bg-red-500/10 focus:text-red-300 focus:bg-red-500/10 cursor-pointer">
         <Link
             class="block w-full cursor-pointer"
             :href="logout()"
