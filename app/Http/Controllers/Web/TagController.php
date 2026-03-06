@@ -2,20 +2,17 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Actions\Tag as TagActions;
 use App\Http\Controllers\Controller;
 use App\Models\Tag;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-use Illuminate\Support\Str;
 
 class TagController extends Controller
 {
     public function index(Request $request): \Inertia\Response
     {
-        $tags = Tag::query()
-            ->when($request->has('search'), fn ($query, $search) => $query->where('name', 'like', "%{$search}%"))
-            ->orderBy('name', 'asc')
-            ->get();
+        $tags = (new TagActions\GetTags())->execute($request, paginate: false);
 
         return Inertia::render('tags/index', [
             'tags' => $tags,
@@ -35,19 +32,14 @@ class TagController extends Controller
             'color' => ['required', 'string', 'max:7', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ]);
 
-        Tag::query()->create([
-            'id' => Str::uuid()->toString(),
-            'tag' => $validated['tag'],
-            'name' => $validated['name'],
-            'color' => $validated['color'],
-        ]);
+        (new TagActions\CreateTag())->execute($validated);
 
         return redirect()->route('tags.index')->with('success', 'Tag created successfully.');
     }
 
     public function show(Tag $tag): \Inertia\Response
     {
-        $tag->load(['notes']);
+        $tag = (new TagActions\GetTag())->execute($tag, withNotes: true);
 
         return Inertia::render('tags/show', [
             'tag' => $tag,
@@ -69,20 +61,14 @@ class TagController extends Controller
             'color' => ['string', 'max:7', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ]);
 
-        $tag->update([
-            'tag' => $validated['tag'] ?? $tag->tag,
-            'name' => $validated['name'] ?? $tag->name,
-            'color' => $validated['color'] ?? $tag->color,
-        ]);
+        (new TagActions\UpdateTag())->execute($tag, $validated);
 
         return redirect()->route('tags.index')->with('success', 'Tag updated successfully.');
     }
 
     public function destroy(Tag $tag): \Symfony\Component\HttpFoundation\Response
     {
-        $tag->notes()->detach();
-        $tag->events()->detach();
-        $tag->delete();
+        (new TagActions\DeleteTag())->execute($tag);
 
         return redirect()->route('tags.index')->with('success', 'Tag deleted successfully.');
     }

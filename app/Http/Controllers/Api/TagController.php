@@ -2,17 +2,17 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Actions\Tag as TagActions;
 use App\Http\Controllers\Controller;
 use App\Models\Tag;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 class TagController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $tags = Tag::query()->orderBy('created_at', 'desc')->paginate(10);
+        $tags = (new TagActions\GetTags())->execute($request, paginate: true);
 
         return response()->json($tags);
     }
@@ -25,18 +25,15 @@ class TagController extends Controller
             'color' => ['nullable', 'hex_color', 'max:7'],
         ]);
 
-        $tag = new Tag();
-        $tag->id = Str::uuid()->toString();
-        $tag->tag = $validated['tag'];
-        $tag->name = $validated['name'] ?? null;
-        $tag->color = $validated['color'] ?? null;
-        $tag->save();
+        $tag = (new TagActions\CreateTag())->execute($validated);
 
         return response()->json($tag, 201);
     }
 
     public function show(Tag $tag): JsonResponse
     {
+        $tag = (new TagActions\GetTag())->execute($tag, withNotes: false);
+
         return response()->json($tag);
     }
 
@@ -48,14 +45,14 @@ class TagController extends Controller
             'color' => ['nullable', 'hex_color', 'max:7'],
         ]);
 
-        $tag->update(array_filter($validated, fn ($value) => $value !== null));
+        $tag = (new TagActions\UpdateTag())->execute($tag, $validated);
 
         return response()->json($tag);
     }
 
     public function destroy(Tag $tag): JsonResponse
     {
-        $tag->delete();
+        (new TagActions\DeleteTag())->execute($tag);
 
         return response()->json(null, 204);
     }
