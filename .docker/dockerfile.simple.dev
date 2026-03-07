@@ -1,0 +1,58 @@
+FROM ghcr.io/digital-entropy/dokar-php/octane:8.4
+
+LABEL maintainer="Fariz <tungau>"
+
+ARG DOCKER_USER=sail
+ARG DOCKER_PUID=1000
+ARG DOCKER_PGID=1000
+
+WORKDIR /var/www/html
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV TZ=Asia/Jakarta
+ENV DOCKER_ENV=development
+ENV DOCKER_WORKERS=1
+ENV SUPERVISOR_PHP_COMMAND="/usr/local/bin/restart-php"
+ENV SUPERVISOR_PHP_USER="${DOCKER_USER}"
+ENV PHP_IDE_CONFIG=serverName=dokar
+
+# Install supervisor, mysql-client, xdebug, and node
+RUN apt update \
+    && apt install -y --no-install-recommends build-essential ghostscript supervisor mysql-client nodejs npm \
+    && pecl channel-update https://pecl.php.net/channel.xml \
+    && pecl install xdebug \
+    && echo "zend_extension=xdebug.so" > /etc/php/8.4/cli/conf.d/20-xdebug.ini \
+    && npm install -g nodemon \
+    # cleaning...
+    && pecl clear-cache \
+    && apt autoremove -y build-essential \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* /usr/share/doc/*
+
+# Copy xdebug configuration
+COPY ./.docker/conf.d/21-xdebug.ini /etc/php/8.4/cli/conf.d/21-xdebug.ini
+
+# Set capabilities for PHP to bind to privileged ports
+RUN setcap "cap_net_bind_service=+ep" /usr/bin/php8.4
+
+# Create user with configurable UID/GID
+RUN groupadd --force -g $DOCKER_PGID $DOCKER_USER \
+    && useradd -ms /bin/bash --no-user-group -g $DOCKER_PGID -o -u $DOCKER_PUID $DOCKER_USER \
+    && git config --global --add safe.directory /var/www/html
+
+# Create composer directory and set permissions
+RUN mkdir -p /.composer \
+    && chown -R $DOCKER_USER:$DOCKER_PGID /.composer
+
+# Create restart script with nodemon
+COPY ./.docker/restart-php /usr/local/bin/restart-php
+RUN chmod +x /usr/local/bin/restart-php
+
+# Copy supervisor configuration
+COPY ./.docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+COPY ./.docker/start-container /usr/local/bin/start-container
+RUN chmod +x /usr/local/bin/start-container
+
+EXPOSE 80/tcp
+
+ENTRYPOINT ["start-container"]
