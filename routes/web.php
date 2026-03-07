@@ -39,6 +39,12 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/tags/{tag}', [TagController::class, 'destroy'])->name('tags.destroy');
     Route::get('/tags/{tag}/edit', [TagController::class, 'edit'])->name('tags.edit');
 
+    // Backups routes
+    Route::get('/backups', [\App\Http\Controllers\Web\BackupController::class, 'index'])->name('backups.index');
+    Route::post('/backups', [\App\Http\Controllers\Web\BackupController::class, 'store'])->name('backups.store');
+    Route::post('/backups/{backup}/restore', [\App\Http\Controllers\Web\BackupController::class, 'restore'])->name('backups.restore');
+    Route::delete('/backups/{backup}', [\App\Http\Controllers\Web\BackupController::class, 'destroy'])->name('backups.destroy');
+
     // Spotify OAuth routes (admin only)
     Route::get('/spotify', \App\Http\Controllers\SpotifyController::class)->name('spotify');
     Route::post('/spotify/generate', [\App\Http\Controllers\SpotifyController::class, 'generate'])->name('spotify.generate');

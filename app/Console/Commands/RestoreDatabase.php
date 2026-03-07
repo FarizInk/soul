@@ -38,9 +38,12 @@ class RestoreDatabase extends Command
 
         $this->info("Restoring from: {$this->getBackupName()}");
 
-        if (!$this->confirm('This will REPLACE your current database. Continue?', false)) {
-            $this->info('Restore cancelled.');
-            return Command::SUCCESS;
+        // Skip confirmation if --no-interaction flag is set
+        if (!$this->option('no-interaction')) {
+            if (!$this->confirm('This will REPLACE your current database. Continue?', false)) {
+                $this->info('Restore cancelled.');
+                return Command::SUCCESS;
+            }
         }
 
         return $this->restore($backupPath);
