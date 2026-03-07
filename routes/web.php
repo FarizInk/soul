@@ -3,7 +3,6 @@
 require __DIR__.'/settings.php';
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Web\EventController;
 use App\Http\Controllers\Web\NoteController;
 use App\Http\Controllers\Web\TagController;
 use App\Http\Controllers\Web\HomeController;
@@ -39,15 +38,6 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/tags/{tag}', [TagController::class, 'update'])->name('tags.update');
     Route::delete('/tags/{tag}', [TagController::class, 'destroy'])->name('tags.destroy');
     Route::get('/tags/{tag}/edit', [TagController::class, 'edit'])->name('tags.edit');
-
-    // Events routes
-    Route::get('/events', [EventController::class, 'index'])->name('events.index');
-    Route::post('/events', [EventController::class, 'store'])->name('events.store');
-    Route::get('/events/create', [EventController::class, 'create'])->name('events.create');
-    Route::get('/events/{event}', [EventController::class, 'show'])->name('events.show');
-    Route::put('/events/{event}', [EventController::class, 'update'])->name('events.update');
-    Route::delete('/events/{event}', [EventController::class, 'destroy'])->name('events.destroy');
-    Route::get('/events/{event}/edit', [EventController::class, 'edit'])->name('events.edit');
 
     // Spotify OAuth routes (admin only)
     Route::get('/spotify', \App\Http\Controllers\SpotifyController::class)->name('spotify');

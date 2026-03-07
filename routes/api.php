@@ -3,7 +3,6 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\NoteController;
 use App\Http\Controllers\Api\TagController;
-use App\Http\Controllers\Api\EventController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\SpotifyController;
@@ -43,9 +42,6 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Tags Routes
     Route::name('api.tags.')->group(fn () => Route::apiResource('tags', TagController::class));
-
-    // Events Routes
-    Route::name('api.events.')->group(fn () => Route::apiResource('events', EventController::class));
 
     // File Routes
     Route::prefix('files')->group(function () {

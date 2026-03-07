@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { BookOpen, Folder, Calendar, ArrowRight, Star, Ghost } from 'lucide-vue-next';
+import { BookOpen, Folder, ArrowRight, Star, Ghost } from 'lucide-vue-next';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { dashboard } from '@/routes';
-import events from '@/routes/events';
 import notes from '@/routes/notes';
 import tags from '@/routes/tags';
 import { type BreadcrumbItem } from '@/types';
@@ -22,7 +21,6 @@ defineProps<{
     stats?: {
         notes_count: number;
         tags_count: number;
-        events_count: number;
         recent_notes: Array<{
             id: string;
             name: string;
@@ -63,7 +61,7 @@ defineProps<{
                 </header>
 
                 <!-- Stats Cards -->
-                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8 animate-fade-in" style="--delay: 0.1s">
+                <div class="grid gap-4 sm:grid-cols-2 mb-8 animate-fade-in" style="--delay: 0.1s">
                     <Link :href="notes.index().url">
                         <div class="p-6 rounded-2xl card-themed backdrop-blur-xl hover:bg-themed-hover hover:border-themed transition-all duration-300 -translate-y-0 hover:-translate-y-0.5 group cursor-pointer">
                             <div class="flex items-center gap-4">
@@ -90,21 +88,6 @@ defineProps<{
                                     <p class="text-3xl font-bold text-themed-primary">{{ stats?.tags_count ?? 0 }}</p>
                                 </div>
                                 <ArrowRight :size="20" class="text-themed-quaternary group-hover:text-blue-400 transition-colors" />
-                            </div>
-                        </div>
-                    </Link>
-
-                    <Link :href="events.index().url">
-                        <div class="p-6 rounded-2xl card-themed backdrop-blur-xl hover:bg-themed-hover hover:border-themed transition-all duration-300 -translate-y-0 hover:-translate-y-0.5 group cursor-pointer">
-                            <div class="flex items-center gap-4">
-                                <div class="w-14 h-14 flex items-center justify-center rounded-xl bg-gradient-to-br from-purple-500/20 to-purple-600/20 border border-purple-500/30">
-                                    <Calendar :size="24" class="text-purple-400" />
-                                </div>
-                                <div class="flex-1">
-                                    <p class="text-sm font-medium text-themed-secondary">Total Events</p>
-                                    <p class="text-3xl font-bold text-themed-primary">{{ stats?.events_count ?? 0 }}</p>
-                                </div>
-                                <ArrowRight :size="20" class="text-themed-quaternary group-hover:text-purple-400 transition-colors" />
                             </div>
                         </div>
                     </Link>

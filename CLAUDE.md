@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a Laravel 12 + Vue 3 application using Inertia.js v2. The app is a personal content management system ("soul") with Notes, Tags, Events, and Spotify integration.
+This is a Laravel 12 + Vue 3 application using Inertia.js v2. The app is a personal content management system ("soul") with Notes, Tags, and Spotify integration.
 
 ## Development Commands
 
