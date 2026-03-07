@@ -8,11 +8,15 @@ import {
     Database,
     HardDrive,
     Calendar,
-    Download,
+    FileDown,
     RefreshCw,
     Trash2,
     Cloud,
     HardDrive as HardDriveIcon,
+    Clock,
+    Settings,
+    Sparkles,
+    X,
 } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import {
@@ -33,6 +37,12 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import {
+    Select,
+    SelectItem,
+} from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -49,9 +59,18 @@ interface Backup {
     size_formatted: string;
 }
 
+interface AutoBackupSettings {
+    enabled: boolean;
+    schedule: string;
+    schedule_time: string;
+    max_backups: number;
+}
+
 interface Props {
     backups: Backup[];
     disk: string;
+    settings: AutoBackupSettings;
+    server_time: string;
 }
 
 const props = defineProps<Props>();
@@ -60,6 +79,27 @@ const props = defineProps<Props>();
 const creating = ref(false);
 const restoring = ref<string | null>(null);
 const deleting = ref<string | null>(null);
+const savingSettings = ref(false);
+const showSettings = ref(false);
+
+// Server time
+const serverTime = ref(props.server_time);
+
+// Settings form
+const settingsForm = ref({
+    enabled: props.settings.enabled,
+    schedule: props.settings.schedule,
+    schedule_time: props.settings.schedule_time,
+    max_backups: props.settings.max_backups,
+});
+
+const isAutoBackup = (backupName: string) => {
+    return backupName.startsWith('auto-');
+};
+
+const downloadBackup = (backupName: string) => {
+    window.location.href = backupsRoute.download(backupName).url;
+};
 
 const createBackup = () => {
     creating.value = true;
@@ -88,15 +128,22 @@ const deleteBackup = (backupName: string) => {
     });
 };
 
+const saveSettings = () => {
+    savingSettings.value = true;
+    router.post(backupsRoute.settings().url, settingsForm.value, {
+        onFinish: () => {
+            savingSettings.value = false;
+            showSettings.value = false;
+        },
+    });
+};
+
 const formatDate = (dateString: string) => {
     if (!dateString) return 'Unknown';
 
     const date = new Date(dateString);
 
-    // Check if date is valid
     if (isNaN(date.getTime())) {
-        // Try parsing the date string manually
-        // Format from backend: Y-m-d H:i:s (e.g., "2026-03-07 14:49:23")
         const match = dateString.match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2}):(\d{2})/);
         if (match) {
             const [, year, month, day, hour, minute, second] = match;
@@ -154,21 +201,120 @@ const formatDate = (dateString: string) => {
                             <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-themed-primary">
                                 Backup & Restore
                             </h1>
-                            <p class="mt-1 text-themed-secondary">
-                                Manage your database backups
-                            </p>
+                            <div class="flex items-center gap-2 mt-1">
+                                <Clock :size="14" class="text-themed-secondary" />
+                                <p class="text-themed-secondary">{{ serverTime }}</p>
+                            </div>
                         </div>
                     </div>
 
-                    <Button
-                        :disabled="creating"
-                        @click="createBackup"
-                        class="gap-2 bg-gradient-to-r from-[#FFD700] to-[#EAB308] text-themed-primary hover:from-[#EAB308] hover:to-[#FFD700]"
-                    >
-                        <RefreshCw :size="18" :class="{ 'animate-spin': creating }" />
-                        {{ creating ? 'Creating...' : 'Create Backup' }}
-                    </Button>
+                    <div class="flex items-center gap-2">
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            @click="showSettings = true"
+                            class="gap-1 border-themed hover:bg-themed-hover"
+                        >
+                            <Settings :size="16" />
+                            Auto Backup Settings
+                        </Button>
+                        <Button
+                            :disabled="creating"
+                            @click="createBackup"
+                            class="gap-2 bg-gradient-to-r from-[#FFD700] to-[#EAB308] text-themed-primary hover:from-[#EAB308] hover:to-[#FFD700]"
+                        >
+                            <RefreshCw :size="18" :class="{ 'animate-spin': creating }" />
+                            {{ creating ? 'Creating...' : 'Create Backup' }}
+                        </Button>
+                    </div>
                 </header>
+
+                <!-- Auto Backup Settings Dialog -->
+                <Dialog :open="showSettings" @update:open="showSettings = $event">
+                    <DialogContent class="card-themed border-themed max-w-md">
+                        <DialogHeader>
+                            <DialogTitle class="text-themed-primary flex items-center gap-2">
+                                <Sparkles :size="20" class="text-[#FFD700]" />
+                                Auto Backup Settings
+                            </DialogTitle>
+                            <DialogDescription class="text-themed-secondary">
+                                Configure automatic database backups
+                            </DialogDescription>
+                        </DialogHeader>
+
+                        <div class="space-y-4 py-4">
+                            <!-- Enable/Disable -->
+                            <div class="flex items-center justify-between">
+                                <div class="space-y-0.5">
+                                    <Label for="enabled" class="text-themed-primary">Enable Auto Backup</Label>
+                                    <p class="text-sm text-themed-tertiary">Automatically backup your database</p>
+                                </div>
+                                <Switch
+                                    id="enabled"
+                                    v-model="settingsForm.enabled"
+                                />
+                            </div>
+
+                            <!-- Schedule -->
+                            <div class="space-y-2">
+                                <Label for="schedule" class="text-themed-primary">Schedule</Label>
+                                <Select v-model="settingsForm.schedule">
+                                    <SelectItem value="daily">Daily</SelectItem>
+                                    <SelectItem value="weekly">Weekly</SelectItem>
+                                    <SelectItem value="monthly">Monthly</SelectItem>
+                                </Select>
+                            </div>
+
+                            <!-- Schedule Time -->
+                            <div class="space-y-2">
+                                <Label for="schedule_time" class="text-themed-primary">Time</Label>
+                                <input
+                                    id="schedule_time"
+                                    v-model="settingsForm.schedule_time"
+                                    type="time"
+                                    class="w-full px-3 py-2 bg-themed-input border border-themed rounded-lg text-themed-primary focus:outline-none focus:ring-2 focus:ring-[#FFD700]/50"
+                                />
+                            </div>
+
+                            <!-- Max Backups -->
+                            <div class="space-y-2">
+                                <Label for="max_backups" class="text-themed-primary">Max Auto Backups</Label>
+                                <p class="text-sm text-themed-tertiary">Number of auto backups to keep (oldest will be deleted)</p>
+                                <input
+                                    id="max_backups"
+                                    v-model.number="settingsForm.max_backups"
+                                    type="number"
+                                    min="1"
+                                    max="50"
+                                    class="w-full px-3 py-2 bg-themed-input border border-themed rounded-lg text-themed-primary focus:outline-none focus:ring-2 focus:ring-[#FFD700]/50"
+                                />
+                            </div>
+
+                            <!-- Info -->
+                            <div class="p-3 rounded-lg bg-[#FFD700]/10 border border-[#FFD700]/30">
+                                <p class="text-sm text-themed-secondary">
+                                    <span class="font-semibold">Info:</span> Auto backups are named with <code class="bg-themed-input px-1 rounded">auto-</code> prefix
+                                </p>
+                            </div>
+                        </div>
+
+                        <DialogFooter>
+                            <DialogClose as-child>
+                                <Button variant="outline" class="border-themed">
+                                    Cancel
+                                </Button>
+                            </DialogClose>
+                            <Button
+                                @click="saveSettings"
+                                :disabled="savingSettings"
+                                class="bg-gradient-to-r from-[#FFD700] to-[#EAB308] text-themed-primary hover:from-[#EAB308] hover:to-[#FFD700]"
+                            >
+                                <RefreshCw v-if="savingSettings" :size="16" class="animate-spin mr-1" />
+                                {{ savingSettings ? 'Saving...' : 'Save Settings' }}
+                            </Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
 
                 <!-- Backup Disk Info -->
                 <div class="mb-6 animate-fade-in" style="--delay: 0.1s">
@@ -180,15 +326,21 @@ const formatDate = (dateString: string) => {
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-4">
                                 <Badge :variant="disk === 's3' ? 'default' : 'secondary'" class="gap-1">
                                     <Cloud v-if="disk === 's3'" :size="14" />
                                     <HardDriveIcon v-else :size="14" />
                                     {{ disk === 's3' ? 'Amazon S3' : 'Local Storage' }}
                                 </Badge>
-                                <span class="text-sm text-themed-secondary">
-                                    {{ disk === 's3' ? 'Backups are stored in S3 bucket' : 'Backups are stored locally' }}
-                                </span>
+                                <div class="text-sm text-themed-secondary">
+                                    <div class="flex items-center gap-1">
+                                        <Sparkles :size="14" class="text-[#FFD700]" />
+                                        <span>Auto Backup:</span>
+                                        <span :class="settings.enabled ? 'text-green-400' : 'text-themed-tertiary'">
+                                            {{ settings.enabled ? 'Enabled (' + settings.schedule + ' at ' + settings.schedule_time + ')' : 'Disabled' }}
+                                        </span>
+                                    </div>
+                                </div>
                             </div>
                         </CardContent>
                     </Card>
@@ -218,17 +370,23 @@ const formatDate = (dateString: string) => {
 
                     <template v-else>
                         <div v-for="(backup, index) in backups" :key="backup.name" class="animate-fade-in" :style="`--delay: ${0.1 + (index * 0.05)}s`">
-                            <Card class="card-themed backdrop-blur-xl border-themed hover:border-themed-hover transition-all duration-200">
+                            <Card class="card-themed backdrop-blur-xl border-themed hover:border-themed-hover transition-all duration-200" :class="isAutoBackup(backup.name) ? 'border-l-4 border-l-[#FFD700]' : ''">
                                 <CardContent class="p-6">
                                     <div class="flex items-center gap-4">
                                         <!-- Backup Icon -->
                                         <div class="w-12 h-12 flex items-center justify-center rounded-xl bg-gradient-to-br from-[#FFD700]/20 to-[#EAB308]/20 border border-[#FFD700]/30 shrink-0">
-                                            <Download :size="20" class="text-[#FFD700]" />
+                                            <FileDown :size="20" class="text-[#FFD700]" />
                                         </div>
 
                                         <!-- Backup Info -->
                                         <div class="flex-1 min-w-0">
-                                            <h3 class="font-semibold text-themed-primary truncate">{{ backup.name }}</h3>
+                                            <div class="flex items-center gap-2">
+                                                <h3 class="font-semibold text-themed-primary truncate">{{ backup.name }}</h3>
+                                                <Badge v-if="isAutoBackup(backup.name)" variant="secondary" class="gap-1 text-xs">
+                                                    <Sparkles :size="10" class="text-[#FFD700]" />
+                                                    Auto
+                                                </Badge>
+                                            </div>
                                             <div class="flex items-center gap-3 mt-1 text-sm text-themed-tertiary">
                                                 <span class="flex items-center gap-1">
                                                     <HardDrive :size="14" />
@@ -243,6 +401,18 @@ const formatDate = (dateString: string) => {
 
                                         <!-- Actions -->
                                         <div class="flex items-center gap-2 shrink-0">
+                                            <!-- Download Button -->
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                @click="downloadBackup(backup.name)"
+                                                class="gap-1 text-themed-secondary hover:text-[#FFD700] hover:bg-[#FFD700]/10"
+                                                title="Download backup"
+                                            >
+                                                <FileDown :size="14" />
+                                            </Button>
+
+                                            <!-- Restore Button -->
                                             <Dialog>
                                                 <DialogTrigger as-child>
                                                     <Button
@@ -286,6 +456,7 @@ const formatDate = (dateString: string) => {
                                                 </DialogContent>
                                             </Dialog>
 
+                                            <!-- Delete Button -->
                                             <Dialog>
                                                 <DialogTrigger as-child>
                                                     <Button

@@ -19,9 +19,9 @@ ENV APP_NAME=${APP_NAME}
 ENV VITE_APP_NAME=${APP_NAME}
 ENV OCTANE_SERVER=swoole
 
-# Install additional packages for production
+# Install supervisor and additional packages for production
 RUN apt update \
-    && apt install -y --no-install-recommends ghostscript mysql-client \
+    && apt install -y --no-install-recommends ghostscript supervisor mysql-client \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* /usr/share/doc/*
 
@@ -58,7 +58,12 @@ RUN if [ -f package.json ]; then \
 RUN chown -R $DOCKER_USER:$DOCKER_PGID /var/www \
     && chmod -R 755 /var/www
 
+# Copy supervisor configuration
+COPY ./.docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+COPY ./.docker/start-container /usr/local/bin/start-container
+RUN chmod +x /usr/local/bin/start-container
+
 EXPOSE 80/tcp
 
-# Use dokar-php's default /runner.sh which handles Octane startup
-# DOCKER_ENV=production will be set to trigger production mode
+# Use supervisord to run both Octane and scheduler
+ENTRYPOINT ["start-container"]

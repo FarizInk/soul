@@ -36,10 +36,42 @@ services:
         entrypoint: ["/bin/sh", "-c"]
         command:
           - |
+            # Install supervisor
+            apt-get update > /dev/null 2>&1
+            apt-get install -y supervisor > /dev/null 2>&1
+
+            # Create supervisord config
+            cat > /etc/supervisor/conf.d/supervisord.conf << 'EOF'
+            [supervisord]
+            nodaemon=true
+            user=root
+
+            [program:php]
+            command=/runner.sh
+            user=app
+            stdout_logfile=/dev/stdout
+            stdout_logfile_maxbytes=0
+            stderr_logfile=/dev/stderr
+            stderr_logfile_maxbytes=0
+
+            [program:scheduler]
+            command=/bin/sh -c "while true; do cd /var/www && php artisan schedule:run >> /var/www/storage/logs/scheduler.log 2>&1; sleep 60; done"
+            user=app
+            stdout_logfile=/dev/stdout
+            stdout_logfile_maxbytes=0
+            stderr_logfile=/dev/stderr
+            stderr_logfile_maxbytes=0
+            autostart=true
+            autorestart=true
+            EOF
+
+            # Create storage directories
             mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs storage/app
             mkdir -p backup
             chmod -R 775 storage backup
-            exec /runner.sh
+
+            # Start supervisord
+            exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
 
     mysql:
         image: mysql:8.0

@@ -22,4 +22,22 @@ class Metadata extends Model
     {
         return $this->hasMany(File::class, 'related_id');
     }
+
+    /**
+     * Create or update metadata by name.
+     */
+    public static function createOrUpdate(string $name, array $data): self
+    {
+        $metadata = self::where('name', $name)->first();
+
+        if ($metadata) {
+            $metadata->update(['data' => $data]);
+            return $metadata->fresh();
+        }
+
+        return self::create([
+            'name' => $name,
+            'data' => $data,
+        ]);
+    }
 }

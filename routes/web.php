@@ -42,6 +42,8 @@ Route::middleware(['auth'])->group(function () {
     // Backups routes
     Route::get('/backups', [\App\Http\Controllers\Web\BackupController::class, 'index'])->name('backups.index');
     Route::post('/backups', [\App\Http\Controllers\Web\BackupController::class, 'store'])->name('backups.store');
+    Route::post('/backups/settings', [\App\Http\Controllers\Web\BackupController::class, 'settings'])->name('backups.settings');
+    Route::get('/backups/{backup}/download', [\App\Http\Controllers\Web\BackupController::class, 'download'])->name('backups.download');
     Route::post('/backups/{backup}/restore', [\App\Http\Controllers\Web\BackupController::class, 'restore'])->name('backups.restore');
     Route::delete('/backups/{backup}', [\App\Http\Controllers\Web\BackupController::class, 'destroy'])->name('backups.destroy');
 
