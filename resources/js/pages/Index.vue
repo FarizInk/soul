@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3'
-import events from '@/routes/events'
 import notes from '@/routes/notes'
 import tags from '@/routes/tags'
 
@@ -9,7 +8,6 @@ defineProps<{
     stats?: {
         notesCount: number;
         tagsCount: number;
-        eventsCount: number;
         recentNotes: Array<{
             id: string;
             name: string;
@@ -44,13 +42,13 @@ defineProps<{
                             </div>
                         </div>
                         <p class="text-gray-600 dark:text-gray-300 text-center max-w-2xl">
-                            A simple, clean workspace for managing your notes, events, tags, and more. Built with
+                            A simple, clean workspace for managing your notes, tags, and more. Built with
                             Laravel and Inertia.
                         </p>
                     </div>
 
                     <!-- Stats Grid -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-12">
                         <!-- Total Notes -->
                         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
                             <div class="flex items-center justify-between">
@@ -72,17 +70,6 @@ defineProps<{
                                 </div>
                             </div>
                         </div>
-
-                        <!-- Total Events -->
-                        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-                            <div class="flex items-center justify-between">
-                                <div>
-                                    <div class="text-3xl font-bold text-gray-900 dark:text-themed-primary">Total Events</div>
-                                    <div class="text-4xl font-semibold text-green-600 dark:text-green-400">{{
-                                        stats?.eventsCount || 0 }}</div>
-                                </div>
-                            </div>
-                        </div>
                     </div>
 
                     <!-- Quick Links -->
@@ -94,10 +81,6 @@ defineProps<{
                         <Link :href="tags.index().url"
                             class="flex items-center justify-center p-4 bg-purple-500 hover:bg-purple-600 transition-colors duration-200 rounded-lg shadow">
                             <div class="text-2xl font-semibold text-themed-primary">Tags</div>
-                        </Link>
-                        <Link :href="events.index().url"
-                            class="flex items-center justify-center p-4 bg-green-500 hover:bg-green-600 transition-colors duration-200 rounded-lg shadow">
-                            <div class="text-2xl font-semibold text-themed-primary">Events</div>
                         </Link>
                     </div>
 
