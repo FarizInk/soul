@@ -12,8 +12,8 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-// Auto Backup Scheduler
-Schedule::call(function () {
+// Auto Backup Scheduler - define schedule without DB queries during build
+$schedule = Schedule::call(function () {
     $setting = new AutoBackupSetting();
 
     if (!$setting->isEnabled()) {
@@ -48,6 +48,7 @@ Schedule::call(function () {
     }
 
     \Log::info('Auto backup completed successfully.');
-})->cron((new AutoBackupSetting())->getCronExpression())
-->name('auto-backup')
-->withoutOverlapping();
+})->name('auto-backup')->withoutOverlapping();
+
+// Set cron expression dynamically without querying DB during build
+$schedule->cron('0 0 * * *'); // Default midnight, will be overridden in AppServiceProvider if needed
