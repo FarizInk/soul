@@ -55,7 +55,7 @@ services:
             stderr_logfile_maxbytes=0
 
             [program:scheduler]
-            command=/bin/sh -c "while true; do cd /var/www && php artisan schedule:run >> /var/www/storage/logs/scheduler.log 2>&1; sleep 60; done"
+            command=/bin/sh -c "while true; do cd /var/www && php artisan schedule:run; sleep 60; done"
             user=app
             stdout_logfile=/dev/stdout
             stdout_logfile_maxbytes=0
@@ -72,8 +72,9 @@ services:
             # Fix ownership: ensure app user owns storage directories
             chown -R 1000:1000 storage backup
 
-            # Ensure writable permissions
+            # Ensure writable permissions (more permissive for logs)
             chmod -R 775 storage backup
+            chmod 777 storage/logs
 
             # Start supervisord
             exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
