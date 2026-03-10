@@ -68,6 +68,11 @@ services:
             # Create storage directories
             mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs storage/app
             mkdir -p backup
+
+            # Fix ownership: ensure app user owns storage directories
+            chown -R 1000:1000 storage backup
+
+            # Ensure writable permissions
             chmod -R 775 storage backup
 
             # Start supervisord
