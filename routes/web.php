@@ -2,10 +2,9 @@
 
 require __DIR__.'/settings.php';
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Web\NoteController;
 use App\Http\Controllers\Web\TagController;
-use App\Http\Controllers\Web\HomeController;
+use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 // Test route - simple closure
@@ -50,11 +49,14 @@ Route::middleware(['auth'])->group(function () {
     // Spotify OAuth routes (admin only)
     Route::get('/spotify', \App\Http\Controllers\SpotifyController::class)->name('spotify');
     Route::post('/spotify/generate', [\App\Http\Controllers\SpotifyController::class, 'generate'])->name('spotify.generate');
+
+    // Summarizer routes
+    Route::get('/summarizer', [\App\Http\Controllers\Web\SummarizerController::class, 'index'])->name('summarizer.index');
+    Route::post('/summarizer/summarize', [\App\Http\Controllers\Web\SummarizerController::class, 'summarize'])->name('summarizer.summarize');
 });
 
 // Spotify OAuth callback (public - Spotify redirects here without auth)
 Route::get('/spotify/callback', [\App\Http\Controllers\SpotifyController::class, 'callback'])->name('spotify.callback');
-
 
 // Route::get('/sse-stream', function (Request $request) {
 //     $response = new StreamedResponse(function () {

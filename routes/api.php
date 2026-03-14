@@ -1,13 +1,13 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\NoteController;
-use App\Http\Controllers\Api\TagController;
 use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\Api\HealthController;
-use App\Http\Controllers\Api\SpotifyController;
 use App\Http\Controllers\Api\FileController;
+use App\Http\Controllers\Api\HealthController;
+use App\Http\Controllers\Api\NoteController;
+use App\Http\Controllers\Api\SpotifyController;
+use App\Http\Controllers\Api\TagController;
 use App\Http\Middleware\OptionalAuth;
+use Illuminate\Support\Facades\Route;
 
 // Public Health Check
 Route::get('health', [HealthController::class, '__invoke'])->name('api.health');
@@ -30,6 +30,7 @@ Route::middleware([OptionalAuth::class])->prefix('notes')->group(function () {
 Route::middleware('auth:sanctum')->group(function () {
     // Notes Routes with additional endpoints
     Route::prefix('notes')->group(function () {
+        Route::post('/check-link', [NoteController::class, 'checkLink'])->name('api.notes.check-link');
         Route::post('/', [NoteController::class, 'store'])->name('api.notes.store');
         Route::get('/deleted', [NoteController::class, 'deleted'])->name('api.notes.deleted');
         Route::put('/{note}', [NoteController::class, 'update'])->name('api.notes.update');
@@ -37,6 +38,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/{note}', [NoteController::class, 'destroy'])->name('api.notes.destroy');
         Route::post('/{noteId}/restore', [NoteController::class, 'restore'])->name('api.notes.restore');
         Route::delete('/{noteId}/permanent', [NoteController::class, 'permanentDestroy'])->name('api.notes.permanentDestroy');
+        Route::post('/{note}/regenerate-summarize', [NoteController::class, 'regenerateSummarize'])->name('api.notes.regenerate-summarize');
         Route::get('/{note}/files', [FileController::class, 'indexForNote'])->name('api.notes.files.index');
     });
 
