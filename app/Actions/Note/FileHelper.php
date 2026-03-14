@@ -22,6 +22,7 @@ class FileHelper
                 's3_key' => $s3Key,
                 'error' => $e->getMessage(),
             ]);
+
             return null;
         }
     }

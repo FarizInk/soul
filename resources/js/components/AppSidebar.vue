@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { BookOpen, Folder, LayoutGrid, Music, Database } from 'lucide-vue-next';
+import { BookOpen, Folder, LayoutGrid, Music, Database, Sparkles } from 'lucide-vue-next';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
@@ -17,6 +17,7 @@ import {
 import { dashboard, home, spotify } from '@/routes';
 import backups from '@/routes/backups';
 import notes from '@/routes/notes';
+import summarizer from '@/routes/summarizer';
 import tags from '@/routes/tags';
 import { type NavItem } from '@/types';
 import AppLogo from './AppLogo.vue';
@@ -46,6 +47,11 @@ const mainNavItems: NavItem[] = [
         title: 'Spotify',
         href: spotify(),
         icon: Music,
+    },
+    {
+        title: 'Summarize Link',
+        href: summarizer.index(),
+        icon: Sparkles,
     },
 ];
 

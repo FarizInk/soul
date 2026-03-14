@@ -18,7 +18,7 @@ class GetTags
 
         // Search
         if ($request->has('search')) {
-            $searchTerm = '%' . $request->input('search') . '%';
+            $searchTerm = '%'.$request->input('search').'%';
             $query->where('name', 'like', $searchTerm)
                 ->orWhere('tag', 'like', $searchTerm);
         }

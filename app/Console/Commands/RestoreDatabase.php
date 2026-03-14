@@ -17,6 +17,7 @@ class RestoreDatabase extends Command
     protected $description = 'Restore database from backup (supports local and S3)';
 
     private bool $isS3Backup;
+
     private string $backupDisk;
 
     public function handle(): int
@@ -25,23 +26,25 @@ class RestoreDatabase extends Command
         $this->isS3Backup = $backupType === 's3';
         $this->backupDisk = $this->isS3Backup ? 'backup_s3' : 'backup_local';
 
-        if (!$this->argument('backup') && !$this->option('path')) {
+        if (! $this->argument('backup') && ! $this->option('path')) {
             return $this->listBackups();
         }
 
         $backupPath = $this->getBackupPath();
 
-        if (!$backupPath) {
-            $this->error("Backup file not found.");
+        if (! $backupPath) {
+            $this->error('Backup file not found.');
+
             return Command::FAILURE;
         }
 
         $this->info("Restoring from: {$this->getBackupName()}");
 
         // Skip confirmation if --no-interaction flag is set
-        if (!$this->option('no-interaction')) {
-            if (!$this->confirm('This will REPLACE your current database. Continue?', false)) {
+        if (! $this->option('no-interaction')) {
+            if (! $this->confirm('This will REPLACE your current database. Continue?', false)) {
                 $this->info('Restore cancelled.');
+
                 return Command::SUCCESS;
             }
         }
@@ -60,6 +63,7 @@ class RestoreDatabase extends Command
 
         if (empty($files)) {
             $this->warn('No backups found.');
+
             return Command::SUCCESS;
         }
 
@@ -71,7 +75,7 @@ class RestoreDatabase extends Command
             $date = $file['date'];
             $name = $file['name'];
 
-            $this->line("  <fg=green>[" . ($index + 1) . "]</> {$name}");
+            $this->line('  <fg=green>['.($index + 1)."]</> {$name}");
             $this->line("      Size: {$size} | Date: {$date}");
         }
 
@@ -101,8 +105,8 @@ class RestoreDatabase extends Command
                         $date = 'Unknown';
                         if (preg_match('/(\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2})/', basename($file), $matches)) {
                             $timestamp = str_replace('-', '', $matches[1]);
-                            $timestamp = substr($timestamp, 0, 4) . '-' . substr($timestamp, 4, 2) . '-' . substr($timestamp, 6, 2) .
-                                         ' ' . substr($timestamp, 8, 2) . ':' . substr($timestamp, 10, 2) . ':' . substr($timestamp, 12, 2);
+                            $timestamp = substr($timestamp, 0, 4).'-'.substr($timestamp, 4, 2).'-'.substr($timestamp, 6, 2).
+                                         ' '.substr($timestamp, 8, 2).':'.substr($timestamp, 10, 2).':'.substr($timestamp, 12, 2);
                             $date = $timestamp;
                         }
                     }
@@ -117,19 +121,19 @@ class RestoreDatabase extends Command
             }
 
             // Sort by date descending (try to parse dates)
-            usort($result, fn($a, $b) => strtotime($b['date']) - strtotime($a['date']));
+            usort($result, fn ($a, $b) => strtotime($b['date']) - strtotime($a['date']));
 
             return $result;
         } else {
             // Local - use File facade
             $backupRoot = config('filesystems.disks.backup_local.root', base_path('backup'));
-            $backupPath = $backupRoot . '/' . $appName;
+            $backupPath = $backupRoot.'/'.$appName;
 
-            if (!File::exists($backupPath)) {
+            if (! File::exists($backupPath)) {
                 return [];
             }
 
-            $localFiles = File::glob($backupPath . '/*.zip');
+            $localFiles = File::glob($backupPath.'/*.zip');
             $result = [];
 
             foreach ($localFiles as $file) {
@@ -142,7 +146,7 @@ class RestoreDatabase extends Command
             }
 
             // Sort by date descending
-            usort($result, fn($a, $b) => strtotime($b['date']) - strtotime($a['date']));
+            usort($result, fn ($a, $b) => strtotime($b['date']) - strtotime($a['date']));
 
             return $result;
         }
@@ -157,24 +161,25 @@ class RestoreDatabase extends Command
         $backup = $this->argument('backup');
         $appName = config('backup.name', env('APP_NAME', 'laravel-backup'));
 
-        if (!str_ends_with($backup, '.zip')) {
+        if (! str_ends_with($backup, '.zip')) {
             $backup .= '.zip';
         }
 
         if ($this->isS3Backup) {
             $prefix = $appName;
-            $path = $prefix . '/' . $backup;
+            $path = $prefix.'/'.$backup;
 
             // Skip existence check for S3 and assume path is correct
             // (some S3-compatible services have issues with exists() method)
             return $path;
         } else {
             $backupRoot = config('filesystems.disks.backup_local.root', base_path('backup'));
-            $backupPath = $backupRoot . '/' . $appName . '/' . $backup;
+            $backupPath = $backupRoot.'/'.$appName.'/'.$backup;
 
             if (File::exists($backupPath)) {
                 return $backupPath;
             }
+
             return null;
         }
     }
@@ -195,22 +200,24 @@ class RestoreDatabase extends Command
             $this->info('Downloading from S3...');
             $content = Storage::disk($this->backupDisk)->get($backupPath);
 
-            if (!$content) {
+            if (! $content) {
                 $this->error('Failed to download backup from S3.');
                 File::deleteDirectory($tempDir);
+
                 return Command::FAILURE;
             }
 
-            $zipPath = $tempDir . '/backup.zip';
+            $zipPath = $tempDir.'/backup.zip';
             File::put($zipPath, $content);
         } else {
             $zipPath = $backupPath;
         }
 
         $zip = new ZipArchive;
-        if ($zip->open($zipPath) !== TRUE) {
+        if ($zip->open($zipPath) !== true) {
             $this->error('Failed to open backup file.');
             File::deleteDirectory($tempDir);
+
             return Command::FAILURE;
         }
 
@@ -219,19 +226,20 @@ class RestoreDatabase extends Command
 
         // Look for SQL dump in db-dumps folder or root
         $sqlFiles = array_merge(
-            File::glob($tempDir . '/db-dumps/*.sql'),
-            File::glob($tempDir . '/*.sql'),
-            File::glob($tempDir . '/db-dumps/*.sql.gz'),
-            File::glob($tempDir . '/*.sql.gz')
+            File::glob($tempDir.'/db-dumps/*.sql'),
+            File::glob($tempDir.'/*.sql'),
+            File::glob($tempDir.'/db-dumps/*.sql.gz'),
+            File::glob($tempDir.'/*.sql.gz')
         );
 
         if (empty($sqlFiles)) {
             $this->error('No SQL dump file found in backup.');
             $this->info('Extracted files:');
             foreach (File::allFiles($tempDir) as $file) {
-                $this->line('  - ' . $file->getRelativePathname());
+                $this->line('  - '.$file->getRelativePathname());
             }
             File::deleteDirectory($tempDir);
+
             return Command::FAILURE;
         }
 
@@ -243,10 +251,12 @@ class RestoreDatabase extends Command
 
         if ($result) {
             $this->info('Database restored successfully!');
+
             return Command::SUCCESS;
         }
 
         $this->error('Failed to restore database.');
+
         return Command::FAILURE;
     }
 
@@ -254,7 +264,7 @@ class RestoreDatabase extends Command
     {
         $this->info('Importing SQL dump...');
 
-        $config = config('database.connections.' . config('database.default'));
+        $config = config('database.connections.'.config('database.default'));
         $database = $config['database'];
         $username = $config['username'];
         $password = $config['password'];
@@ -268,6 +278,7 @@ class RestoreDatabase extends Command
 
             if ($returnCode !== 0) {
                 $this->error('Failed to copy SQL file to container.');
+
                 return false;
             }
 
@@ -299,6 +310,7 @@ class RestoreDatabase extends Command
         if ($returnCode !== 0) {
             $this->error('MySQL import failed!');
             $this->error(implode("\n", $output));
+
             return false;
         }
 
@@ -309,7 +321,8 @@ class RestoreDatabase extends Command
     {
         $output = [];
         exec('docker ps --filter "name=mysql" --format "{{.Names}}" 2>/dev/null', $output, $returnCode);
-        return $returnCode === 0 && !empty($output) ? $output[0] : null;
+
+        return $returnCode === 0 && ! empty($output) ? $output[0] : null;
     }
 
     private function formatSize(int $bytes): string
@@ -320,6 +333,7 @@ class RestoreDatabase extends Command
             $bytes /= 1024;
             $i++;
         }
-        return round($bytes, 2) . ' ' . $units[$i];
+
+        return round($bytes, 2).' '.$units[$i];
     }
 }

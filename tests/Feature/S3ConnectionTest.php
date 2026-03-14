@@ -33,8 +33,8 @@ test('can connect to s3', function () {
 test('can write and read file from s3', function () {
     $storage = Storage::disk('s3');
 
-    $testContent = 'S3 Connection Test - ' . now()->toDateTimeString();
-    $testFile = '.s3-connection-test-' . time() . '.txt';
+    $testContent = 'S3 Connection Test - '.now()->toDateTimeString();
+    $testFile = '.s3-connection-test-'.time().'.txt';
 
     // Write file
     $storage->put($testFile, $testContent);

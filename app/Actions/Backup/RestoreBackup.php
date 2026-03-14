@@ -9,7 +9,6 @@ class RestoreBackup
     /**
      * Restore database from a backup file.
      *
-     * @param string $backupFile
      * @return array{success: bool, message: string, output?: string}
      */
     public function execute(string $backupFile): array
@@ -39,7 +38,7 @@ class RestoreBackup
         } catch (\Exception $e) {
             return [
                 'success' => false,
-                'message' => 'Failed to restore database: ' . $e->getMessage(),
+                'message' => 'Failed to restore database: '.$e->getMessage(),
             ];
         }
     }

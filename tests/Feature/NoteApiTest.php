@@ -4,10 +4,12 @@ use App\Models\Note;
 use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
-use function Pest\Laravel\{actingAs, get, post, put, delete};
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\delete;
+use function Pest\Laravel\get;
+use function Pest\Laravel\post;
+use function Pest\Laravel\put;
 
 // Helper function to check if S3 is NOT configured (returns true to skip)
 $skipWithoutS3 = fn () => empty(config('filesystems.disks.s3.key')) ||

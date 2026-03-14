@@ -28,8 +28,7 @@ class AutoBackupSetting
     /**
      * Update auto backup settings.
      *
-     * @param array{enabled?: bool, schedule?: string, schedule_time?: string, max_backups?: int} $settings
-     * @return void
+     * @param  array{enabled?: bool, schedule?: string, schedule_time?: string, max_backups?: int}  $settings
      */
     public function update(array $settings): void
     {
@@ -66,7 +65,7 @@ class AutoBackupSetting
     {
         $settings = $this->get();
 
-        if (!$settings['enabled']) {
+        if (! $settings['enabled']) {
             return '#'; // Disabled
         }
 

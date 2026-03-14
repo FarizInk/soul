@@ -10,7 +10,6 @@ class DeleteBackup
     /**
      * Delete a backup file.
      *
-     * @param string $backupFile
      * @return array{success: bool, message: string}
      */
     public function execute(string $backupFile): array
@@ -21,14 +20,14 @@ class DeleteBackup
 
         $appName = config('backup.name', env('APP_NAME', 'laravel-backup'));
 
-        if (!str_ends_with($backupFile, '.zip')) {
+        if (! str_ends_with($backupFile, '.zip')) {
             $backupFile .= '.zip';
         }
 
         if ($isS3Backup) {
-            $path = $appName . '/' . $backupFile;
+            $path = $appName.'/'.$backupFile;
 
-            if (!Storage::disk($backupDisk)->exists($path)) {
+            if (! Storage::disk($backupDisk)->exists($path)) {
                 return [
                     'success' => false,
                     'message' => 'Backup file not found.',
@@ -38,9 +37,9 @@ class DeleteBackup
             Storage::disk($backupDisk)->delete($path);
         } else {
             $backupRoot = config('filesystems.disks.backup_local.root', base_path('backup'));
-            $backupPath = $backupRoot . '/' . $appName . '/' . $backupFile;
+            $backupPath = $backupRoot.'/'.$appName.'/'.$backupFile;
 
-            if (!File::exists($backupPath)) {
+            if (! File::exists($backupPath)) {
                 return [
                     'success' => false,
                     'message' => 'Backup file not found.',

@@ -55,8 +55,8 @@ class ListBackups
                         $date = 'Unknown';
                         if (preg_match('/(\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2})/', basename($file), $matches)) {
                             $timestamp = str_replace('-', '', $matches[1]);
-                            $timestamp = substr($timestamp, 0, 4) . '-' . substr($timestamp, 4, 2) . '-' . substr($timestamp, 6, 2) .
-                                         ' ' . substr($timestamp, 8, 2) . ':' . substr($timestamp, 10, 2) . ':' . substr($timestamp, 12, 2);
+                            $timestamp = substr($timestamp, 0, 4).'-'.substr($timestamp, 4, 2).'-'.substr($timestamp, 6, 2).
+                                         ' '.substr($timestamp, 8, 2).':'.substr($timestamp, 10, 2).':'.substr($timestamp, 12, 2);
                             $date = $timestamp;
                         }
                     }
@@ -70,18 +70,18 @@ class ListBackups
                 }
             }
 
-            usort($result, fn($a, $b) => strtotime($b['date']) - strtotime($a['date']));
+            usort($result, fn ($a, $b) => strtotime($b['date']) - strtotime($a['date']));
 
             return $result;
         } else {
             $backupRoot = config('filesystems.disks.backup_local.root', base_path('backup'));
-            $backupPath = $backupRoot . '/' . $appName;
+            $backupPath = $backupRoot.'/'.$appName;
 
-            if (!File::exists($backupPath)) {
+            if (! File::exists($backupPath)) {
                 return [];
             }
 
-            $localFiles = File::glob($backupPath . '/*.zip');
+            $localFiles = File::glob($backupPath.'/*.zip');
             $result = [];
 
             foreach ($localFiles as $file) {
@@ -93,7 +93,7 @@ class ListBackups
                 ];
             }
 
-            usort($result, fn($a, $b) => strtotime($b['date']) - strtotime($a['date']));
+            usort($result, fn ($a, $b) => strtotime($b['date']) - strtotime($a['date']));
 
             return $result;
         }
@@ -107,6 +107,7 @@ class ListBackups
             $bytes /= 1024;
             $i++;
         }
-        return round($bytes, 2) . ' ' . $units[$i];
+
+        return round($bytes, 2).' '.$units[$i];
     }
 }

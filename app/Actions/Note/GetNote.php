@@ -17,7 +17,7 @@ class GetNote
         $isAdmin = $user && $user->is_admin;
 
         // Access Control: Non-admin users can only access public notes
-        if (!$isAdmin && !$note->is_public) {
+        if (! $isAdmin && ! $note->is_public) {
             throw \Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException::withStatus(
                 403,
                 'This note is not public. Admin access required.'

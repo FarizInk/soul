@@ -12,7 +12,7 @@ class TagController extends Controller
 {
     public function index(Request $request): \Inertia\Response
     {
-        $tags = (new TagActions\GetTags())->execute($request, paginate: false);
+        $tags = (new TagActions\GetTags)->execute($request, paginate: false);
 
         return Inertia::render('tags/index', [
             'tags' => $tags,
@@ -32,14 +32,14 @@ class TagController extends Controller
             'color' => ['required', 'string', 'max:7', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ]);
 
-        (new TagActions\CreateTag())->execute($validated);
+        (new TagActions\CreateTag)->execute($validated);
 
         return redirect()->route('tags.index')->with('success', 'Tag created successfully.');
     }
 
     public function show(Tag $tag): \Inertia\Response
     {
-        $tag = (new TagActions\GetTag())->execute($tag, withNotes: true);
+        $tag = (new TagActions\GetTag)->execute($tag, withNotes: true);
 
         return Inertia::render('tags/show', [
             'tag' => $tag,
@@ -61,14 +61,14 @@ class TagController extends Controller
             'color' => ['string', 'max:7', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ]);
 
-        (new TagActions\UpdateTag())->execute($tag, $validated);
+        (new TagActions\UpdateTag)->execute($tag, $validated);
 
         return redirect()->route('tags.index')->with('success', 'Tag updated successfully.');
     }
 
     public function destroy(Tag $tag): \Symfony\Component\HttpFoundation\Response
     {
-        (new TagActions\DeleteTag())->execute($tag);
+        (new TagActions\DeleteTag)->execute($tag);
 
         return redirect()->route('tags.index')->with('success', 'Tag deleted successfully.');
     }

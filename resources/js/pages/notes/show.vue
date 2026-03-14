@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
 import { BookOpen, Edit, Trash2, ExternalLink, Star, Tag as TagIcon, File, Calendar, Clock, Lock, Globe, ArrowLeft, Image, Video, Music, FileText, Paperclip } from 'lucide-vue-next';
+import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import notes from '@/routes/notes';
 import { type BreadcrumbItem } from '@/types';
-import { Button } from '@/components/ui/button';
 
 const pageProps = defineProps<{
     note: {
@@ -71,9 +71,9 @@ const getFileIcon = (mimeType: string) => {
         <div class="relative min-h-screen theme-bg-gradient bg-noise-overlay">
             <!-- Animated Background Blobs -->
             <div class="fixed inset-0 overflow-hidden pointer-events-none">
-                <div class="gradient-blob blob-1 blob-yellow blob-yellow-light blob-yellow-dark light-blob" />
-                <div class="gradient-blob blob-2 blob-yellow blob-yellow-light blob-yellow-dark light-blob" />
-                <div class="gradient-blob blob-3 blob-yellow blob-yellow-light blob-yellow-dark light-blob" />
+                <div class="gradient-blob blob-1 blob-primary blob-primary-light blob-primary-dark light-blob" />
+                <div class="gradient-blob blob-2 blob-primary blob-primary-light blob-primary-dark light-blob" />
+                <div class="gradient-blob blob-3 blob-primary blob-primary-light blob-primary-dark light-blob" />
             </div>
 
             <div class="relative z-10 max-w-5xl mx-auto p-6 sm:p-8">
@@ -87,8 +87,8 @@ const getFileIcon = (mimeType: string) => {
                         </Link>
                         <div class="flex items-center gap-3">
                             <div class="relative">
-                                <div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-[#FFD700] to-[#EAB308] opacity-50 animate-pulse" />
-                                <div class="relative w-14 h-14 flex items-center justify-center rounded-2xl bg-gradient-to-br from-[#FFD700] to-[#EAB308] shadow-lg shadow-[#FFD700]/30">
+                                <div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-[#A855F7] to-[#9333EA] opacity-50 animate-pulse" />
+                                <div class="relative w-14 h-14 flex items-center justify-center rounded-2xl bg-gradient-to-br from-[#A855F7] to-[#9333EA] shadow-lg shadow-[#A855F7]/30">
                                     <BookOpen :size="24" class="text-themed-primary" />
                                 </div>
                             </div>
@@ -97,14 +97,14 @@ const getFileIcon = (mimeType: string) => {
                                     <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-themed-primary">
                                         {{ pageProps.note.name }}
                                     </h1>
-                                    <Star v-if="pageProps.note.is_favorite" :size="24" class="fill-yellow-500 text-yellow-500" />
+                                    <Star v-if="pageProps.note.is_favorite" :size="24" class="fill-purple-500 text-purple-500" />
                                 </div>
                                 <div class="flex items-center gap-2 mt-1">
                                     <span v-if="!pageProps.note.is_public" class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-full bg-themed-hover border border-white/10 text-themed-secondary">
                                         <Lock :size="12" />
                                         Private
                                     </span>
-                                    <span v-else class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-full bg-[#FFD700]/10 border border-[#FFD700]/20 text-[#FFD700]">
+                                    <span v-else class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-full bg-[#A855F7]/10 border border-[#A855F7]/20 text-[#A855F7]">
                                         <Globe :size="12" />
                                         Public
                                     </span>
@@ -133,8 +133,8 @@ const getFileIcon = (mimeType: string) => {
                         <!-- Description Card -->
                         <div v-if="pageProps.note.description" class="p-6 rounded-2xl card-themed backdrop-blur-xl">
                             <div class="flex items-center gap-2 mb-4">
-                                <div class="w-8 h-8 flex items-center justify-center rounded-lg bg-[#FFD700]/10 border border-[#FFD700]/20">
-                                    <BookOpen :size="16" class="text-[#FFD700]" />
+                                <div class="w-8 h-8 flex items-center justify-center rounded-lg bg-[#A855F7]/10 border border-[#A855F7]/20">
+                                    <BookOpen :size="16" class="text-[#A855F7]" />
                                 </div>
                                 <h2 class="text-lg font-semibold text-themed-primary">Description</h2>
                             </div>
@@ -170,7 +170,7 @@ const getFileIcon = (mimeType: string) => {
                                         :href="file.presigned_url"
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        class="inline-flex items-center gap-1 text-sm text-[#FFD700] hover:text-[#1ed760] transition-colors"
+                                        class="inline-flex items-center gap-1 text-sm text-[#A855F7] hover:text-[#1ed760] transition-colors"
                                     >
                                         Download <ExternalLink :size="14" />
                                     </a>
@@ -226,7 +226,7 @@ const getFileIcon = (mimeType: string) => {
                                 :href="pageProps.note.link"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="text-sm text-[#FFD700] hover:text-[#1ed760] break-all line-clamp-2 transition-colors"
+                                class="text-sm text-[#A855F7] hover:text-[#1ed760] break-all line-clamp-2 transition-colors"
                             >
                                 {{ pageProps.note.link }}
                             </a>

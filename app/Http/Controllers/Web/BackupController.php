@@ -16,9 +16,9 @@ class BackupController extends Controller
 {
     public function index(): \Inertia\Response
     {
-        $backups = (new ListBackups())->execute();
+        $backups = (new ListBackups)->execute();
         $backupDisk = config('backup.disk', env('BACKUP_DISK', 'local'));
-        $autoBackupSetting = new AutoBackupSetting();
+        $autoBackupSetting = new AutoBackupSetting;
 
         return Inertia::render('backups/index', [
             'backups' => $backups,
@@ -30,7 +30,7 @@ class BackupController extends Controller
 
     public function settings(Request $request): \Symfony\Component\HttpFoundation\Response
     {
-        $setting = new AutoBackupSetting();
+        $setting = new AutoBackupSetting;
         $setting->update($request->only(['enabled', 'schedule', 'schedule_time', 'max_backups']));
 
         return redirect()->route('backups.index')->with('result', 'Auto backup settings updated.');
@@ -38,20 +38,20 @@ class BackupController extends Controller
 
     public function download(Request $request, string $backup): \Symfony\Component\HttpFoundation\Response
     {
-        $backupSetting = new AutoBackupSetting();
+        $backupSetting = new AutoBackupSetting;
         $backupType = config('backup.disk', env('BACKUP_DISK', 'local'));
         $isS3Backup = $backupType === 's3';
         $backupDisk = $isS3Backup ? 'backup_s3' : 'backup_local';
         $appName = config('backup.name', env('APP_NAME', 'laravel-backup'));
 
-        if (!str_ends_with($backup, '.zip')) {
+        if (! str_ends_with($backup, '.zip')) {
             $backup .= '.zip';
         }
 
         if ($isS3Backup) {
-            $path = $appName . '/' . $backup;
+            $path = $appName.'/'.$backup;
 
-            if (!Storage::disk($backupDisk)->exists($path)) {
+            if (! Storage::disk($backupDisk)->exists($path)) {
                 return redirect()->route('backups.index')->with('error', 'Backup file not found.');
             }
 
@@ -63,9 +63,9 @@ class BackupController extends Controller
             }, $backup, ['Content-Type' => $mimeType]);
         } else {
             $backupRoot = config('filesystems.disks.backup_local.root', base_path('backup'));
-            $backupPath = $backupRoot . '/' . $appName . '/' . $backup;
+            $backupPath = $backupRoot.'/'.$appName.'/'.$backup;
 
-            if (!file_exists($backupPath)) {
+            if (! file_exists($backupPath)) {
                 return redirect()->route('backups.index')->with('error', 'Backup file not found.');
             }
 
@@ -75,7 +75,7 @@ class BackupController extends Controller
 
     public function store(Request $request): \Symfony\Component\HttpFoundation\Response
     {
-        $result = (new CreateBackup())->execute();
+        $result = (new CreateBackup)->execute();
 
         if ($result['success']) {
             return redirect()->route('backups.index')->with('result', 'Backup created successfully.');
@@ -86,7 +86,7 @@ class BackupController extends Controller
 
     public function restore(Request $request, string $backup): \Symfony\Component\HttpFoundation\Response
     {
-        $result = (new RestoreBackup())->execute($backup);
+        $result = (new RestoreBackup)->execute($backup);
 
         if ($result['success']) {
             return redirect()->route('backups.index')->with('result', 'Database restored successfully.');
@@ -97,7 +97,7 @@ class BackupController extends Controller
 
     public function destroy(Request $request, string $backup): \Symfony\Component\HttpFoundation\Response
     {
-        $result = (new DeleteBackup())->execute($backup);
+        $result = (new DeleteBackup)->execute($backup);
 
         if ($result['success']) {
             return redirect()->route('backups.index')->with('result', 'Backup deleted successfully.');

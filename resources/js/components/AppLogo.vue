@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import { usePage } from '@inertiajs/vue3';
+import AppLogoIcon from '@/components/AppLogoIcon.vue';
 
 // Use runtime app name from shared props (config('app.name'))
 const appName = usePage().props.name as string || import.meta.env.VITE_APP_NAME || 'Laravel';
@@ -8,7 +8,7 @@ const appName = usePage().props.name as string || import.meta.env.VITE_APP_NAME 
 
 <template>
     <div
-        class="flex aspect-square size-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#FFD700] to-[#EAB308] shadow-lg shadow-[#FFD700]/20"
+        class="flex aspect-square size-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#A855F7] to-[#9333EA] shadow-lg shadow-[#A855F7]/20"
     >
         <AppLogoIcon class="size-5 fill-current text-white" />
     </div>

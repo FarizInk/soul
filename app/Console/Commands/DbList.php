@@ -28,11 +28,13 @@ class DbList extends Command
 
         if (empty($files)) {
             $this->warn('No backups found.');
+
             return Command::SUCCESS;
         }
 
         if ($this->option('latest-only')) {
             $this->line($files[0]['name']);
+
             return Command::SUCCESS;
         }
 
@@ -44,7 +46,7 @@ class DbList extends Command
             $date = $file['date'];
             $name = $file['name'];
 
-            $this->line("  <fg=green>[" . ($index + 1) . "]</> {$name}");
+            $this->line('  <fg=green>['.($index + 1)."]</> {$name}");
             $this->line("      Size: {$size} | Date: {$date}");
         }
 
@@ -74,8 +76,8 @@ class DbList extends Command
                         $date = 'Unknown';
                         if (preg_match('/(\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2})/', basename($file), $matches)) {
                             $timestamp = str_replace('-', '', $matches[1]);
-                            $timestamp = substr($timestamp, 0, 4) . '-' . substr($timestamp, 4, 2) . '-' . substr($timestamp, 6, 2) .
-                                         ' ' . substr($timestamp, 8, 2) . ':' . substr($timestamp, 10, 2) . ':' . substr($timestamp, 12, 2);
+                            $timestamp = substr($timestamp, 0, 4).'-'.substr($timestamp, 4, 2).'-'.substr($timestamp, 6, 2).
+                                         ' '.substr($timestamp, 8, 2).':'.substr($timestamp, 10, 2).':'.substr($timestamp, 12, 2);
                             $date = $timestamp;
                         }
                     }
@@ -90,19 +92,19 @@ class DbList extends Command
             }
 
             // Sort by date descending (try to parse dates)
-            usort($result, fn($a, $b) => strtotime($b['date']) - strtotime($a['date']));
+            usort($result, fn ($a, $b) => strtotime($b['date']) - strtotime($a['date']));
 
             return $result;
         } else {
             // Local - use File facade
             $backupRoot = config('filesystems.disks.backup_local.root', base_path('backup'));
-            $backupPath = $backupRoot . '/' . $appName;
+            $backupPath = $backupRoot.'/'.$appName;
 
-            if (!File::exists($backupPath)) {
+            if (! File::exists($backupPath)) {
                 return [];
             }
 
-            $localFiles = File::glob($backupPath . '/*.zip');
+            $localFiles = File::glob($backupPath.'/*.zip');
             $result = [];
 
             foreach ($localFiles as $file) {
@@ -115,7 +117,7 @@ class DbList extends Command
             }
 
             // Sort by date descending
-            usort($result, fn($a, $b) => strtotime($b['date']) - strtotime($a['date']));
+            usort($result, fn ($a, $b) => strtotime($b['date']) - strtotime($a['date']));
 
             return $result;
         }
@@ -129,6 +131,7 @@ class DbList extends Command
             $bytes /= 1024;
             $i++;
         }
-        return round($bytes, 2) . ' ' . $units[$i];
+
+        return round($bytes, 2).' '.$units[$i];
     }
 }

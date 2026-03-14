@@ -1,12 +1,12 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Schedule;
 use App\Actions\Backup\AutoBackupSetting;
 use App\Actions\Backup\CreateBackup;
 use App\Actions\Backup\DeleteBackup;
 use App\Actions\Backup\ListBackups;
+use Illuminate\Foundation\Inspiring;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -14,36 +14,37 @@ Artisan::command('inspire', function () {
 
 // Auto Backup Scheduler - define schedule without DB queries during build
 $schedule = Schedule::call(function () {
-    $setting = new AutoBackupSetting();
+    $setting = new AutoBackupSetting;
 
-    if (!$setting->isEnabled()) {
+    if (! $setting->isEnabled()) {
         return;
     }
 
     // Create backup with auto- prefix
-    $result = (new CreateBackup())->execute('auto-');
+    $result = (new CreateBackup)->execute('auto-');
 
-    if (!$result['success']) {
-        \Log::error('Auto backup failed: ' . $result['message']);
+    if (! $result['success']) {
+        \Log::error('Auto backup failed: '.$result['message']);
+
         return;
     }
 
     // Cleanup old auto backups
     $maxBackups = $setting->getMaxBackups();
-    $backups = (new ListBackups())->execute();
+    $backups = (new ListBackups)->execute();
 
     // Get only auto backups
-    $autoBackups = array_filter($backups, fn($b) => str_starts_with($b['name'], 'auto-'));
+    $autoBackups = array_filter($backups, fn ($b) => str_starts_with($b['name'], 'auto-'));
 
     // Sort by date descending
-    usort($autoBackups, fn($a, $b) => strtotime($b['date']) - strtotime($a['date']));
+    usort($autoBackups, fn ($a, $b) => strtotime($b['date']) - strtotime($a['date']));
 
     // Delete excess backups (keep newest ones)
     if (count($autoBackups) > $maxBackups) {
         $toDelete = array_slice($autoBackups, $maxBackups);
         foreach ($toDelete as $backup) {
-            (new DeleteBackup())->execute($backup['name']);
-            \Log::info('Deleted old auto backup: ' . $backup['name']);
+            (new DeleteBackup)->execute($backup['name']);
+            \Log::info('Deleted old auto backup: '.$backup['name']);
         }
     }
 

@@ -5,8 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /** @use HasFactory<\Database\Factories\NoteFactory> */
 class Note extends Model
@@ -21,6 +21,7 @@ class Note extends Model
         'id',
         'name',
         'link',
+        'link_summarize',
         'description',
         'is_public',
         'is_favorite',

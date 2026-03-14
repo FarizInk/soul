@@ -36,11 +36,13 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $flashResult = $request->session()->get('result');
+        $flashSuccess = $request->session()->get('success');
         $flashError = $request->session()->get('error');
 
-        if ($flashResult || $flashError) {
+        if ($flashResult || $flashError || $flashSuccess) {
             \Log::info('Flash data in middleware:', [
                 'result' => $flashResult ? 'found' : 'null',
+                'success' => $flashSuccess ? 'found' : 'null',
                 'error' => $flashError ?: 'null',
             ]);
         }
@@ -55,6 +57,7 @@ class HandleInertiaRequests extends Middleware
             // Share flash data with Inertia
             'flash' => [
                 'result' => $flashResult,
+                'success' => $flashSuccess,
                 'error' => $flashError,
             ],
         ];

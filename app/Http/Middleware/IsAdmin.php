@@ -12,7 +12,7 @@ class IsAdmin
     {
         $user = $request->user();
 
-        if (!$user || !$user->is_admin) {
+        if (! $user || ! $user->is_admin) {
             return response()->json([
                 'success' => false,
                 'error' => [

@@ -49,9 +49,9 @@ function getTagsForNote(note: any) {
         <div class="relative min-h-screen theme-bg-gradient bg-noise-overlay">
             <!-- Animated Background Blobs -->
             <div class="fixed inset-0 overflow-hidden pointer-events-none">
-                <div class="gradient-blob blob-1 blob-yellow blob-yellow-light blob-yellow-dark light-blob" />
-                <div class="gradient-blob blob-2 blob-yellow blob-yellow-light blob-yellow-dark light-blob" />
-                <div class="gradient-blob blob-3 blob-yellow blob-yellow-light blob-yellow-dark light-blob" />
+                <div class="gradient-blob blob-1 blob-primary blob-primary-light blob-primary-dark light-blob" />
+                <div class="gradient-blob blob-2 blob-primary blob-primary-light blob-primary-dark light-blob" />
+                <div class="gradient-blob blob-3 blob-primary blob-primary-light blob-primary-dark light-blob" />
             </div>
 
             <div class="relative z-10 max-w-6xl mx-auto p-6 sm:p-8">
@@ -59,8 +59,8 @@ function getTagsForNote(note: any) {
                 <header class="flex items-center justify-between py-8 mb-6 animate-fade-in">
                     <div class="flex items-center gap-4">
                         <div class="relative">
-                            <div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-[#FFD700] to-[#EAB308] opacity-50 animate-pulse" />
-                            <div class="relative w-16 h-16 flex items-center justify-center rounded-2xl bg-gradient-to-br from-[#FFD700] to-[#EAB308] shadow-lg shadow-[#FFD700]/30">
+                            <div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-[#A855F7] to-[#9333EA] opacity-50 animate-pulse" />
+                            <div class="relative w-16 h-16 flex items-center justify-center rounded-2xl bg-gradient-to-br from-[#A855F7] to-[#9333EA] shadow-lg shadow-[#A855F7]/30">
                                 <BookOpen :size="28" class="text-themed-primary" />
                             </div>
                         </div>
@@ -70,7 +70,7 @@ function getTagsForNote(note: any) {
                         </div>
                     </div>
                     <Link :href="notesRoute.create().url">
-                        <Button class="bg-gradient-to-br from-[#FFD700] to-[#EAB308] hover:shadow-xl hover:shadow-[#FFD700]/30 text-themed-primary border-0">
+                        <Button class="bg-gradient-to-br from-[#A855F7] to-[#9333EA] hover:shadow-xl hover:shadow-[#A855F7]/30 text-themed-primary border-0">
                             <Plus class="mr-2 size-4" />
                             Create Note
                         </Button>
@@ -88,12 +88,12 @@ function getTagsForNote(note: any) {
                         <div class="flex items-start justify-between gap-4 min-w-0">
                             <div class="flex-1 space-y-3 min-w-0 overflow-hidden">
                                 <div class="flex items-center gap-2">
-                                    <h3 class="font-semibold text-themed-primary group-hover:text-[#FFD700] transition-colors truncate">
+                                    <h3 class="font-semibold text-themed-primary group-hover:text-[#A855F7] transition-colors truncate">
                                         {{ note.name }}
                                     </h3>
                                     <Star
                                         v-if="note.is_favorite"
-                                        class="size-4 fill-yellow-500 text-yellow-500 shrink-0"
+                                        class="size-4 fill-purple-500 text-purple-500 shrink-0"
                                     />
                                 </div>
 
@@ -137,7 +137,7 @@ function getTagsForNote(note: any) {
                     <h3 class="text-xl font-bold text-themed-primary mb-2">No notes yet</h3>
                     <p class="text-themed-tertiary mb-6">Get started by creating your first note</p>
                     <Link :href="notesRoute.create().url">
-                        <Button class="bg-gradient-to-br from-[#FFD700] to-[#EAB308] hover:shadow-xl hover:shadow-[#FFD700]/30 text-themed-primary border-0">
+                        <Button class="bg-gradient-to-br from-[#A855F7] to-[#9333EA] hover:shadow-xl hover:shadow-[#A855F7]/30 text-themed-primary border-0">
                             <Plus class="mr-2 size-4" />
                             Create Note
                         </Button>
@@ -152,7 +152,7 @@ function getTagsForNote(note: any) {
                         :href="notesRoute.index({ query: { page } }).url"
                         class="w-10 h-10 flex items-center justify-center rounded-xl text-sm font-medium transition-all duration-200"
                         :class="pagination.page === page
-                            ? 'bg-gradient-to-br from-[#FFD700] to-[#EAB308] text-themed-primary shadow-lg shadow-[#FFD700]/20'
+                            ? 'bg-gradient-to-br from-[#A855F7] to-[#9333EA] text-themed-primary shadow-lg shadow-[#A855F7]/20'
                             : 'card-themed border border-themed text-themed-secondary hover:bg-themed-hover hover:border-themed'
                         "
                     >

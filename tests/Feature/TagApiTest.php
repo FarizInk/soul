@@ -2,9 +2,12 @@
 
 use App\Models\Tag;
 use App\Models\User;
-use Illuminate\Support\Str;
 
-use function Pest\Laravel\{actingAs, get, post, put, delete};
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\delete;
+use function Pest\Laravel\get;
+use function Pest\Laravel\post;
+use function Pest\Laravel\put;
 
 test('can list tags', function () {
     Tag::factory()->count(3)->create();

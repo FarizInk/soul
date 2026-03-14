@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
 import { Head, useForm } from '@inertiajs/vue3'
 import { Music, Shield, Lock, Info, ExternalLink } from 'lucide-vue-next'
+import { ref, computed } from 'vue'
+import { generate } from '@/actions/App/Http/Controllers/SpotifyController'
 import AppLayout from '@/layouts/AppLayout.vue'
 import { type BreadcrumbItem } from '@/types'
-import { generate } from '@/actions/App/Http/Controllers/SpotifyController'
 
 interface Props {
     scopes?: string[]
@@ -70,7 +70,7 @@ const toggleAll = () => {
 </script>
 
 <template>
-    <Head title="Spotify - Soul" />
+    <Head title="Spotify" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="relative min-h-screen theme-bg-gradient bg-noise-overlay">

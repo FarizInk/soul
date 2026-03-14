@@ -5,9 +5,9 @@ namespace App\Actions\Note;
 use App\Models\File;
 use App\Models\Note;
 use App\Models\TaggableRelation;
+use App\Services\SummarizerService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class CreateNote
@@ -17,13 +17,19 @@ class CreateNote
      */
     public function execute(Request $request, array $validated): Note
     {
-        $note = new Note();
+        $note = new Note;
         $note->id = Str::uuid()->toString();
         $note->name = $validated['name'];
         $note->link = $validated['link'] ?? null;
         $note->description = $validated['description'] ?? null;
         $note->is_public = $validated['is_public'] ?? false;
         $note->is_favorite = $validated['is_favorite'] ?? false;
+
+        // Generate link_summarize if link is provided
+        if (! empty($validated['link'])) {
+            $note->link_summarize = $this->generateOrCopySummarize($validated['link']);
+        }
+
         $note->save();
 
         // Handle tags with manual sync to include related_type
@@ -46,6 +52,36 @@ class CreateNote
         }
 
         return $note->load(['tags', 'files']);
+    }
+
+    /**
+     * Generate or copy link_summarize for the given URL
+     */
+    protected function generateOrCopySummarize(string $url): ?string
+    {
+        // First, check if there's an exact match (copy existing summary)
+        $exactMatch = Note::where('link', $url)->first();
+
+        if ($exactMatch && $exactMatch->link_summarize) {
+            return $exactMatch->link_summarize;
+        }
+
+        // Generate new summary using SummarizerService
+        try {
+            $summarizer = new SummarizerService;
+            $result = $summarizer->summarizeUrl($url);
+
+            if ($result['success'] && ! empty($result['summary'])) {
+                return $result['summary'];
+            }
+        } catch (\Exception $e) {
+            Log::error('Failed to generate link summarize', [
+                'url' => $url,
+                'error' => $e->getMessage(),
+            ]);
+        }
+
+        return null;
     }
 
     /**
@@ -76,19 +112,19 @@ class CreateNote
     {
         $originalName = $file->getClientOriginalName();
         $extension = $file->getClientOriginalExtension();
-        $filename = Str::slug(pathinfo($originalName, PATHINFO_FILENAME)) . '-' . time() . '.' . $extension;
+        $filename = Str::slug(pathinfo($originalName, PATHINFO_FILENAME)).'-'.time().'.'.$extension;
 
         // Generate S3 key with date-based path organization
-        $s3Key = 'note/' . date('Y/m/d') . '/' . $filename;
+        $s3Key = 'note/'.date('Y/m/d').'/'.$filename;
 
         // Upload to S3
         $path = $file->storeAs(
-            'note/' . date('Y/m/d'),
+            'note/'.date('Y/m/d'),
             $filename,
             's3'
         );
 
-        if (!$path) {
+        if (! $path) {
             throw new \Exception('Failed to upload file to S3');
         }
 

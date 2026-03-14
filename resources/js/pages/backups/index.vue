@@ -1,9 +1,5 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { ref } from 'vue';
-import AppLayout from '@/layouts/AppLayout.vue';
-import backupsRoute from '@/routes/backups';
-import { type BreadcrumbItem } from '@/types';
 import {
     Database,
     HardDrive,
@@ -18,6 +14,8 @@ import {
     Sparkles,
     X,
 } from 'lucide-vue-next';
+import { ref } from 'vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -26,7 +24,6 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import {
     Dialog,
     DialogClose,
@@ -37,12 +34,15 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
 import {
     Select,
     SelectItem,
 } from '@/components/ui/select';
-import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import AppLayout from '@/layouts/AppLayout.vue';
+import backupsRoute from '@/routes/backups';
+import { type BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -182,9 +182,9 @@ const formatDate = (dateString: string) => {
         <div class="relative min-h-screen theme-bg-gradient bg-noise-overlay">
             <!-- Animated Background Blobs -->
             <div class="fixed inset-0 overflow-hidden pointer-events-none">
-                <div class="gradient-blob blob-1 blob-yellow blob-yellow-light blob-yellow-dark light-blob" />
+                <div class="gradient-blob blob-1 blob-primary blob-primary-light blob-primary-dark light-blob" />
                 <div class="gradient-blob blob-2 blob-blue blob-blue-light blob-blue-dark light-blob" />
-                <div class="gradient-blob blob-3 blob-purple blob-purple-light blob-purple-dark light-blob" />
+                <div class="gradient-blob blob-3 blob-primary blob-primary-light blob-primary-dark light-blob" />
             </div>
 
             <div class="relative z-10 max-w-6xl mx-auto p-6 sm:p-8">
@@ -192,8 +192,8 @@ const formatDate = (dateString: string) => {
                 <header class="flex items-center justify-between gap-4 py-8 mb-8 animate-fade-in">
                     <div class="flex items-center gap-4">
                         <div class="relative">
-                            <div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-[#FFD700] to-[#EAB308] opacity-50 animate-pulse" />
-                            <div class="relative w-16 h-16 flex items-center justify-center rounded-2xl bg-gradient-to-br from-[#FFD700] to-[#EAB308] shadow-lg shadow-[#FFD700]/30">
+                            <div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-[#A855F7] to-[#9333EA] opacity-50 animate-pulse" />
+                            <div class="relative w-16 h-16 flex items-center justify-center rounded-2xl bg-gradient-to-br from-[#A855F7] to-[#9333EA] shadow-lg shadow-[#A855F7]/30">
                                 <Database :size="28" class="text-themed-primary" />
                             </div>
                         </div>
@@ -221,7 +221,7 @@ const formatDate = (dateString: string) => {
                         <Button
                             :disabled="creating"
                             @click="createBackup"
-                            class="gap-2 bg-gradient-to-r from-[#FFD700] to-[#EAB308] text-themed-primary hover:from-[#EAB308] hover:to-[#FFD700]"
+                            class="gap-2 bg-gradient-to-r from-[#A855F7] to-[#9333EA] text-themed-primary hover:from-[#9333EA] hover:to-[#A855F7]"
                         >
                             <RefreshCw :size="18" :class="{ 'animate-spin': creating }" />
                             {{ creating ? 'Creating...' : 'Create Backup' }}
@@ -234,7 +234,7 @@ const formatDate = (dateString: string) => {
                     <DialogContent class="card-themed border-themed max-w-md">
                         <DialogHeader>
                             <DialogTitle class="text-themed-primary flex items-center gap-2">
-                                <Sparkles :size="20" class="text-[#FFD700]" />
+                                <Sparkles :size="20" class="text-[#A855F7]" />
                                 Auto Backup Settings
                             </DialogTitle>
                             <DialogDescription class="text-themed-secondary">
@@ -272,7 +272,7 @@ const formatDate = (dateString: string) => {
                                     id="schedule_time"
                                     v-model="settingsForm.schedule_time"
                                     type="time"
-                                    class="w-full px-3 py-2 bg-themed-input border border-themed rounded-lg text-themed-primary focus:outline-none focus:ring-2 focus:ring-[#FFD700]/50"
+                                    class="w-full px-3 py-2 bg-themed-input border border-themed rounded-lg text-themed-primary focus:outline-none focus:ring-2 focus:ring-[#A855F7]/50"
                                 />
                             </div>
 
@@ -286,12 +286,12 @@ const formatDate = (dateString: string) => {
                                     type="number"
                                     min="1"
                                     max="50"
-                                    class="w-full px-3 py-2 bg-themed-input border border-themed rounded-lg text-themed-primary focus:outline-none focus:ring-2 focus:ring-[#FFD700]/50"
+                                    class="w-full px-3 py-2 bg-themed-input border border-themed rounded-lg text-themed-primary focus:outline-none focus:ring-2 focus:ring-[#A855F7]/50"
                                 />
                             </div>
 
                             <!-- Info -->
-                            <div class="p-3 rounded-lg bg-[#FFD700]/10 border border-[#FFD700]/30">
+                            <div class="p-3 rounded-lg bg-[#A855F7]/10 border border-[#A855F7]/30">
                                 <p class="text-sm text-themed-secondary">
                                     <span class="font-semibold">Info:</span> Auto backups are named with <code class="bg-themed-input px-1 rounded">auto-</code> prefix
                                 </p>
@@ -307,7 +307,7 @@ const formatDate = (dateString: string) => {
                             <Button
                                 @click="saveSettings"
                                 :disabled="savingSettings"
-                                class="bg-gradient-to-r from-[#FFD700] to-[#EAB308] text-themed-primary hover:from-[#EAB308] hover:to-[#FFD700]"
+                                class="bg-gradient-to-r from-[#A855F7] to-[#9333EA] text-themed-primary hover:from-[#9333EA] hover:to-[#A855F7]"
                             >
                                 <RefreshCw v-if="savingSettings" :size="16" class="animate-spin mr-1" />
                                 {{ savingSettings ? 'Saving...' : 'Save Settings' }}
@@ -334,7 +334,7 @@ const formatDate = (dateString: string) => {
                                 </Badge>
                                 <div class="text-sm text-themed-secondary">
                                     <div class="flex items-center gap-1">
-                                        <Sparkles :size="14" class="text-[#FFD700]" />
+                                        <Sparkles :size="14" class="text-[#A855F7]" />
                                         <span>Auto Backup:</span>
                                         <span :class="settings.enabled ? 'text-green-400' : 'text-themed-tertiary'">
                                             {{ settings.enabled ? 'Enabled (' + settings.schedule + ' at ' + settings.schedule_time + ')' : 'Disabled' }}
@@ -359,7 +359,7 @@ const formatDate = (dateString: string) => {
                                 <Button
                                     :disabled="creating"
                                     @click="createBackup"
-                                    class="gap-2 bg-gradient-to-r from-[#FFD700] to-[#EAB308] text-themed-primary"
+                                    class="gap-2 bg-gradient-to-r from-[#A855F7] to-[#9333EA] text-themed-primary"
                                 >
                                     <RefreshCw :size="18" :class="{ 'animate-spin': creating }" />
                                     {{ creating ? 'Creating...' : 'Create Backup' }}
@@ -370,12 +370,12 @@ const formatDate = (dateString: string) => {
 
                     <template v-else>
                         <div v-for="(backup, index) in backups" :key="backup.name" class="animate-fade-in" :style="`--delay: ${0.1 + (index * 0.05)}s`">
-                            <Card class="card-themed backdrop-blur-xl border-themed hover:border-themed-hover transition-all duration-200" :class="isAutoBackup(backup.name) ? 'border-l-4 border-l-[#FFD700]' : ''">
+                            <Card class="card-themed backdrop-blur-xl border-themed hover:border-themed-hover transition-all duration-200" :class="isAutoBackup(backup.name) ? 'border-l-4 border-l-[#A855F7]' : ''">
                                 <CardContent class="p-6">
                                     <div class="flex items-center gap-4">
                                         <!-- Backup Icon -->
-                                        <div class="w-12 h-12 flex items-center justify-center rounded-xl bg-gradient-to-br from-[#FFD700]/20 to-[#EAB308]/20 border border-[#FFD700]/30 shrink-0">
-                                            <FileDown :size="20" class="text-[#FFD700]" />
+                                        <div class="w-12 h-12 flex items-center justify-center rounded-xl bg-gradient-to-br from-[#A855F7]/20 to-[#9333EA]/20 border border-[#A855F7]/30 shrink-0">
+                                            <FileDown :size="20" class="text-[#A855F7]" />
                                         </div>
 
                                         <!-- Backup Info -->
@@ -383,7 +383,7 @@ const formatDate = (dateString: string) => {
                                             <div class="flex items-center gap-2">
                                                 <h3 class="font-semibold text-themed-primary truncate">{{ backup.name }}</h3>
                                                 <Badge v-if="isAutoBackup(backup.name)" variant="secondary" class="gap-1 text-xs">
-                                                    <Sparkles :size="10" class="text-[#FFD700]" />
+                                                    <Sparkles :size="10" class="text-[#A855F7]" />
                                                     Auto
                                                 </Badge>
                                             </div>
@@ -406,7 +406,7 @@ const formatDate = (dateString: string) => {
                                                 variant="ghost"
                                                 size="sm"
                                                 @click="downloadBackup(backup.name)"
-                                                class="gap-1 text-themed-secondary hover:text-[#FFD700] hover:bg-[#FFD700]/10"
+                                                class="gap-1 text-themed-secondary hover:text-[#A855F7] hover:bg-[#A855F7]/10"
                                                 title="Download backup"
                                             >
                                                 <FileDown :size="14" />
@@ -446,7 +446,7 @@ const formatDate = (dateString: string) => {
                                                             <Button
                                                                 @click="restoreBackup(backup.name)"
                                                                 :disabled="restoring === backup.name"
-                                                                class="bg-gradient-to-r from-[#FFD700] to-[#EAB308] text-themed-primary hover:from-[#EAB308] hover:to-[#FFD700]"
+                                                                class="bg-gradient-to-r from-[#A855F7] to-[#9333EA] text-themed-primary hover:from-[#9333EA] hover:to-[#A855F7]"
                                                             >
                                                                 <RefreshCw v-if="restoring === backup.name" :size="14" class="animate-spin mr-1" />
                                                                 {{ restoring === backup.name ? 'Restoring...' : 'Restore' }}

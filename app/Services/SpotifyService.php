@@ -4,12 +4,13 @@ namespace App\Services;
 
 use App\Models\Metadata;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Cache;
 
 class SpotifyService
 {
     private string $clientId;
+
     private string $clientSecret;
+
     private string $baseUrl = 'https://api.spotify.com/v1';
 
     public function __construct()
@@ -22,13 +23,13 @@ class SpotifyService
     {
         $response = Http::withToken($accessToken)
             ->acceptJson()
-            ->get($this->baseUrl . '/me/player');
+            ->get($this->baseUrl.'/me/player');
 
         if ($response->status() === 204) {
             return null;
         }
 
-        if (!$response->successful()) {
+        if (! $response->successful()) {
             return null;
         }
 
@@ -39,19 +40,19 @@ class SpotifyService
     {
         $token = $this->getAccessToken();
 
-        if (!$token) {
+        if (! $token) {
             return null;
         }
 
         $response = Http::withToken($token)
             ->acceptJson()
-            ->get($this->baseUrl . '/me/player');
+            ->get($this->baseUrl.'/me/player');
 
         if ($response->status() === 204) {
             return null;
         }
 
-        if (!$response->successful()) {
+        if (! $response->successful()) {
             return null;
         }
 
@@ -62,7 +63,7 @@ class SpotifyService
     {
         $token = $this->getSpotifyToken();
 
-        if (!$token || empty($token['access_token'])) {
+        if (! $token || empty($token['access_token'])) {
             return null;
         }
 
@@ -70,6 +71,7 @@ class SpotifyService
         $expiresAt = $token['expires_at'] ?? null;
         if ($expiresAt && now()->gt($expiresAt)) {
             $newToken = $this->refreshAccessToken();
+
             return $newToken['access_token'] ?? null;
         }
 
@@ -80,7 +82,7 @@ class SpotifyService
     {
         $metadata = Metadata::where('name', 'spotify-token')->first();
 
-        if (!$metadata) {
+        if (! $metadata) {
             return null;
         }
 
@@ -91,7 +93,7 @@ class SpotifyService
     {
         $token = $this->getSpotifyToken();
 
-        if (!$token || empty($token['refresh_token'])) {
+        if (! $token || empty($token['refresh_token'])) {
             return null;
         }
 
@@ -102,7 +104,7 @@ class SpotifyService
             'client_secret' => $this->clientSecret,
         ]);
 
-        if (!$response->successful()) {
+        if (! $response->successful()) {
             return null;
         }
 
@@ -130,7 +132,7 @@ class SpotifyService
         return [
             'id' => $item['id'],
             'name' => $item['name'],
-            'artists' => array_map(fn($a) => $a['name'], $item['artists']),
+            'artists' => array_map(fn ($a) => $a['name'], $item['artists']),
             'album' => $item['album']['name'],
             'album_img' => $item['album']['images'][0]['url'] ?? null,
             'album_url' => $item['album']['external_urls']['spotify'] ?? null,
@@ -144,7 +146,7 @@ class SpotifyService
                 'type' => $data['device']['type'] ?? '',
                 'is_active' => $data['device']['is_active'] ?? false,
                 'volume_percent' => $data['device']['volume_percent'] ?? 0,
-            ]
+            ],
         ];
     }
 }

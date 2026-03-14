@@ -5,6 +5,7 @@ namespace App\Actions\Note;
 use App\Models\File;
 use App\Models\Note;
 use App\Models\TaggableRelation;
+use App\Services\SummarizerService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -19,13 +20,30 @@ class UpdateNote
      */
     public function execute(Note $note, Request $request, array $validated): array
     {
+        $linkChanged = false;
+        $newLink = $validated['link'] ?? $note->link;
+
+        // Check if link has changed
+        if (isset($validated['link']) && $validated['link'] !== $note->link) {
+            $linkChanged = true;
+            // Set link_summarize to null first (in case generation fails)
+            $note->link_summarize = null;
+            $note->save();
+        }
+
         $note->update([
             'name' => $validated['name'] ?? $note->name,
-            'link' => $validated['link'] ?? $note->link,
+            'link' => $newLink,
             'description' => $validated['description'] ?? $note->description,
             'is_public' => $validated['is_public'] ?? $note->is_public,
             'is_favorite' => $validated['is_favorite'] ?? $note->is_favorite,
         ]);
+
+        // Generate new link_summarize if link changed
+        if ($linkChanged && ! empty($newLink)) {
+            $note->link_summarize = $this->generateOrCopySummarize($newLink, $note->id);
+            $note->save();
+        }
 
         // Handle tags with manual sync
         if (isset($validated['tag_ids'])) {
@@ -58,6 +76,43 @@ class UpdateNote
             'note' => $note,
             'deleted_files_count' => $deletedFilesCount,
         ];
+    }
+
+    /**
+     * Generate or copy link_summarize for the given URL
+     */
+    protected function generateOrCopySummarize(string $url, ?string $excludeNoteId = null): ?string
+    {
+        // First, check if there's an exact match (copy existing summary)
+        $query = Note::where('link', $url);
+
+        // Exclude the current note when checking for existing summary
+        if ($excludeNoteId) {
+            $query->where('id', '!=', $excludeNoteId);
+        }
+
+        $exactMatch = $query->first();
+
+        if ($exactMatch && $exactMatch->link_summarize) {
+            return $exactMatch->link_summarize;
+        }
+
+        // Generate new summary using SummarizerService
+        try {
+            $summarizer = new SummarizerService;
+            $result = $summarizer->summarizeUrl($url);
+
+            if ($result['success'] && ! empty($result['summary'])) {
+                return $result['summary'];
+            }
+        } catch (\Exception $e) {
+            Log::error('Failed to generate link summarize', [
+                'url' => $url,
+                'error' => $e->getMessage(),
+            ]);
+        }
+
+        return null;
     }
 
     /**
@@ -117,19 +172,19 @@ class UpdateNote
     {
         $originalName = $file->getClientOriginalName();
         $extension = $file->getClientOriginalExtension();
-        $filename = Str::slug(pathinfo($originalName, PATHINFO_FILENAME)) . '-' . time() . '.' . $extension;
+        $filename = Str::slug(pathinfo($originalName, PATHINFO_FILENAME)).'-'.time().'.'.$extension;
 
         // Generate S3 key with date-based path organization
-        $s3Key = 'note/' . date('Y/m/d') . '/' . $filename;
+        $s3Key = 'note/'.date('Y/m/d').'/'.$filename;
 
         // Upload to S3
         $path = $file->storeAs(
-            'note/' . date('Y/m/d'),
+            'note/'.date('Y/m/d'),
             $filename,
             's3'
         );
 
-        if (!$path) {
+        if (! $path) {
             throw new \Exception('Failed to upload file to S3');
         }
 

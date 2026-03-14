@@ -20,13 +20,13 @@ const submit = () => {
 </script>
 
 <template>
-    <Head title="Create Note - Soul" />
+    <Head title="Create Note" />
     <div class="relative min-h-screen theme-bg-gradient bg-noise-overlay">
         <!-- Animated Background Blobs -->
         <div class="fixed inset-0 overflow-hidden pointer-events-none">
-            <div class="gradient-blob blob-1 blob-yellow blob-yellow-light blob-yellow-dark light-blob" />
-            <div class="gradient-blob blob-2 blob-yellow blob-yellow-light blob-yellow-dark light-blob" />
-            <div class="gradient-blob blob-3 blob-yellow blob-yellow-light blob-yellow-dark light-blob" />
+            <div class="gradient-blob blob-1 blob-primary blob-primary-light blob-primary-dark light-blob" />
+            <div class="gradient-blob blob-2 blob-primary blob-primary-light blob-primary-dark light-blob" />
+            <div class="gradient-blob blob-3 blob-primary blob-primary-light blob-primary-dark light-blob" />
         </div>
 
         <div class="relative z-10 max-w-3xl mx-auto p-6 sm:p-8">
@@ -39,8 +39,8 @@ const submit = () => {
                 </Link>
                 <div class="flex items-center gap-4">
                     <div class="relative">
-                        <div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-[#FFD700] to-[#EAB308] opacity-50 animate-pulse" />
-                        <div class="relative w-14 h-14 flex items-center justify-center rounded-2xl bg-gradient-to-br from-[#FFD700] to-[#EAB308] shadow-lg shadow-[#FFD700]/30">
+                        <div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-[#A855F7] to-[#9333EA] opacity-50 animate-pulse" />
+                        <div class="relative w-14 h-14 flex items-center justify-center rounded-2xl bg-gradient-to-br from-[#A855F7] to-[#9333EA] shadow-lg shadow-[#A855F7]/30">
                             <BookOpen :size="24" class="text-themed-primary" />
                         </div>
                     </div>
@@ -61,7 +61,7 @@ const submit = () => {
                             v-model="form.name"
                             type="text"
                             placeholder="Enter note name"
-                            class="w-full px-4 py-3 rounded-xl bg-themed-input border border-themed text-themed-primary placeholder:text-themed-quaternary focus:outline-none focus:border-[#FFD700]/50 focus:ring-2 focus:ring-[#FFD700]/20 transition-all"
+                            class="w-full px-4 py-3 rounded-xl bg-themed-input border border-themed text-themed-primary placeholder:text-themed-quaternary focus:outline-none focus:border-[#A855F7]/50 focus:ring-2 focus:ring-[#A855F7]/20 transition-all"
                             :class="{ 'border-red-500/50 focus:border-red-500/50 focus:ring-red-500/20': form.errors.name }"
                         />
                         <p v-if="form.errors.name" class="text-sm text-red-400">{{ form.errors.name }}</p>
@@ -74,7 +74,7 @@ const submit = () => {
                             v-model="form.link"
                             type="url"
                             placeholder="https://example.com"
-                            class="w-full px-4 py-3 rounded-xl bg-themed-input border border-themed text-themed-primary placeholder:text-themed-quaternary focus:outline-none focus:border-[#FFD700]/50 focus:ring-2 focus:ring-[#FFD700]/20 transition-all"
+                            class="w-full px-4 py-3 rounded-xl bg-themed-input border border-themed text-themed-primary placeholder:text-themed-quaternary focus:outline-none focus:border-[#A855F7]/50 focus:ring-2 focus:ring-[#A855F7]/20 transition-all"
                             :class="{ 'border-red-500/50 focus:border-red-500/50 focus:ring-red-500/20': form.errors.link }"
                         />
                         <p v-if="form.errors.link" class="text-sm text-red-400">{{ form.errors.link }}</p>
@@ -87,7 +87,7 @@ const submit = () => {
                             v-model="form.description"
                             rows="6"
                             placeholder="Enter note description (HTML supported)"
-                            class="w-full px-4 py-3 rounded-xl bg-themed-input border border-themed text-themed-primary placeholder:text-themed-quaternary focus:outline-none focus:border-[#FFD700]/50 focus:ring-2 focus:ring-[#FFD700]/20 transition-all resize-y"
+                            class="w-full px-4 py-3 rounded-xl bg-themed-input border border-themed text-themed-primary placeholder:text-themed-quaternary focus:outline-none focus:border-[#A855F7]/50 focus:ring-2 focus:ring-[#A855F7]/20 transition-all resize-y"
                             :class="{ 'border-red-500/50 focus:border-red-500/50 focus:ring-red-500/20': form.errors.description }"
                         ></textarea>
                         <p v-if="form.errors.description" class="text-sm text-red-400">{{ form.errors.description }}</p>
@@ -101,7 +101,7 @@ const submit = () => {
                             @click="form.is_public = !form.is_public"
                             class="flex items-center gap-3 px-4 py-3 rounded-xl border transition-all duration-200"
                             :class="form.is_public
-                                ? 'bg-[#FFD700]/10 border-[#FFD700]/30 text-[#FFD700]'
+                                ? 'bg-[#A855F7]/10 border-[#A855F7]/30 text-[#A855F7]'
                                 : 'bg-themed-input border-themed text-themed-secondary hover:bg-themed-hover'"
                         >
                             <Globe v-if="form.is_public" :size="18" />
@@ -114,10 +114,10 @@ const submit = () => {
                             @click="form.is_favorite = !form.is_favorite"
                             class="flex items-center gap-3 px-4 py-3 rounded-xl border transition-all duration-200"
                             :class="form.is_favorite
-                                ? 'bg-yellow-500/10 border-yellow-500/30 text-yellow-500'
+                                ? 'bg-purple-500/10 border-purple-500/30 text-purple-500'
                                 : 'bg-themed-input border-themed text-themed-secondary hover:bg-themed-hover'"
                         >
-                            <Star :size="18" :class="form.is_favorite ? 'fill-yellow-500' : ''" />
+                            <Star :size="18" :class="form.is_favorite ? 'fill-purple-500' : ''" />
                             <span class="text-sm font-medium">{{ form.is_favorite ? 'Favorite' : 'Not Favorite' }}</span>
                         </button>
                     </div>
@@ -133,7 +133,7 @@ const submit = () => {
                         <button
                             type="submit"
                             :disabled="form.processing"
-                            class="flex items-center gap-2 px-6 py-2.5 rounded-xl font-semibold bg-gradient-to-br from-[#FFD700] to-[#EAB308] text-themed-primary hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#FFD700]/30 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                            class="flex items-center gap-2 px-6 py-2.5 rounded-xl font-semibold text-white bg-gradient-to-br from-[#A855F7] to-[#9333EA] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#A855F7]/30 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                         >
                             <Save :size="16" />
                             {{ form.processing ? 'Creating...' : 'Create Note' }}

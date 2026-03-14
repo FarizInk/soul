@@ -2,11 +2,11 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Actions\Backup\AutoBackupSetting;
 use App\Actions\Backup\CreateBackup;
 use App\Actions\Backup\DeleteBackup;
 use App\Actions\Backup\ListBackups;
+use Illuminate\Console\Command;
 
 class TestAutoBackup extends Command
 {
@@ -32,7 +32,7 @@ class TestAutoBackup extends Command
         $this->info('Testing Auto Backup Logic...');
         $this->newLine();
 
-        $setting = new AutoBackupSetting();
+        $setting = new AutoBackupSetting;
         $settings = $setting->get();
 
         $this->table(
@@ -48,27 +48,29 @@ class TestAutoBackup extends Command
 
         $this->newLine();
 
-        if (!$setting->isEnabled()) {
+        if (! $setting->isEnabled()) {
             $this->warn('Auto backup is DISABLED. Enable it first.');
+
             return Command::SUCCESS;
         }
 
         $this->info('Step 1: Creating backup with "auto-" prefix...');
 
         // Create backup with auto- prefix
-        $result = (new CreateBackup())->execute('auto-');
+        $result = (new CreateBackup)->execute('auto-');
 
-        if (!$result['success']) {
-            $this->error('Backup failed: ' . $result['message']);
-            if (!empty($result['output'])) {
+        if (! $result['success']) {
+            $this->error('Backup failed: '.$result['message']);
+            if (! empty($result['output'])) {
                 $this->error($result['output']);
             }
+
             return Command::FAILURE;
         }
 
         if (isset($result['backup'])) {
-            $this->info('✓ Backup created: ' . $result['backup']['name']);
-            $this->info('  Size: ' . $result['backup']['size_formatted']);
+            $this->info('✓ Backup created: '.$result['backup']['name']);
+            $this->info('  Size: '.$result['backup']['size_formatted']);
         } else {
             $this->info('✓ Backup created successfully!');
         }
@@ -78,24 +80,24 @@ class TestAutoBackup extends Command
         $maxBackups = $setting->getMaxBackups();
         $this->info("Step 2: Checking for old auto backups (max: {$maxBackups})...");
 
-        $backups = (new ListBackups())->execute();
+        $backups = (new ListBackups)->execute();
 
         // Get only auto backups
-        $autoBackups = array_filter($backups, fn($b) => str_starts_with($b['name'], 'auto-'));
+        $autoBackups = array_filter($backups, fn ($b) => str_starts_with($b['name'], 'auto-'));
 
-        $this->info('  Total auto backups: ' . count($autoBackups));
+        $this->info('  Total auto backups: '.count($autoBackups));
 
         // Sort by date descending
-        usort($autoBackups, fn($a, $b) => strtotime($b['date']) - strtotime($a['date']));
+        usort($autoBackups, fn ($a, $b) => strtotime($b['date']) - strtotime($a['date']));
 
         // Delete excess backups (keep newest ones)
         if (count($autoBackups) > $maxBackups) {
             $toDelete = array_slice($autoBackups, $maxBackups);
-            $this->warn("  Deleting " . count($toDelete) . " old auto backup(s)...");
+            $this->warn('  Deleting '.count($toDelete).' old auto backup(s)...');
 
             foreach ($toDelete as $backup) {
                 $this->info("    - Deleting: {$backup['name']}");
-                (new DeleteBackup())->execute($backup['name']);
+                (new DeleteBackup)->execute($backup['name']);
             }
         } else {
             $this->info('  No cleanup needed.');
@@ -106,8 +108,8 @@ class TestAutoBackup extends Command
 
         $this->newLine();
         $this->info('Current auto backups:');
-        $autoBackups = array_filter((new ListBackups())->execute(), fn($b) => str_starts_with($b['name'], 'auto-'));
-        usort($autoBackups, fn($a, $b) => strtotime($b['date']) - strtotime($a['date']));
+        $autoBackups = array_filter((new ListBackups)->execute(), fn ($b) => str_starts_with($b['name'], 'auto-'));
+        usort($autoBackups, fn ($a, $b) => strtotime($b['date']) - strtotime($a['date']));
 
         if (empty($autoBackups)) {
             $this->warn('  No auto backups found.');

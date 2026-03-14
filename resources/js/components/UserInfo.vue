@@ -28,7 +28,7 @@ const displayEmail = computed(() => props.user?.email || '');
 <template>
     <Avatar class="h-8 w-8 overflow-hidden rounded-lg ring-2 ring-themed">
         <AvatarImage v-if="showAvatar" :src="user?.avatar!" :alt="displayName" />
-        <AvatarFallback class="rounded-lg bg-gradient-to-br from-[#FFD700] to-[#EAB308] text-white font-semibold text-xs">
+        <AvatarFallback class="rounded-lg bg-gradient-to-br from-[#A855F7] to-[#9333EA] text-white font-semibold text-xs">
             {{ getInitials(displayName) }}
         </AvatarFallback>
     </Avatar>

@@ -4,6 +4,7 @@ import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
 import '../css/app.css';
 import { initializeTheme } from './composables/useAppearance';
+import FlashMessage from './components/FlashMessage.vue';
 
 // App name that can be updated at runtime
 let appName = import.meta.env.VITE_APP_NAME || 'Laravel';
@@ -24,7 +25,12 @@ createInertiaApp({
             document.title = appName;
         }
 
-        createApp({ render: () => h(App, props) })
+        createApp({
+            render: () => [
+                h(App, props),
+                h(FlashMessage),
+            ],
+        })
             .use(plugin)
             .mount(el);
     },

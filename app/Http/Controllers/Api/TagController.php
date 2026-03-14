@@ -12,7 +12,7 @@ class TagController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $tags = (new TagActions\GetTags())->execute($request, paginate: true);
+        $tags = (new TagActions\GetTags)->execute($request, paginate: true);
 
         return response()->json($tags);
     }
@@ -25,14 +25,14 @@ class TagController extends Controller
             'color' => ['nullable', 'hex_color', 'max:7'],
         ]);
 
-        $tag = (new TagActions\CreateTag())->execute($validated);
+        $tag = (new TagActions\CreateTag)->execute($validated);
 
         return response()->json($tag, 201);
     }
 
     public function show(Tag $tag): JsonResponse
     {
-        $tag = (new TagActions\GetTag())->execute($tag, withNotes: false);
+        $tag = (new TagActions\GetTag)->execute($tag, withNotes: false);
 
         return response()->json($tag);
     }
@@ -40,19 +40,19 @@ class TagController extends Controller
     public function update(Request $request, Tag $tag): JsonResponse
     {
         $validated = $request->validate([
-            'tag' => ['nullable', 'string', 'max:50', 'unique:tags,tag,' . $tag->id],
+            'tag' => ['nullable', 'string', 'max:50', 'unique:tags,tag,'.$tag->id],
             'name' => ['nullable', 'string', 'max:255'],
             'color' => ['nullable', 'hex_color', 'max:7'],
         ]);
 
-        $tag = (new TagActions\UpdateTag())->execute($tag, $validated);
+        $tag = (new TagActions\UpdateTag)->execute($tag, $validated);
 
         return response()->json($tag);
     }
 
     public function destroy(Tag $tag): JsonResponse
     {
-        (new TagActions\DeleteTag())->execute($tag);
+        (new TagActions\DeleteTag)->execute($tag);
 
         return response()->json(null, 204);
     }

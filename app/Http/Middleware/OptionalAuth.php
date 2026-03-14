@@ -23,7 +23,7 @@ class OptionalAuth
                     // Check if token is expired (has expires_at and it's in the past)
                     $isExpired = $accessToken->expires_at && $accessToken->expires_at->isPast();
 
-                    if (!$isExpired) {
+                    if (! $isExpired) {
                         $accessToken->last_used_at = now();
                         $accessToken->save();
 

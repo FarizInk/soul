@@ -90,7 +90,7 @@
 }
 
 /* ============================================
-   Lightning Yellow Theme - Works in Both Light & Dark
+   Purple Theme - Works in Both Light & Dark
    ============================================ */
 
 /* Light Mode - Fresh & Clean */
@@ -101,20 +101,20 @@
     --card-foreground: hsl(0 0% 9%);
     --popover: hsl(0 0% 100%);
     --popover-foreground: hsl(0 0% 9%);
-    --primary: hsl(45 100% 50%);  /* Lightning yellow */
-    --primary-foreground: hsl(0 0% 9%);
-    --secondary: hsl(45 20% 96%);
-    --secondary-foreground: hsl(45 20% 10%);
-    --muted: hsl(45 20% 96%);
-    --muted-foreground: hsl(45 20% 35%);
-    --accent: hsl(45 100% 50%);
+    --primary: hsl(270 80% 60%);  /* Purple */
+    --primary-foreground: hsl(0 0% 100%);
+    --secondary: hsl(270 20% 96%);
+    --secondary-foreground: hsl(270 20% 10%);
+    --muted: hsl(270 20% 96%);
+    --muted-foreground: hsl(270 20% 35%);
+    --accent: hsl(270 80% 60%);
     --accent-foreground: hsl(0 0% 100%);
     --destructive: hsl(0 84% 60%);
     --destructive-foreground: hsl(0 0% 98%);
     --border: hsl(214 32% 91%);
     --input: hsl(214 32% 97%);
-    --ring: hsl(45 100% 50%);
-    --chart-1: hsl(45 100% 50%);
+    --ring: hsl(270 80% 60%);
+    --chart-1: hsl(270 80% 60%);
     --chart-2: hsl(217 91% 60%);
     --chart-3: hsl(270 100% 65%);
     --chart-4: hsl(30 80% 55%);
@@ -122,12 +122,12 @@
     --radius: 0.5rem;
     --sidebar-background: hsl(0 0% 98%);
     --sidebar-foreground: hsl(240 5.9% 10%);
-    --sidebar-primary: hsl(45 100% 50%);
-    --sidebar-primary-foreground: hsl(0 0% 9%);
-    --sidebar-accent: hsl(45 100% 50% / 0.1);
-    --sidebar-accent-foreground: hsl(45 80% 45%);
-    --sidebar-border: hsl(45 20% 91%);
-    --sidebar-ring: hsl(45 100% 50%);
+    --sidebar-primary: hsl(270 80% 60%);
+    --sidebar-primary-foreground: hsl(0 0% 100%);
+    --sidebar-accent: hsl(270 80% 60% / 0.1);
+    --sidebar-accent-foreground: hsl(270 60% 45%);
+    --sidebar-border: hsl(270 20% 91%);
+    --sidebar-ring: hsl(270 80% 60%);
     --sidebar: hsl(0 0% 98%);
 }
 
@@ -139,32 +139,32 @@
     --card-foreground: hsl(0 0% 98%);
     --popover: hsl(0 0% 8%);
     --popover-foreground: hsl(0 0% 98%);
-    --primary: hsl(45 100% 50%);
-    --primary-foreground: hsl(0 0% 9%);
+    --primary: hsl(270 80% 60%);
+    --primary-foreground: hsl(0 0% 100%);
     --secondary: hsl(0 0% 20%);
     --secondary-foreground: hsl(0 0% 98%);
     --muted: hsl(0 0% 12%);
     --muted-foreground: hsl(0 0% 55%);
-    --accent: hsl(45 100% 50%);
+    --accent: hsl(270 80% 60%);
     --accent-foreground: hsl(0 0% 100%);
     --destructive: hsl(0 84% 60%);
     --destructive-foreground: hsl(0 0% 98%);
     --border: hsl(0 0% 15%);
     --input: hsl(0 0% 12%);
-    --ring: hsl(45 100% 50%);
-    --chart-1: hsl(45 100% 50%);
+    --ring: hsl(270 80% 60%);
+    --chart-1: hsl(270 80% 60%);
     --chart-2: hsl(217 91% 60%);
     --chart-3: hsl(270 100% 65%);
     --chart-4: hsl(30 80% 55%);
     --chart-5: hsl(340 75% 55%);
     --sidebar-background: hsl(0 0% 8%);
     --sidebar-foreground: hsl(0 0% 85%);
-    --sidebar-primary: hsl(45 100% 50%);
-    --sidebar-primary-foreground: hsl(0 0% 9%);
-    --sidebar-accent: hsl(45 100% 50% / 0.15);
-    --sidebar-accent-foreground: hsl(45 80% 45%);
+    --sidebar-primary: hsl(270 80% 60%);
+    --sidebar-primary-foreground: hsl(0 0% 100%);
+    --sidebar-accent: hsl(270 80% 60% / 0.15);
+    --sidebar-accent-foreground: hsl(270 60% 45%);
     --sidebar-border: hsl(0 0% 12%);
-    --sidebar-ring: hsl(45 100% 50%);
+    --sidebar-ring: hsl(270 80% 60%);
     --sidebar: hsl(0 0% 8%);
 }
 
@@ -172,7 +172,7 @@
    Theme-Aware Background Classes
    ============================================ */
 
-/* Light mode - Light gradient with yellow accents */
+/* Light mode - Light gradient with purple accents */
 .theme-bg {
     background: linear-gradient(to bottom right, #fafafa, #f5f5f5, #f0f0f0);
 }
@@ -371,8 +371,8 @@
 }
 
 @keyframes statusPulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.4); }
-    50% { box-shadow: 0 0 0 8px rgba(255, 215, 0, 0); }
+    0%, 100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(168, 85, 247, 0); }
 }
 
 @keyframes scaleIn {
@@ -396,7 +396,7 @@
     filter: blur(80px);
     opacity: 0.3;
     animation: float 20s ease-in-out infinite;
-    --blob-color: #FFD700;
+    --blob-color: #A855F7;
     background: radial-gradient(circle, var(--blob-color) 0%, transparent 70%);
 }
 
@@ -425,17 +425,17 @@
     animation-delay: - -14s;
 }
 
-/* Blob color variants - Yellow Lightning */
-.blob-yellow {
-    --blob-color: #FFD700;
+/* Blob color variants - Primary (Purple) */
+.blob-primary {
+    --blob-color: #A855F7;
 }
 
-.blob-yellow-light {
-    --blob-color: #FFED4E;
+.blob-primary-light {
+    --blob-color: #C084FC;
 }
 
-.blob-yellow-dark {
-    --blob-color: #EAB308;
+.blob-primary-dark {
+    --blob-color: #9333EA;
 }
 
 .blob-blue {
@@ -448,18 +448,6 @@
 
 .blob-blue-dark {
     --blob-color: #2563EB;
-}
-
-.blob-purple {
-    --blob-color: #A855F7;
-}
-
-.blob-purple-light {
-    --blob-color: #C084FC;
-}
-
-.blob-purple-dark {
-    --blob-color: #9333EA;
 }
 
 /* Light mode - Subtle blobs */
@@ -587,11 +575,11 @@
    Background Gradients (Theme-Aware)
    ============================================ */
 
-.bg-yellow-gradient {
+.bg-primary-gradient {
     background: linear-gradient(to bottom right, #fafafa, #f0f0f0, #e8e8e8);
 }
 
-.dark .bg-yellow-gradient {
+.dark .bg-primary-gradient {
     background: linear-gradient(to bottom right, #0a0a0a, #121212, #0d0d0d);
 }
 
@@ -616,8 +604,8 @@
    Text Gradients
    ============================================ */
 
-.text-yellow-gradient {
-    background: linear-gradient(to right, #FFD700, #FFED4E, #EAB308);
+.text-primary-gradient {
+    background: linear-gradient(to right, #A855F7, #C084FC, #9333EA);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -648,67 +636,67 @@
 }
 
 /* ============================================
-   Primary Color (Lightning Yellow)
+   Primary Color (Purple)
    ============================================ */
 
 .bg-primary {
-    background-color: hsl(45 100% 50%);
+    background-color: hsl(270 80% 60%);
 }
 
 .bg-primary\/10 {
-    background-color: hsl(45 100% 50% / 0.1);
+    background-color: hsl(270 80% 60% / 0.1);
 }
 
 .dark .bg-primary\/10 {
-    background-color: hsl(45 100% 50% / 0.15);
+    background-color: hsl(270 80% 60% / 0.15);
 }
 
 .bg-primary\/15 {
-    background-color: hsl(45 100% 50% / 0.15);
+    background-color: hsl(270 80% 60% / 0.15);
 }
 
 .dark .bg-primary\/15 {
-    background-color: hsl(45 100% 50% / 0.15);
+    background-color: hsl(270 80% 60% / 0.15);
 }
 
 .bg-primary\/20 {
-    background-color: hsl(45 100% 50% / 0.2);
+    background-color: hsl(270 80% 60% / 0.2);
 }
 
 .dark .bg-primary\/20 {
-    background-color: hsl(45 100% 50% / 0.2);
+    background-color: hsl(270 80% 60% / 0.2);
 }
 
 .text-primary {
-    color: hsl(45 100% 50%);
+    color: hsl(270 80% 60%);
 }
 
 .border-primary {
-    border-color: hsl(45 100% 50%);
+    border-color: hsl(270 80% 60%);
 }
 
 .border-primary\/20 {
-    border-color: hsl(45 100% 50% / 0.2);
+    border-color: hsl(270 80% 60% / 0.2);
 }
 
 .dark .border-primary\/20 {
-    border-color: hsl(45 100% 50% / 0.2);
+    border-color: hsl(270 80% 60% / 0.2);
 }
 
 .border-primary\/25 {
-    border-color: hsl(45 100% 50% / 0.25);
+    border-color: hsl(270 80% 60% / 0.25);
 }
 
 .dark .border-primary\/25 {
-    border-color: hsl(45 100% 50% / 0.25);
+    border-color: hsl(270 80% 60% / 0.25);
 }
 
 .border-primary\/30 {
-    border-color: hsl(45 100% 50% / 0.3);
+    border-color: hsl(270 80% 60% / 0.3);
 }
 
 .dark .border-primary\/30 {
-    border-color: hsl(45 100% 50% / 0.3);
+    border-color: hsl(270 80% 60% / 0.3);
 }
 
 /* ============================================

@@ -5,13 +5,11 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\File;
 use App\Models\Note;
+use Aws\S3\Exception\S3Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Aws\S3\S3Client;
-use Aws\S3\Exception\S3Exception;
-use Aws\Command;
 
 class FileController extends Controller
 {
@@ -19,9 +17,6 @@ class FileController extends Controller
      * Upload files and attach to a note
      *
      * POST /api/files/upload
-     *
-     * @param Request $request
-     * @return JsonResponse
      */
     public function upload(Request $request): JsonResponse
     {
@@ -42,19 +37,19 @@ class FileController extends Controller
                 // Generate clean filename
                 $originalName = $file->getClientOriginalName();
                 $extension = $file->getClientOriginalExtension();
-                $filename = Str::slug(pathinfo($originalName, PATHINFO_FILENAME)) . '-' . time() . '.' . $extension;
+                $filename = Str::slug(pathinfo($originalName, PATHINFO_FILENAME)).'-'.time().'.'.$extension;
 
                 // Generate S3 key with date-based path organization
-                $s3Key = $relatedType . '/' . date('Y/m/d') . '/' . $filename;
+                $s3Key = $relatedType.'/'.date('Y/m/d').'/'.$filename;
 
                 // Upload to S3
                 $path = $file->storeAs(
-                    $relatedType . '/' . date('Y/m/d'),
+                    $relatedType.'/'.date('Y/m/d'),
                     $filename,
                     's3'
                 );
 
-                if (!$path) {
+                if (! $path) {
                     throw new \Exception('Failed to upload file to S3');
                 }
 
@@ -123,7 +118,7 @@ class FileController extends Controller
                     'success' => false,
                     'error' => [
                         'code' => 'UPLOAD_ERROR',
-                        'message' => 'Failed to upload file: ' . $e->getMessage(),
+                        'message' => 'Failed to upload file: '.$e->getMessage(),
                     ],
                 ], 500);
             }
@@ -141,9 +136,7 @@ class FileController extends Controller
     /**
      * Generate presigned URL for S3 file access
      *
-     * @param string $s3Key
-     * @param int $expiresIn Expiration time in seconds (default: 3600 = 1 hour)
-     * @return string|null
+     * @param  int  $expiresIn  Expiration time in seconds (default: 3600 = 1 hour)
      */
     protected function generatePresignedUrl(string $s3Key, int $expiresIn = 3600): ?string
     {
@@ -164,6 +157,7 @@ class FileController extends Controller
                 's3_key' => $s3Key,
                 'error' => $e->getMessage(),
             ]);
+
             return null;
         }
     }
@@ -172,9 +166,6 @@ class FileController extends Controller
      * Delete a file
      *
      * DELETE /api/files/{id}
-     *
-     * @param File $file
-     * @return JsonResponse
      */
     public function destroy(File $file): JsonResponse
     {
@@ -197,7 +188,7 @@ class FileController extends Controller
                 'success' => false,
                 'error' => [
                     'code' => 'DELETE_ERROR',
-                    'message' => 'Failed to delete file: ' . $e->getMessage(),
+                    'message' => 'Failed to delete file: '.$e->getMessage(),
                 ],
             ], 500);
         }
@@ -207,9 +198,6 @@ class FileController extends Controller
      * Get file info with presigned URL
      *
      * GET /api/files/{id}
-     *
-     * @param File $file
-     * @return JsonResponse
      */
     public function show(File $file): JsonResponse
     {
@@ -236,9 +224,6 @@ class FileController extends Controller
      * Get files for a specific note
      *
      * GET /api/notes/{note}/files
-     *
-     * @param Note $note
-     * @return JsonResponse
      */
     public function indexForNote(Note $note): JsonResponse
     {

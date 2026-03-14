@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Note;
 use App\Models\TaggableRelation;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 use Illuminate\Support\Str;
+use Inertia\Inertia;
 
 class NoteController extends Controller
 {

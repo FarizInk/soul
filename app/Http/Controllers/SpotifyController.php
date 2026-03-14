@@ -15,7 +15,7 @@ class SpotifyController extends Controller
     {
         $metadata = Metadata::where('name', 'spotify-token')->first();
 
-        if (!$metadata) {
+        if (! $metadata) {
             $dummyToken = [
                 'access_token' => '',
                 'token_type' => '',
@@ -46,11 +46,11 @@ class SpotifyController extends Controller
     {
         $user = Auth::user();
 
-        if (!$user) {
+        if (! $user) {
             return redirect()->route('login');
         }
 
-        if (!$user->is_admin) {
+        if (! $user->is_admin) {
             abort(403, 'Access denied. Admin privileges required.');
         }
 
@@ -58,7 +58,7 @@ class SpotifyController extends Controller
         $scopes = is_array($scopes) ? $scopes : explode(',', $scopes);
 
         $spotifyToken = $this->getSpotifyToken();
-        $isConnected = !empty($spotifyToken['access_token']);
+        $isConnected = ! empty($spotifyToken['access_token']);
 
         return Inertia::render('Spotify', [
             'scopes' => $scopes,
@@ -75,7 +75,7 @@ class SpotifyController extends Controller
     {
         $user = Auth::user();
 
-        if (!$user || !$user->is_admin) {
+        if (! $user || ! $user->is_admin) {
             return back()->withErrors(['scopes' => 'Admin privileges required']);
         }
 
@@ -86,7 +86,7 @@ class SpotifyController extends Controller
         $state = bin2hex(random_bytes(16));
 
         $scopes = $validated['scopes'] ?? config('services.spotify.scopes', []);
-        if (!is_array($scopes)) {
+        if (! is_array($scopes)) {
             $scopes = explode(',', $scopes);
         }
         $scopeString = implode(' ', $scopes);
@@ -94,7 +94,7 @@ class SpotifyController extends Controller
         $clientId = config('services.spotify.client_id');
         $redirectUri = config('services.spotify.redirect_uri');
 
-        $authorizeUrl = 'https://accounts.spotify.com/authorize?' . http_build_query([
+        $authorizeUrl = 'https://accounts.spotify.com/authorize?'.http_build_query([
             'response_type' => 'code',
             'client_id' => $clientId,
             'scope' => $scopeString,
@@ -115,7 +115,7 @@ class SpotifyController extends Controller
             return redirect()->route('spotify')->with('error', "OAuth error: {$error}");
         }
 
-        if (!$code) {
+        if (! $code) {
             return redirect()->route('spotify')->with('error', 'Authorization code is required');
         }
 
@@ -131,7 +131,7 @@ class SpotifyController extends Controller
             'client_secret' => $clientSecret,
         ]);
 
-        if (!$response->successful()) {
+        if (! $response->successful()) {
             return redirect()->route('spotify')->with('error', 'Failed to exchange code for token');
         }
 

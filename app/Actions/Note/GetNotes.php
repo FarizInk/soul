@@ -18,13 +18,13 @@ class GetNotes
         $query = Note::query()->with(['tags', 'files']);
 
         // Access Control: Non-admin users can only see public notes
-        if (!$isAdmin) {
+        if (! $isAdmin) {
             $query->where('is_public', true);
         }
 
         // Search in name, link, or description
         if ($request->has('search')) {
-            $searchTerm = '%' . strtolower($request->input('search')) . '%';
+            $searchTerm = '%'.strtolower($request->input('search')).'%';
             $query->where(function ($q) use ($searchTerm) {
                 $q->where('name', 'like', $searchTerm)
                     ->orWhere('link', 'like', $searchTerm)
@@ -39,7 +39,7 @@ class GetNotes
 
         // Filter by tag_id (legacy, for backward compatibility)
         if ($request->has('tag')) {
-            $query->whereHas('tags', fn($q) => $q->where('tags.id', $request->input('tag')));
+            $query->whereHas('tags', fn ($q) => $q->where('tags.id', $request->input('tag')));
         }
 
         // Admin-only filters: include_tags

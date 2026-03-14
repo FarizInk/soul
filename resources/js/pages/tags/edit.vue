@@ -24,7 +24,7 @@ const submit = () => {
 </script>
 
 <template>
-    <Head :title="`${pageProps.tag.name} - Edit Tag - Soul`" />
+    <Head :title="`${pageProps.tag.name} - Edit Tag`" />
     <div class="relative min-h-screen theme-bg-gradient bg-noise-overlay">
         <!-- Animated Background Blobs -->
         <div class="fixed inset-0 overflow-hidden pointer-events-none">

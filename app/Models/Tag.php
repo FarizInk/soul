@@ -57,5 +57,4 @@ class Tag extends Model
             'related_id'
         );
     }
-
 }

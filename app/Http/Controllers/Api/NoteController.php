@@ -10,13 +10,28 @@ use Illuminate\Http\Request;
 
 class NoteController extends Controller
 {
+    public function checkLink(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'url' => ['required', 'url'],
+        ]);
+
+        $result = (new NoteActions\CheckLink)->execute($validated['url']);
+
+        return response()->json([
+            'success' => true,
+            'data' => $result,
+        ]);
+    }
+
     public function index(Request $request): JsonResponse
     {
-        $notes = (new NoteActions\GetNotes())->execute($request, $request->user());
+        $notes = (new NoteActions\GetNotes)->execute($request, $request->user());
 
         // Add presigned URLs to files
         $notes->getCollection()->transform(function ($note) {
             NoteActions\FileHelper::attachPresignedUrls($note->files);
+
             return $note;
         });
 
@@ -49,7 +64,7 @@ class NoteController extends Controller
             'metadata' => ['nullable', 'array'],
         ]);
 
-        $note = (new NoteActions\CreateNote())->execute($request, $validated);
+        $note = (new NoteActions\CreateNote)->execute($request, $validated);
 
         // Add presigned URLs to files
         NoteActions\FileHelper::attachPresignedUrls($note->files);
@@ -63,7 +78,7 @@ class NoteController extends Controller
     public function show(Request $request, Note $note): JsonResponse
     {
         try {
-            $note = (new NoteActions\GetNote())->execute($note, $request->user());
+            $note = (new NoteActions\GetNote)->execute($note, $request->user());
 
             // Add presigned URLs to files
             NoteActions\FileHelper::attachPresignedUrls($note->files);
@@ -100,7 +115,7 @@ class NoteController extends Controller
             'metadata' => ['nullable', 'array'],
         ]);
 
-        $result = (new NoteActions\UpdateNote())->execute($note, $request, $validated);
+        $result = (new NoteActions\UpdateNote)->execute($note, $request, $validated);
 
         // Add presigned URLs to files
         NoteActions\FileHelper::attachPresignedUrls($result['note']->files);
@@ -113,7 +128,7 @@ class NoteController extends Controller
 
     public function destroy(Note $note): JsonResponse
     {
-        $result = (new NoteActions\DeleteNote())->execute($note);
+        $result = (new NoteActions\DeleteNote)->execute($note);
 
         return response()->json([
             'success' => true,
@@ -128,7 +143,7 @@ class NoteController extends Controller
 
     public function deleted(Request $request): JsonResponse
     {
-        $notes = (new NoteActions\GetDeletedNotes())->execute($request);
+        $notes = (new NoteActions\GetDeletedNotes)->execute($request);
 
         return response()->json([
             'success' => true,
@@ -146,7 +161,7 @@ class NoteController extends Controller
 
     public function restore(string $noteId): JsonResponse
     {
-        $note = (new NoteActions\RestoreNote())->execute($noteId);
+        $note = (new NoteActions\RestoreNote)->execute($noteId);
 
         // Add presigned URLs to files
         NoteActions\FileHelper::attachPresignedUrls($note->files);
@@ -159,7 +174,7 @@ class NoteController extends Controller
 
     public function permanentDestroy(string $noteId): JsonResponse
     {
-        $result = (new NoteActions\PermanentlyDeleteNote())->execute($noteId);
+        $result = (new NoteActions\PermanentlyDeleteNote)->execute($noteId);
 
         return response()->json([
             'success' => true,
@@ -170,6 +185,26 @@ class NoteController extends Controller
                 'message' => 'Note permanently deleted',
                 'deleted_files_count' => $result['deleted_files_count'],
             ],
+        ]);
+    }
+
+    public function regenerateSummarize(Request $request, Note $note): JsonResponse
+    {
+        if (! $note->link) {
+            return response()->json([
+                'success' => false,
+                'error' => [
+                    'code' => 'NO_LINK',
+                    'message' => 'This note has no link to summarize.',
+                ],
+            ], 400);
+        }
+
+        $note = (new NoteActions\RegenerateNoteSummarize)->execute($note);
+
+        return response()->json([
+            'success' => true,
+            'data' => $note->toArray(),
         ]);
     }
 }

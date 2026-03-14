@@ -17,7 +17,7 @@ const submit = () => {
 </script>
 
 <template>
-    <Head title="Create Tag - Soul" />
+    <Head title="Create Tag" />
     <div class="relative min-h-screen theme-bg-gradient bg-noise-overlay">
         <!-- Animated Background Blobs -->
         <div class="fixed inset-0 overflow-hidden pointer-events-none">

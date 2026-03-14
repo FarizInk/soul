@@ -26,7 +26,7 @@ class SpotifyController extends Controller
         // 1. Get spotify token dari metadata, taruh di variable
         $tokenData = $this->getSpotifyToken();
 
-        if (!$tokenData || empty($tokenData['access_token'])) {
+        if (! $tokenData || empty($tokenData['access_token'])) {
             return response()->json([
                 'success' => false,
                 'error' => [
@@ -54,7 +54,7 @@ class SpotifyController extends Controller
             while (true) {
                 // Stop setelah maxDuration
                 if (time() - $startTime > $maxDuration) {
-                    echo "data: " . json_encode(['status' => 'closed']) . "\n\n";
+                    echo 'data: '.json_encode(['status' => 'closed'])."\n\n";
                     ob_flush();
                     flush();
                     break;
@@ -83,7 +83,7 @@ class SpotifyController extends Controller
                 }
 
                 // Echo required SSE format
-                echo "data: " . json_encode($data) . "\n\n";
+                echo 'data: '.json_encode($data)."\n\n";
                 ob_flush();
                 flush();
 
@@ -103,7 +103,7 @@ class SpotifyController extends Controller
     {
         $metadata = Metadata::where('name', 'spotify-token')->first();
 
-        if (!$metadata) {
+        if (! $metadata) {
             $dummyToken = [
                 'access_token' => '',
                 'token_type' => '',
@@ -147,7 +147,7 @@ class SpotifyController extends Controller
             'refresh_token' => $currentToken['refresh_token'],
         ]);
 
-        if (!$response->successful()) {
+        if (! $response->successful()) {
             return null;
         }
 
@@ -169,7 +169,7 @@ class SpotifyController extends Controller
         $token = $this->getSpotifyToken();
 
         // Check if token exists and has refresh_token
-        if (!$token || empty($token['refresh_token'])) {
+        if (! $token || empty($token['refresh_token'])) {
             return false;
         }
 
@@ -196,6 +196,7 @@ class SpotifyController extends Controller
             ];
 
             $this->updateSpotifyToken($updatedToken);
+
             return true;
         } catch (\Throwable $e) {
             // Refresh failed
@@ -218,7 +219,7 @@ class SpotifyController extends Controller
     {
         $user = Auth::user();
 
-        if (!$user || !$user->is_admin) {
+        if (! $user || ! $user->is_admin) {
             return response()->json([
                 'success' => false,
                 'error' => [
@@ -235,7 +236,7 @@ class SpotifyController extends Controller
         $state = bin2hex(random_bytes(16));
 
         $scopes = $validated['scopes'] ?? config('services.spotify.scopes', []);
-        if (!is_array($scopes)) {
+        if (! is_array($scopes)) {
             $scopes = explode(',', $scopes);
         }
         $scopeString = implode(' ', $scopes);
@@ -243,7 +244,7 @@ class SpotifyController extends Controller
         $clientId = config('services.spotify.client_id');
         $redirectUri = config('services.spotify.redirect_uri');
 
-        $authorizeUrl = 'https://accounts.spotify.com/authorize?' . http_build_query([
+        $authorizeUrl = 'https://accounts.spotify.com/authorize?'.http_build_query([
             'response_type' => 'code',
             'client_id' => $clientId,
             'scope' => $scopeString,
@@ -264,7 +265,7 @@ class SpotifyController extends Controller
     {
         $existingToken = $this->getSpotifyToken();
 
-        if (!$existingToken || empty($existingToken['refresh_token'])) {
+        if (! $existingToken || empty($existingToken['refresh_token'])) {
             return response()->json([
                 'success' => false,
                 'error' => [
@@ -300,7 +301,7 @@ class SpotifyController extends Controller
     {
         $token = $this->getSpotifyToken();
 
-        if (!$token || empty($token['access_token'])) {
+        if (! $token || empty($token['access_token'])) {
             return response()->json([
                 'success' => false,
                 'error' => [
@@ -314,7 +315,7 @@ class SpotifyController extends Controller
             ->accept('application/json')
             ->get('https://api.spotify.com/v1/me');
 
-        if (!$response->successful()) {
+        if (! $response->successful()) {
             return response()->json([
                 'success' => false,
                 'error' => [

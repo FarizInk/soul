@@ -4,14 +4,13 @@ namespace App\Actions\Backup;
 
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class CreateBackup
 {
     /**
      * Create a new database backup.
      *
-     * @param string|null $prefix Optional prefix for the backup filename
+     * @param  string|null  $prefix  Optional prefix for the backup filename
      * @return array{success: bool, message: string, output?: string, backup?: array{name: string, path: string, size: int, date: string, size_formatted: string}}
      */
     public function execute(?string $prefix = null): array
@@ -35,7 +34,7 @@ class CreateBackup
             $storage = Storage::disk($disk);
 
             // Find the most recently created backup
-            $backups = (new ListBackups())->execute();
+            $backups = (new ListBackups)->execute();
 
             if (empty($backups)) {
                 return [
@@ -48,9 +47,9 @@ class CreateBackup
             $latestBackup = $backups[0];
 
             // If prefix is provided and the backup doesn't already have it, rename
-            if ($prefix && !str_starts_with($latestBackup['name'], $prefix)) {
+            if ($prefix && ! str_starts_with($latestBackup['name'], $prefix)) {
                 $oldName = $latestBackup['name'];
-                $newName = $prefix . $oldName;
+                $newName = $prefix.$oldName;
 
                 // Get the directory from the path
                 $directory = dirname($latestBackup['path']);
@@ -59,8 +58,8 @@ class CreateBackup
                 }
 
                 // Copy with new name
-                $oldPath = $directory ? $directory . '/' . $oldName : $oldName;
-                $newPath = $directory ? $directory . '/' . $newName : $newName;
+                $oldPath = $directory ? $directory.'/'.$oldName : $oldName;
+                $newPath = $directory ? $directory.'/'.$newName : $newName;
 
                 if ($storage->exists($oldPath)) {
                     $content = $storage->get($oldPath);
@@ -81,7 +80,7 @@ class CreateBackup
         } catch (\Exception $e) {
             return [
                 'success' => false,
-                'message' => 'Failed to create backup: ' . $e->getMessage(),
+                'message' => 'Failed to create backup: '.$e->getMessage(),
             ];
         }
     }

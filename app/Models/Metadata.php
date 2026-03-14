@@ -32,6 +32,7 @@ class Metadata extends Model
 
         if ($metadata) {
             $metadata->update(['data' => $data]);
+
             return $metadata->fresh();
         }
 

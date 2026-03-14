@@ -29,7 +29,7 @@ const deleteTag = async () => {
 </script>
 
 <template>
-    <Head :title="`${pageProps.tag.name} - Tag - Soul`" />
+    <Head :title="`${pageProps.tag.name} - Tag`" />
     <div class="relative min-h-screen theme-bg-gradient bg-noise-overlay">
         <!-- Animated Background Blobs -->
         <div class="fixed inset-0 overflow-hidden pointer-events-none">
@@ -108,7 +108,7 @@ const deleteTag = async () => {
             <!-- Notes with this tag -->
             <div class="p-6 rounded-2xl card-themed backdrop-blur-xl animate-fade-in" style="--delay: 0.15s">
                 <div class="flex items-center gap-2 mb-4">
-                    <BookOpen :size="18" class="text-[#FFD700]" />
+                    <BookOpen :size="18" class="text-[#A855F7]" />
                     <h2 class="text-lg font-semibold text-themed-primary">Notes with this tag ({{ pageProps.notes?.length || 0 }})</h2>
                 </div>
 
@@ -123,11 +123,11 @@ const deleteTag = async () => {
                             <div class="flex items-start justify-between gap-3 mb-3">
                                 <div class="flex-1 min-w-0">
                                     <div class="flex items-center gap-2">
-                                        <span class="font-semibold text-themed-primary group-hover:text-[#FFD700] transition-colors truncate">{{ note.name }}</span>
-                                        <Star v-if="note.is_favorite" :size="14" class="fill-yellow-500 text-yellow-500 shrink-0" />
+                                        <span class="font-semibold text-themed-primary group-hover:text-[#A855F7] transition-colors truncate">{{ note.name }}</span>
+                                        <Star v-if="note.is_favorite" :size="14" class="fill-purple-500 text-purple-500 shrink-0" />
                                     </div>
                                 </div>
-                                <div class="flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium" :class="note.is_public ? 'bg-[#FFD700]/10 text-[#FFD700]' : 'bg-themed-hover text-themed-tertiary'">
+                                <div class="flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium" :class="note.is_public ? 'bg-[#A855F7]/10 text-[#A855F7]' : 'bg-themed-hover text-themed-tertiary'">
                                     <Globe v-if="note.is_public" :size="10" />
                                     <Lock v-else :size="10" />
                                 </div>
@@ -146,7 +146,7 @@ const deleteTag = async () => {
                     </div>
                     <p class="text-themed-tertiary mb-6">No notes with this tag yet</p>
                     <Link :href="notesRoute.create().url">
-                        <button class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold bg-gradient-to-br from-[#FFD700] to-[#EAB308] text-themed-primary hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#FFD700]/30 transition-all">
+                        <button class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold bg-gradient-to-br from-[#A855F7] to-[#9333EA] text-themed-primary hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#A855F7]/30 transition-all">
                             <BookOpen :size="18" />
                             Create a note with this tag
                         </button>
