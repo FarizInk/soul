@@ -35,7 +35,7 @@ const { isMobile, state } = useSidebar();
                     </SidebarMenuButton>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
-                    class="w-(--reka-dropdown-menu-trigger-width) min-w-56 rounded-lg bg-themed-popover border border-themed text-themed-primary z-[100]"
+                    class="bg-themed-popover border-themed text-themed-primary z-[100] w-(--reka-dropdown-menu-trigger-width) min-w-56 rounded-lg border"
                     :side="
                         isMobile
                             ? 'bottom'

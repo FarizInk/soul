@@ -101,7 +101,7 @@
     --card-foreground: hsl(0 0% 9%);
     --popover: hsl(0 0% 100%);
     --popover-foreground: hsl(0 0% 9%);
-    --primary: hsl(270 80% 60%);  /* Purple */
+    --primary: hsl(270 80% 60%); /* Purple */
     --primary-foreground: hsl(0 0% 100%);
     --secondary: hsl(270 20% 96%);
     --secondary-foreground: hsl(270 20% 10%);
@@ -357,10 +357,19 @@
    ============================================ */
 
 @keyframes float {
-    0%, 100% { transform: translate(0, 0) scale(1); }
-    25% { transform: translate(30px, -30px) scale(1.05); }
-    50% { transform: translate(-20px, 20px) scale(0.95); }
-    75% { transform: translate(-30px, -20px) scale(1.02); }
+    0%,
+    100% {
+        transform: translate(0, 0) scale(1);
+    }
+    25% {
+        transform: translate(30px, -30px) scale(1.05);
+    }
+    50% {
+        transform: translate(-20px, 20px) scale(0.95);
+    }
+    75% {
+        transform: translate(-30px, -20px) scale(1.02);
+    }
 }
 
 @keyframes fadeInUp {
@@ -371,8 +380,13 @@
 }
 
 @keyframes statusPulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.4); }
-    50% { box-shadow: 0 0 0 8px rgba(168, 85, 247, 0); }
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.4);
+    }
+    50% {
+        box-shadow: 0 0 0 8px rgba(168, 85, 247, 0);
+    }
 }
 
 @keyframes scaleIn {
@@ -396,7 +410,7 @@
     filter: blur(80px);
     opacity: 0.3;
     animation: float 20s ease-in-out infinite;
-    --blob-color: #A855F7;
+    --blob-color: #a855f7;
     background: radial-gradient(circle, var(--blob-color) 0%, transparent 70%);
 }
 
@@ -422,32 +436,32 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    animation-delay: - -14s;
+    animation-delay: --14s;
 }
 
 /* Blob color variants - Primary (Purple) */
 .blob-primary {
-    --blob-color: #A855F7;
+    --blob-color: #a855f7;
 }
 
 .blob-primary-light {
-    --blob-color: #C084FC;
+    --blob-color: #c084fc;
 }
 
 .blob-primary-dark {
-    --blob-color: #9333EA;
+    --blob-color: #9333ea;
 }
 
 .blob-blue {
-    --blob-color: #3B82F6;
+    --blob-color: #3b82f6;
 }
 
 .blob-blue-light {
-    --blob-color: #60A5FA;
+    --blob-color: #60a5fa;
 }
 
 .blob-blue-dark {
-    --blob-color: #2563EB;
+    --blob-color: #2563eb;
 }
 
 /* Light mode - Subtle blobs */
@@ -472,7 +486,7 @@
     animation: fadeInUp 0.6s ease-out forwards;
 }
 
-.animate-fade-in[style*="--delay"] {
+.animate-fade-in[style*='--delay'] {
     animation-delay: calc(var(--delay, 0s) * 1s);
 }
 
@@ -605,7 +619,7 @@
    ============================================ */
 
 .text-primary-gradient {
-    background: linear-gradient(to right, #A855F7, #C084FC, #9333EA);
+    background: linear-gradient(to right, #a855f7, #c084fc, #9333ea);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;

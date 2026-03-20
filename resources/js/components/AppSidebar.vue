@@ -1,7 +1,23 @@
 <script setup lang="ts">
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue';
 import { Link, usePage, router } from '@inertiajs/vue3';
-import { BookOpen, Folder, LayoutGrid, Music, Database, Sparkles, ChevronLeft, ChevronRight, X, Settings, LogOut, User, ChevronUp, Ghost } from 'lucide-vue-next';
+import {
+    BookOpen,
+    Folder,
+    LayoutGrid,
+    Music,
+    Database,
+    Sparkles,
+    ChevronLeft,
+    ChevronRight,
+    X,
+    Settings,
+    LogOut,
+    User,
+    ChevronUp,
+    Ghost,
+    Upload,
+} from 'lucide-vue-next';
 import { ref, computed, watch, provide } from 'vue';
 import { dashboard, home, spotify } from '@/routes';
 import backups from '@/routes/backups';
@@ -9,14 +25,20 @@ import notes from '@/routes/notes';
 import profile from '@/routes/profile';
 import summarizer from '@/routes/summarizer';
 import tags from '@/routes/tags';
+import tempUpload from '@/routes/temp-upload';
 import userPassword from '@/routes/user-password';
 
 // Provide isOpen state for child components
-provide('sidebarOpen', computed(() => isOpen.value));
+provide(
+    'sidebarOpen',
+    computed(() => isOpen.value),
+);
 
 // Expose openSidebar to window for mobile hamburger button
 if (typeof window !== 'undefined') {
-    (window as any).openSidebar = () => { isOpen.value = true; };
+    (window as any).openSidebar = () => {
+        isOpen.value = true;
+    };
 }
 
 const page = usePage();
@@ -27,7 +49,7 @@ const isOpen = ref(window.innerWidth >= 1024);
 const isCompact = ref(
     typeof window !== 'undefined' && window.innerWidth >= 1024
         ? sessionStorage.getItem('sidebarCompact') === 'true'
-        : false
+        : false,
 );
 
 // Save compact mode to sessionStorage when it changes
@@ -39,7 +61,9 @@ watch(isCompact, (newValue) => {
 const isUserMenuOpen = ref(false);
 
 // Methods to control sidebar
-const closeSidebar = () => { isOpen.value = false; };
+const closeSidebar = () => {
+    isOpen.value = false;
+};
 const toggleSidebar = () => {
     if (window.innerWidth >= 1024) {
         // Desktop: toggle compact mode
@@ -57,11 +81,15 @@ const closeSidebarMobile = () => {
 };
 
 // Ensure sidebar stays open when navigating (desktop)
-watch(() => page.url, () => {
-    if (window.innerWidth >= 1024) {
-        isOpen.value = true;
-    }
-}, { immediate: false });
+watch(
+    () => page.url,
+    () => {
+        if (window.innerWidth >= 1024) {
+            isOpen.value = true;
+        }
+    },
+    { immediate: false },
+);
 
 const navSections = {
     main: {
@@ -77,15 +105,27 @@ const navSections = {
         items: [
             { title: 'Backups', href: backups.index().url, icon: Database },
             { title: 'Spotify', href: spotify().url, icon: Music },
-            { title: 'Summarize Link', href: summarizer.index().url, icon: Sparkles },
+            {
+                title: 'Summarize Link',
+                href: summarizer.index().url,
+                icon: Sparkles,
+            },
+            {
+                title: 'Temp Upload',
+                href: tempUpload.index().url,
+                icon: Upload,
+            },
         ],
     },
 };
 
 const currentUrl = computed(() => page.url);
-const isActive = (href: string) => currentUrl.value === href || currentUrl.value.startsWith(href + '/');
+const isActive = (href: string) =>
+    currentUrl.value === href || currentUrl.value.startsWith(href + '/');
 
-const user = computed(() => page.props.auth.user as unknown as { name?: string; email?: string });
+const user = computed(
+    () => page.props.auth.user as unknown as { name?: string; email?: string },
+);
 
 const logout = () => {
     router.post('/logout');
@@ -97,28 +137,38 @@ const logout = () => {
         <!-- Mobile overlay -->
         <div
             v-if="isOpen"
-            class="fixed inset-0 bg-black/50 z-40 lg:hidden"
+            class="fixed inset-0 z-40 bg-black/50 lg:hidden"
             @click="closeSidebar"
         />
 
         <!-- Sidebar -->
         <aside
             :class="[
-                'fixed lg:static inset-y-0 left-0 z-50 flex flex-col transition-all duration-300 ease-in-out border-themed/30 bg-gradient-to-b from-themed-sidebar to-themed-sidebar/95 backdrop-blur-xl border-r',
+                'border-themed/30 from-themed-sidebar to-themed-sidebar/95 fixed inset-y-0 left-0 z-50 flex flex-col border-r bg-gradient-to-b backdrop-blur-xl transition-all duration-300 ease-in-out lg:static',
                 // Mobile: closed = translate-x-full, open = translate-x-0
                 // Desktop: always visible, width depends on compact mode
                 isOpen
                     ? 'w-64 translate-x-0'
-                    : 'lg:w-16 -translate-x-full lg:translate-x-0',
+                    : '-translate-x-full lg:w-16 lg:translate-x-0',
                 // Desktop compact mode override
-                isCompact ? 'lg:!w-16' : ''
+                isCompact ? 'lg:!w-16' : '',
             ]"
         >
             <!-- Header -->
-            <div class="flex items-center justify-between h-16 px-4 border-b border-themed/20 bg-gradient-to-r from-purple-500/10 via-transparent to-transparent shrink-0">
-                <Link :href="home().url" class="flex items-center gap-3 group overflow-hidden" :class="{ 'w-full justify-center': isCompact || !isOpen }">
-                    <div class="relative flex shrink-0 size-10 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-500 to-purple-600 shadow-2xl shadow-purple-500/30 group-hover:shadow-purple-500/50 group-hover:scale-105 transition-all duration-300">
-                        <div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-purple-400/20 to-transparent blur-sm" />
+            <div
+                class="border-themed/20 flex h-16 shrink-0 items-center justify-between border-b bg-gradient-to-r from-purple-500/10 via-transparent to-transparent px-4"
+            >
+                <Link
+                    :href="home().url"
+                    class="group flex items-center gap-3 overflow-hidden"
+                    :class="{ 'w-full justify-center': isCompact || !isOpen }"
+                >
+                    <div
+                        class="relative flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-500 to-purple-600 shadow-2xl shadow-purple-500/30 transition-all duration-300 group-hover:scale-105 group-hover:shadow-purple-500/50"
+                    >
+                        <div
+                            class="absolute inset-0 rounded-2xl bg-gradient-to-br from-purple-400/20 to-transparent blur-sm"
+                        />
                         <Ghost :size="22" class="text-white" />
                     </div>
                     <transition
@@ -129,9 +179,18 @@ const logout = () => {
                         leave-from="opacity-100 translate-x-0"
                         leave-to="opacity-0 -translate-x-4"
                     >
-                        <div v-if="!isCompact && isOpen" class="flex flex-col items-start gap-0.5">
-                            <span class="text-sm font-bold text-themed-primary tracking-tight group-hover:text-purple-500 transition-colors dark:text-themed-primary dark:group-hover:text-purple-400">Soul</span>
-                            <span class="text-[10px] text-themed-quaternary font-medium dark:text-themed-tertiary">Personal CMS</span>
+                        <div
+                            v-if="!isCompact && isOpen"
+                            class="flex flex-col items-start gap-0.5"
+                        >
+                            <span
+                                class="text-themed-primary dark:text-themed-primary text-sm font-bold tracking-tight transition-colors group-hover:text-purple-500 dark:group-hover:text-purple-400"
+                                >Soul</span
+                            >
+                            <span
+                                class="text-themed-quaternary dark:text-themed-tertiary text-[10px] font-medium"
+                                >Personal CMS</span
+                            >
                         </div>
                     </transition>
                 </Link>
@@ -139,7 +198,7 @@ const logout = () => {
                 <!-- Collapse button (desktop) -->
                 <button
                     @click="toggleSidebar"
-                    class="hidden lg:flex absolute -right-3 top-1/2 -translate-y-1/2 size-6 items-center justify-center rounded-full border border-themed bg-themed-sidebar text-themed-tertiary hover:text-themed-primary hover:bg-themed-hover transition-all z-50"
+                    class="border-themed bg-themed-sidebar text-themed-tertiary hover:text-themed-primary hover:bg-themed-hover absolute top-1/2 -right-3 z-50 hidden size-6 -translate-y-1/2 items-center justify-center rounded-full border transition-all lg:flex"
                     :title="isCompact ? 'Expand' : 'Collapse'"
                 >
                     <ChevronLeft v-if="!isCompact" :size="12" />
@@ -149,18 +208,24 @@ const logout = () => {
                 <!-- Close button (mobile) -->
                 <button
                     @click="closeSidebar"
-                    class="lg:hidden p-1.5 rounded-lg text-themed-tertiary hover:text-themed-primary hover:bg-themed-hover transition-colors"
+                    class="text-themed-tertiary hover:text-themed-primary hover:bg-themed-hover rounded-lg p-1.5 transition-colors lg:hidden"
                 >
                     <X :size="20" />
                 </button>
             </div>
 
             <!-- Navigation -->
-            <nav class="flex-1 px-2.5 py-4 space-y-4 overflow-y-auto scrollbar-thin scrollbar-track-white/5 hover:scrollbar-thumb-white/10 scrollbar-thumb-white/20">
+            <nav
+                class="scrollbar-thin scrollbar-track-white/5 hover:scrollbar-thumb-white/10 scrollbar-thumb-white/20 flex-1 space-y-4 overflow-y-auto px-2.5 py-4"
+            >
                 <!-- Main Section -->
                 <div v-if="!isCompact && isOpen" class="animate-fade-in">
-                    <div class="text-themed-tertiary text-[11px] font-bold uppercase tracking-wider px-2.5 py-2 flex items-center gap-2 dark:text-themed-secondary">
-                        <span class="w-1 h-1 rounded-full bg-purple-500 dark:bg-purple-400" />
+                    <div
+                        class="text-themed-tertiary dark:text-themed-secondary flex items-center gap-2 px-2.5 py-2 text-[11px] font-bold tracking-wider uppercase"
+                    >
+                        <span
+                            class="h-1 w-1 rounded-full bg-purple-500 dark:bg-purple-400"
+                        />
                         {{ navSections.main.label }}
                     </div>
                     <div class="mt-2 space-y-1">
@@ -169,24 +234,38 @@ const logout = () => {
                             :key="item.title"
                             :href="item.href"
                             @click="closeSidebarMobile"
-                            class="group relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200"
+                            class="group relative flex items-center gap-3 rounded-xl px-3 py-2.5 transition-all duration-200"
                             :class="[
                                 isActive(item.href)
                                     ? 'bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg shadow-purple-500/25'
-                                    : 'text-themed-secondary hover:text-themed-primary hover:bg-purple-500/10 dark:text-themed-secondary dark:hover:text-themed-primary'
+                                    : 'text-themed-secondary hover:text-themed-primary dark:text-themed-secondary dark:hover:text-themed-primary hover:bg-purple-500/10',
                             ]"
                         >
-                            <component :is="item.icon" class="size-4 transition-transform duration-200 group-hover:scale-110 group-hover:rotate-3 shrink-0" />
+                            <component
+                                :is="item.icon"
+                                class="size-4 shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:rotate-3"
+                            />
                             <span class="font-medium">{{ item.title }}</span>
-                            <ChevronRight v-if="isActive(item.href)" class="size-4 ml-auto" />
+                            <ChevronRight
+                                v-if="isActive(item.href)"
+                                class="ml-auto size-4"
+                            />
                         </Link>
                     </div>
                 </div>
 
                 <!-- Tools Section -->
-                <div v-if="!isCompact && isOpen" class="animate-fade-in" style="--delay: 0.05s">
-                    <div class="text-themed-tertiary text-[11px] font-bold uppercase tracking-wider px-2.5 py-2 flex items-center gap-2 dark:text-themed-secondary">
-                        <span class="w-1 h-1 rounded-full bg-blue-500 dark:bg-blue-400" />
+                <div
+                    v-if="!isCompact && isOpen"
+                    class="animate-fade-in"
+                    style="--delay: 0.05s"
+                >
+                    <div
+                        class="text-themed-tertiary dark:text-themed-secondary flex items-center gap-2 px-2.5 py-2 text-[11px] font-bold tracking-wider uppercase"
+                    >
+                        <span
+                            class="h-1 w-1 rounded-full bg-blue-500 dark:bg-blue-400"
+                        />
                         {{ navSections.tools.label }}
                     </div>
                     <div class="mt-2 space-y-1">
@@ -195,16 +274,22 @@ const logout = () => {
                             :key="item.title"
                             :href="item.href"
                             @click="closeSidebarMobile"
-                            class="group relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200"
+                            class="group relative flex items-center gap-3 rounded-xl px-3 py-2.5 transition-all duration-200"
                             :class="[
                                 isActive(item.href)
                                     ? 'bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg shadow-purple-500/25'
-                                    : 'text-themed-secondary hover:text-themed-primary hover:bg-purple-500/10 dark:text-themed-secondary dark:hover:text-themed-primary'
+                                    : 'text-themed-secondary hover:text-themed-primary dark:text-themed-secondary dark:hover:text-themed-primary hover:bg-purple-500/10',
                             ]"
                         >
-                            <component :is="item.icon" class="size-4 transition-transform duration-200 group-hover:scale-110 group-hover:rotate-3 shrink-0" />
+                            <component
+                                :is="item.icon"
+                                class="size-4 shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:rotate-3"
+                            />
                             <span class="font-medium">{{ item.title }}</span>
-                            <ChevronRight v-if="isActive(item.href)" class="size-4 ml-auto" />
+                            <ChevronRight
+                                v-if="isActive(item.href)"
+                                class="ml-auto size-4"
+                            />
                         </Link>
                     </div>
                 </div>
@@ -212,39 +297,61 @@ const logout = () => {
                 <!-- Collapsed/Compact: Icon-only navigation -->
                 <div v-if="isCompact || !isOpen" class="space-y-2">
                     <Link
-                        v-for="item in [...navSections.main.items, ...navSections.tools.items]"
+                        v-for="item in [
+                            ...navSections.main.items,
+                            ...navSections.tools.items,
+                        ]"
                         :key="item.title"
                         :href="item.href"
-                        class="group relative flex items-center justify-center p-2.5 rounded-xl transition-all duration-200"
+                        class="group relative flex items-center justify-center rounded-xl p-2.5 transition-all duration-200"
                         :class="[
                             isActive(item.href)
                                 ? 'bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg shadow-purple-500/25'
-                                : 'text-themed-secondary hover:text-themed-primary hover:bg-purple-500/10 dark:text-themed-secondary dark:hover:text-themed-primary'
+                                : 'text-themed-secondary hover:text-themed-primary dark:text-themed-secondary dark:hover:text-themed-primary hover:bg-purple-500/10',
                         ]"
                         :title="item.title"
                     >
-                        <component :is="item.icon" class="size-5 transition-transform duration-200 group-hover:scale-110" />
+                        <component
+                            :is="item.icon"
+                            class="size-5 transition-transform duration-200 group-hover:scale-110"
+                        />
                     </Link>
                 </div>
             </nav>
 
             <!-- Footer -->
-            <div class="border-t border-themed/20 bg-gradient-to-t from-purple-500/5 via-transparent to-transparent relative">
+            <div
+                class="border-themed/20 relative border-t bg-gradient-to-t from-purple-500/5 via-transparent to-transparent"
+            >
                 <!-- Expanded state -->
                 <div v-if="!isCompact && isOpen" class="p-4">
                     <Menu as="div" class="relative">
                         <MenuButton
                             @click="isUserMenuOpen = !isUserMenuOpen"
-                            class="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl bg-themed-input/50 border border-themed hover:bg-themed-input transition-all cursor-pointer group"
+                            class="bg-themed-input/50 border-themed hover:bg-themed-input group flex w-full cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 transition-all"
                         >
-                            <div class="flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-purple-500 to-purple-600 text-white font-semibold text-sm shrink-0">
+                            <div
+                                class="flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-purple-500 to-purple-600 text-sm font-semibold text-white"
+                            >
                                 {{ user?.name?.charAt(0).toUpperCase() || 'U' }}
                             </div>
-                            <div class="flex-1 min-w-0 text-left">
-                                <p class="text-sm font-medium text-themed-primary truncate">{{ user?.name }}</p>
-                                <p class="text-xs text-themed-quaternary truncate">{{ user?.email }}</p>
+                            <div class="min-w-0 flex-1 text-left">
+                                <p
+                                    class="text-themed-primary truncate text-sm font-medium"
+                                >
+                                    {{ user?.name }}
+                                </p>
+                                <p
+                                    class="text-themed-quaternary truncate text-xs"
+                                >
+                                    {{ user?.email }}
+                                </p>
                             </div>
-                            <ChevronUp :size="14" class="text-themed-quaternary transition-transform duration-200 shrink-0" :class="{ 'rotate-180': isUserMenuOpen }" />
+                            <ChevronUp
+                                :size="14"
+                                class="text-themed-quaternary shrink-0 transition-transform duration-200"
+                                :class="{ 'rotate-180': isUserMenuOpen }"
+                            />
                         </MenuButton>
 
                         <Transition
@@ -258,15 +365,22 @@ const logout = () => {
                             <MenuItems
                                 v-show="isUserMenuOpen"
                                 static
-                                class="absolute bottom-full left-0 right-0 mb-2 rounded-xl bg-themed-popover border border-themed shadow-lg shadow-themed/10 overflow-hidden"
+                                class="bg-themed-popover border-themed shadow-themed/10 absolute right-0 bottom-full left-0 mb-2 overflow-hidden rounded-xl border shadow-lg"
                             >
                                 <div class="p-1">
                                     <MenuItem v-slot="{ active: isItemActive }">
                                         <Link
                                             :href="profile.edit().url"
-                                            @click="isUserMenuOpen = false; closeSidebar();"
-                                            class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors w-full"
-                                            :class="isItemActive ? 'bg-themed-hover text-themed-primary' : 'text-themed-secondary'"
+                                            @click="
+                                                isUserMenuOpen = false;
+                                                closeSidebar();
+                                            "
+                                            class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors"
+                                            :class="
+                                                isItemActive
+                                                    ? 'bg-themed-hover text-themed-primary'
+                                                    : 'text-themed-secondary'
+                                            "
                                         >
                                             <User :size="16" />
                                             <span>Profile</span>
@@ -275,20 +389,31 @@ const logout = () => {
                                     <MenuItem v-slot="{ active: isItemActive }">
                                         <Link
                                             :href="userPassword.edit().url"
-                                            @click="isUserMenuOpen = false; closeSidebar();"
-                                            class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors w-full"
-                                            :class="isItemActive ? 'bg-themed-hover text-themed-primary' : 'text-themed-secondary'"
+                                            @click="
+                                                isUserMenuOpen = false;
+                                                closeSidebar();
+                                            "
+                                            class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors"
+                                            :class="
+                                                isItemActive
+                                                    ? 'bg-themed-hover text-themed-primary'
+                                                    : 'text-themed-secondary'
+                                            "
                                         >
                                             <Settings :size="16" />
                                             <span>Password</span>
                                         </Link>
                                     </MenuItem>
-                                    <div class="my-1 border-t border-themed" />
+                                    <div class="border-themed my-1 border-t" />
                                     <MenuItem v-slot="{ active: isItemActive }">
                                         <button
                                             @click="logout"
-                                            class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm transition-colors"
-                                            :class="isItemActive ? 'bg-red-500/10 text-red-400' : 'text-red-500'"
+                                            class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors"
+                                            :class="
+                                                isItemActive
+                                                    ? 'bg-red-500/10 text-red-400'
+                                                    : 'text-red-500'
+                                            "
                                         >
                                             <LogOut :size="16" />
                                             <span>Logout</span>
@@ -301,11 +426,11 @@ const logout = () => {
                 </div>
 
                 <!-- Collapsed state -->
-                <div v-else class="p-3 flex justify-center">
+                <div v-else class="flex justify-center p-3">
                     <Menu as="div" class="relative">
                         <MenuButton
                             @click="isUserMenuOpen = !isUserMenuOpen"
-                            class="flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-purple-500 to-purple-600 text-white font-semibold text-sm cursor-pointer hover:scale-105 transition-transform"
+                            class="flex size-8 cursor-pointer items-center justify-center rounded-full bg-gradient-to-br from-purple-500 to-purple-600 text-sm font-semibold text-white transition-transform hover:scale-105"
                             :title="user?.name"
                         >
                             {{ user?.name?.charAt(0).toUpperCase() || 'U' }}
@@ -322,19 +447,33 @@ const logout = () => {
                             <MenuItems
                                 v-show="isUserMenuOpen"
                                 static
-                                class="absolute bottom-full left-0 mb-2 w-48 rounded-xl bg-themed-popover border border-themed shadow-lg shadow-themed/10 overflow-hidden z-50"
+                                class="bg-themed-popover border-themed shadow-themed/10 absolute bottom-full left-0 z-50 mb-2 w-48 overflow-hidden rounded-xl border shadow-lg"
                             >
                                 <div class="p-2">
-                                    <div class="px-3 py-2 mb-1 border-b border-themed">
-                                        <p class="text-sm font-medium text-themed-primary truncate">{{ user?.name }}</p>
-                                        <p class="text-xs text-themed-quaternary truncate">{{ user?.email }}</p>
+                                    <div
+                                        class="border-themed mb-1 border-b px-3 py-2"
+                                    >
+                                        <p
+                                            class="text-themed-primary truncate text-sm font-medium"
+                                        >
+                                            {{ user?.name }}
+                                        </p>
+                                        <p
+                                            class="text-themed-quaternary truncate text-xs"
+                                        >
+                                            {{ user?.email }}
+                                        </p>
                                     </div>
                                     <MenuItem v-slot="{ active: isItemActive }">
                                         <Link
                                             :href="profile.edit().url"
                                             @click="isUserMenuOpen = false"
-                                            class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors w-full"
-                                            :class="isItemActive ? 'bg-themed-hover text-themed-primary' : 'text-themed-secondary'"
+                                            class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors"
+                                            :class="
+                                                isItemActive
+                                                    ? 'bg-themed-hover text-themed-primary'
+                                                    : 'text-themed-secondary'
+                                            "
                                         >
                                             <User :size="16" />
                                             <span>Profile</span>
@@ -344,19 +483,27 @@ const logout = () => {
                                         <Link
                                             :href="userPassword.edit().url"
                                             @click="isUserMenuOpen = false"
-                                            class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors w-full"
-                                            :class="isItemActive ? 'bg-themed-hover text-themed-primary' : 'text-themed-secondary'"
+                                            class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors"
+                                            :class="
+                                                isItemActive
+                                                    ? 'bg-themed-hover text-themed-primary'
+                                                    : 'text-themed-secondary'
+                                            "
                                         >
                                             <Settings :size="16" />
                                             <span>Password</span>
                                         </Link>
                                     </MenuItem>
-                                    <div class="my-1 border-t border-themed" />
+                                    <div class="border-themed my-1 border-t" />
                                     <MenuItem v-slot="{ active: isItemActive }">
                                         <button
                                             @click="logout"
-                                            class="flex items-center gap-3 w-full px-3 py-2 rounded-lg text-sm transition-colors"
-                                            :class="isItemActive ? 'bg-red-500/10 text-red-400' : 'text-red-500'"
+                                            class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors"
+                                            :class="
+                                                isItemActive
+                                                    ? 'bg-red-500/10 text-red-400'
+                                                    : 'text-red-500'
+                                            "
                                         >
                                             <LogOut :size="16" />
                                             <span>Logout</span>
@@ -371,7 +518,7 @@ const logout = () => {
         </aside>
 
         <!-- Main content -->
-        <main class="flex-1 overflow-hidden flex flex-col relative">
+        <main class="relative flex flex-1 flex-col overflow-hidden">
             <!-- Page Content -->
             <div class="flex-1 overflow-auto">
                 <slot />

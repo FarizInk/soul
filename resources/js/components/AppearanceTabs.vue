@@ -13,7 +13,7 @@ const tabs = [
 
 <template>
     <div
-        class="inline-flex gap-1 rounded-lg bg-themed-hover p-1 border border-themed"
+        class="bg-themed-hover border-themed inline-flex gap-1 rounded-lg border p-1"
     >
         <button
             v-for="{ value, Icon, label } in tabs"
@@ -22,7 +22,7 @@ const tabs = [
             :class="[
                 'flex items-center rounded-md px-3.5 py-1.5 transition-colors',
                 appearance === value
-                    ? 'bg-themed-card shadow-sm text-themed-primary'
+                    ? 'bg-themed-card text-themed-primary shadow-sm'
                     : 'text-themed-secondary hover:bg-themed-input hover:text-themed-primary',
             ]"
         >

@@ -1,15 +1,15 @@
-import { createInertiaApp } from '@inertiajs/vue3'
-import { createApp, h } from 'vue'
+import { createInertiaApp } from '@inertiajs/vue3';
+import { createApp, h } from 'vue';
 
 createInertiaApp({
     title: 'Soul',
-    resolve: name => {
-        const pages = import.meta.glob('./pages/**/*.vue', { eager: true })
-        return pages[`./pages/${name}.vue`]
+    resolve: (name) => {
+        const pages = import.meta.glob('./pages/**/*.vue', { eager: true });
+        return pages[`./pages/${name}.vue`];
     },
     setup({ el, App, props, plugin }) {
         createApp({ render: () => h(App, props) })
             .use(plugin)
-            .mount(el)
+            .mount(el);
     },
-})
+});

@@ -13,8 +13,5 @@ defineProps<Props>();
 </script>
 
 <template>
-    <Ghost
-        :class="['fill-current', $props.class]"
-        v-bind="$attrs"
-    />
+    <Ghost :class="['fill-current', $props.class]" v-bind="$attrs" />
 </template>

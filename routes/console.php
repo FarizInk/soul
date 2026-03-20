@@ -53,3 +53,20 @@ $schedule = Schedule::call(function () {
 
 // Set cron expression dynamically without querying DB during build
 $schedule->cron('0 0 * * *'); // Default midnight, will be overridden in AppServiceProvider if needed
+
+// Temp Upload Cleanup - delete expired files and shortlinks every hour
+Schedule::call(function () {
+    $result = (new \App\Actions\TempUpload\CleanupExpired)->execute();
+
+    if ($result['deleted_files_count'] > 0 || $result['deleted_shortlinks_count'] > 0) {
+        \Log::info('Temp upload cleanup completed', [
+            'deleted_files_count' => $result['deleted_files_count'],
+            'deleted_shortlinks_count' => $result['deleted_shortlinks_count'],
+            'deleted_s3_keys_count' => count($result['deleted_s3_keys']),
+        ]);
+    }
+
+    if (! empty($result['errors'])) {
+        \Log::error('Temp upload cleanup errors', ['errors' => $result['errors']]);
+    }
+})->name('temp-upload-cleanup')->hourly()->withoutOverlapping();

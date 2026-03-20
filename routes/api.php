@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\NoteController;
 use App\Http\Controllers\Api\SpotifyController;
 use App\Http\Controllers\Api\TagController;
+use App\Http\Controllers\Api\TempUploadController;
 use App\Http\Middleware\OptionalAuth;
 use Illuminate\Support\Facades\Route;
 
@@ -17,6 +18,13 @@ Route::post('login', [AuthController::class, 'login'])->name('api.login');
 
 // Spotify Stream Route (public SSE endpoint)
 Route::get('spotify/stream', [SpotifyController::class, 'stream'])->name('api.spotify.stream');
+
+// Temp Upload Routes (public - for file sharing with 24h expiry)
+Route::prefix('temp-upload')->group(function () {
+    Route::post('upload', [TempUploadController::class, 'upload'])->name('api.temp-upload.upload');
+    Route::post('shortlink', [TempUploadController::class, 'createShortlink'])->name('api.temp-upload.shortlink.create');
+    Route::get('shortlink/{code}', [TempUploadController::class, 'getShortlink'])->name('api.temp-upload.shortlink.get');
+});
 
 // Public Notes Routes (with optional auth for admin access)
 Route::middleware([OptionalAuth::class])->prefix('notes')->group(function () {

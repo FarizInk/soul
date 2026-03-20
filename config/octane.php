@@ -221,4 +221,20 @@ return [
 
     'max_execution_time' => 0, // Unlimited for SSE streams
 
+    /*
+    |--------------------------------------------------------------------------
+    | Swoole Server Options
+    |--------------------------------------------------------------------------
+    |
+    | Swoole server options for customization, including upload limits.
+    |
+    */
+
+    'swoole' => [
+        'options' => [
+            // Increase max package size for file uploads (150MB)
+            'package_max_length' => 150 * 1024 * 1024, // 150MB in bytes
+        ],
+    ],
+
 ];

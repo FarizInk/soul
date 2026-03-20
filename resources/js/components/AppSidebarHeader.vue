@@ -24,26 +24,26 @@ const openSidebar = () => {
 
 <template>
     <header
-        class="flex h-14 shrink-0 items-center gap-3 border-b border-themed/20 bg-themed-sidebar/95 backdrop-blur-xl px-4 lg:px-6 sticky top-0 z-30"
+        class="border-themed/20 bg-themed-sidebar/95 sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b px-4 backdrop-blur-xl lg:px-6"
     >
         <!-- Mobile: Hamburger menu | Desktop: Spacer -->
         <button
             @click="openSidebar"
-            class="lg:hidden p-1.5 rounded-lg text-themed-secondary hover:text-themed-primary hover:bg-themed-hover transition-colors shrink-0"
+            class="text-themed-secondary hover:text-themed-primary hover:bg-themed-hover shrink-0 rounded-lg p-1.5 transition-colors lg:hidden"
         >
             <MenuIcon :size="20" />
         </button>
-        <div class="hidden lg:block w-6" />
+        <div class="hidden w-6 lg:block" />
 
         <!-- Breadcrumb -->
-        <div class="flex items-center gap-2 flex-1 min-w-0">
+        <div class="flex min-w-0 flex-1 items-center gap-2">
             <template v-if="breadcrumbs && breadcrumbs.length > 0">
                 <Breadcrumbs :breadcrumbs="breadcrumbs" />
             </template>
             <template v-else>
                 <Link
                     :href="home().url"
-                    class="text-sm text-themed-secondary hover:text-themed-primary transition-colors"
+                    class="text-themed-secondary hover:text-themed-primary text-sm transition-colors"
                 >
                     Home
                 </Link>

@@ -4,6 +4,8 @@ require __DIR__.'/settings.php';
 
 use App\Http\Controllers\Web\NoteController;
 use App\Http\Controllers\Web\TagController;
+use App\Http\Controllers\Web\TempUploadController;
+use App\Http\Controllers\Web\FileShareController;
 use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -16,6 +18,9 @@ Route::get('/test', function () {
 Route::get('/', function () {
     return Inertia\Inertia::render('Home');
 })->name('home')->withoutMiddleware([\Illuminate\Auth\Middleware\Authenticate::class]);
+
+// File share page (public, no auth required)
+Route::get('/files/{code}', [FileShareController::class, 'show'])->name('files.share')->withoutMiddleware([\Illuminate\Auth\Middleware\Authenticate::class]);
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', \App\Http\Controllers\Web\DashboardController::class)->name('dashboard');
@@ -53,6 +58,11 @@ Route::middleware(['auth'])->group(function () {
     // Summarizer routes
     Route::get('/summarizer', [\App\Http\Controllers\Web\SummarizerController::class, 'index'])->name('summarizer.index');
     Route::post('/summarizer/summarize', [\App\Http\Controllers\Web\SummarizerController::class, 'summarize'])->name('summarizer.summarize');
+
+    // Temp Upload routes (admin only)
+    Route::middleware(['App\Http\Middleware\IsAdmin'])->prefix('temp-upload')->group(function () {
+        Route::get('/', [TempUploadController::class, 'index'])->name('temp-upload.index');
+    });
 });
 
 // Spotify OAuth callback (public - Spotify redirects here without auth)

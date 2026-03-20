@@ -14,14 +14,20 @@ withDefaults(defineProps<Props>(), {
 
 <template>
     <AppSidebar :breadcrumbs="breadcrumbs">
-        <div class="relative min-h-[calc(100vh-4rem)] theme-bg-gradient">
+        <div class="theme-bg-gradient relative min-h-[calc(100vh-4rem)]">
             <!-- Animated Background Blobs -->
-            <div class="fixed inset-0 overflow-hidden pointer-events-none">
-                <div class="gradient-blob blob-1 blob-primary blob-primary-light blob-primary-dark light-blob" />
-                <div class="gradient-blob blob-2 blob-primary blob-primary-light blob-primary-dark light-blob" />
-                <div class="gradient-blob blob-3 blob-primary blob-primary-light blob-primary-dark light-blob" />
+            <div class="pointer-events-none fixed inset-0 overflow-hidden">
+                <div
+                    class="gradient-blob blob-1 blob-primary blob-primary-light blob-primary-dark light-blob"
+                />
+                <div
+                    class="gradient-blob blob-2 blob-primary blob-primary-light blob-primary-dark light-blob"
+                />
+                <div
+                    class="gradient-blob blob-3 blob-primary blob-primary-light blob-primary-dark light-blob"
+                />
             </div>
-            <div class="relative z-10 bg-noise-overlay">
+            <div class="bg-noise-overlay relative z-10">
                 <AppSidebarHeader :breadcrumbs="breadcrumbs" />
                 <slot />
             </div>

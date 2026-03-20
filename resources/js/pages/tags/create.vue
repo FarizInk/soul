@@ -1,125 +1,197 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3'
-import { ArrowLeft, Save, X, Palette, Folder } from 'lucide-vue-next'
-import tags from '@/routes/tags'
+import { Head, Link, useForm } from '@inertiajs/vue3';
+import { ArrowLeft, Save, X, Palette, Folder } from 'lucide-vue-next';
+import tags from '@/routes/tags';
 
 const form = useForm({
     tag: '',
     name: '',
     color: '#3B82F6',
-})
+});
 
 const submit = () => {
     form.post(tags.store().url, {
         onSuccess: () => form.reset(),
-    })
-}
+    });
+};
 </script>
 
 <template>
     <Head title="Create Tag" />
-    <div class="relative min-h-screen theme-bg-gradient bg-noise-overlay">
+    <div class="theme-bg-gradient bg-noise-overlay relative min-h-screen">
         <!-- Animated Background Blobs -->
-        <div class="fixed inset-0 overflow-hidden pointer-events-none">
-            <div class="gradient-blob blob-1 blob-blue blob-blue-light blob-blue-dark light-blob" />
-            <div class="gradient-blob blob-2 blob-blue blob-blue-light blob-blue-dark light-blob" />
-            <div class="gradient-blob blob-3 blob-blue blob-blue-light blob-blue-dark light-blob" />
+        <div class="pointer-events-none fixed inset-0 overflow-hidden">
+            <div
+                class="gradient-blob blob-1 blob-blue blob-blue-light blob-blue-dark light-blob"
+            />
+            <div
+                class="gradient-blob blob-2 blob-blue blob-blue-light blob-blue-dark light-blob"
+            />
+            <div
+                class="gradient-blob blob-3 blob-blue blob-blue-light blob-blue-dark light-blob"
+            />
         </div>
 
-        <div class="relative z-10 max-w-2xl mx-auto p-6 sm:p-8">
+        <div class="relative z-10 mx-auto max-w-2xl p-6 sm:p-8">
             <!-- Header -->
-            <header class="flex items-center gap-4 py-8 mb-6 animate-fade-in">
+            <header class="animate-fade-in mb-6 flex items-center gap-4 py-8">
                 <Link :href="tags.index().url" class="shrink-0">
-                    <div class="w-12 h-12 flex items-center justify-center rounded-xl card-themed border border-themed hover:bg-themed-hover transition-colors">
+                    <div
+                        class="card-themed border-themed hover:bg-themed-hover flex h-12 w-12 items-center justify-center rounded-xl border transition-colors"
+                    >
                         <ArrowLeft :size="20" class="text-themed-secondary" />
                     </div>
                 </Link>
                 <div class="flex items-center gap-4">
                     <div class="relative">
-                        <div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 opacity-50 animate-pulse" />
-                        <div class="relative w-14 h-14 flex items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 shadow-lg shadow-blue-500/30">
+                        <div
+                            class="absolute inset-0 animate-pulse rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 opacity-50"
+                        />
+                        <div
+                            class="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 shadow-lg shadow-blue-500/30"
+                        >
                             <Folder :size="24" class="text-themed-primary" />
                         </div>
                     </div>
                     <div>
-                        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-themed-primary">Create Tag</h1>
-                        <p class="text-themed-secondary">Add a new tag to organize your content</p>
+                        <h1
+                            class="text-themed-primary text-2xl font-black tracking-tight sm:text-3xl"
+                        >
+                            Create Tag
+                        </h1>
+                        <p class="text-themed-secondary">
+                            Add a new tag to organize your content
+                        </p>
                     </div>
                 </div>
             </header>
 
             <!-- Form Card -->
-            <form @submit.prevent="submit" class="p-6 rounded-2xl card-themed backdrop-blur-xl animate-fade-in" style="--delay: 0.1s">
+            <form
+                @submit.prevent="submit"
+                class="card-themed animate-fade-in rounded-2xl p-6 backdrop-blur-xl"
+                style="--delay: 0.1s"
+            >
                 <div class="space-y-6">
                     <!-- Tag (ID) -->
                     <div class="space-y-2">
-                        <label class="text-sm font-medium text-themed-primary">Tag (ID) *</label>
+                        <label class="text-themed-primary text-sm font-medium"
+                            >Tag (ID) *</label
+                        >
                         <input
                             v-model="form.tag"
                             type="text"
                             placeholder="e.g., work, personal, ideas"
-                            class="w-full px-4 py-3 rounded-xl bg-themed-input border border-themed text-themed-primary placeholder:text-themed-quaternary focus:outline-none focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 transition-all font-mono"
-                            :class="{ 'border-red-500/50 focus:border-red-500/50 focus:ring-red-500/20': form.errors.tag }"
+                            class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary w-full rounded-xl border px-4 py-3 font-mono transition-all focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
+                            :class="{
+                                'border-red-500/50 focus:border-red-500/50 focus:ring-red-500/20':
+                                    form.errors.tag,
+                            }"
                         />
-                        <p v-if="form.errors.tag" class="text-sm text-red-400">{{ form.errors.tag }}</p>
-                        <p class="text-xs text-themed-quaternary">Unique identifier for the tag (lowercase, no spaces)</p>
+                        <p v-if="form.errors.tag" class="text-sm text-red-400">
+                            {{ form.errors.tag }}
+                        </p>
+                        <p class="text-themed-quaternary text-xs">
+                            Unique identifier for the tag (lowercase, no spaces)
+                        </p>
                     </div>
 
                     <!-- Display Name -->
                     <div class="space-y-2">
-                        <label class="text-sm font-medium text-themed-primary">Display Name *</label>
+                        <label class="text-themed-primary text-sm font-medium"
+                            >Display Name *</label
+                        >
                         <input
                             v-model="form.name"
                             type="text"
                             placeholder="e.g., Work, Personal, Ideas"
-                            class="w-full px-4 py-3 rounded-xl bg-themed-input border border-themed text-themed-primary placeholder:text-themed-quaternary focus:outline-none focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 transition-all"
-                            :class="{ 'border-red-500/50 focus:border-red-500/50 focus:ring-red-500/20': form.errors.name }"
+                            class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary w-full rounded-xl border px-4 py-3 transition-all focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
+                            :class="{
+                                'border-red-500/50 focus:border-red-500/50 focus:ring-red-500/20':
+                                    form.errors.name,
+                            }"
                         />
-                        <p v-if="form.errors.name" class="text-sm text-red-400">{{ form.errors.name }}</p>
+                        <p v-if="form.errors.name" class="text-sm text-red-400">
+                            {{ form.errors.name }}
+                        </p>
                     </div>
 
                     <!-- Color -->
                     <div class="space-y-2">
-                        <label class="text-sm font-medium text-themed-primary">Color</label>
+                        <label class="text-themed-primary text-sm font-medium"
+                            >Color</label
+                        >
                         <div class="flex items-center gap-4">
                             <input
                                 v-model="form.color"
                                 type="color"
-                                class="w-20 h-12 rounded-xl border-2 border-themed cursor-pointer bg-themed-input focus:outline-none focus:border-blue-500/50 transition-all"
-                                :class="{ 'border-red-500/50': form.errors.color }"
+                                class="border-themed bg-themed-input h-12 w-20 cursor-pointer rounded-xl border-2 transition-all focus:border-blue-500/50 focus:outline-none"
+                                :class="{
+                                    'border-red-500/50': form.errors.color,
+                                }"
                             />
                             <div
-                                class="flex-1 flex items-center gap-3 px-4 py-3 rounded-xl bg-themed-input border border-themed"
+                                class="bg-themed-input border-themed flex flex-1 items-center gap-3 rounded-xl border px-4 py-3"
                             >
                                 <div
-                                    class="w-10 h-10 rounded-xl border-2 border-themed"
+                                    class="border-themed h-10 w-10 rounded-xl border-2"
                                     :style="{ backgroundColor: form.color }"
                                 ></div>
-                                <span class="font-mono text-sm text-themed-secondary">{{ form.color }}</span>
+                                <span
+                                    class="text-themed-secondary font-mono text-sm"
+                                    >{{ form.color }}</span
+                                >
                             </div>
                         </div>
-                        <p v-if="form.errors.color" class="text-sm text-red-400">{{ form.errors.color }}</p>
+                        <p
+                            v-if="form.errors.color"
+                            class="text-sm text-red-400"
+                        >
+                            {{ form.errors.color }}
+                        </p>
                     </div>
 
                     <!-- Color Preview -->
-                    <div class="p-4 rounded-xl bg-themed-input border border-themed">
+                    <div
+                        class="bg-themed-input border-themed rounded-xl border p-4"
+                    >
                         <div class="flex items-center gap-3">
-                            <Palette :size="20" class="text-themed-quaternary" />
-                            <span class="text-sm text-themed-secondary">Preview:</span>
+                            <Palette
+                                :size="20"
+                                class="text-themed-quaternary"
+                            />
+                            <span class="text-themed-secondary text-sm"
+                                >Preview:</span
+                            >
                             <div
                                 class="inline-flex items-center gap-2 rounded-lg px-4 py-2"
-                                :style="{ backgroundColor: form.color + '20', border: `1px solid ${form.color}40` }"
+                                :style="{
+                                    backgroundColor: form.color + '20',
+                                    border: `1px solid ${form.color}40`,
+                                }"
                             >
-                                <Palette :size="14" :style="{ color: form.color }" />
-                                <span class="font-medium text-sm" :style="{ color: form.color }">{{ form.name || 'Tag Name' }}</span>
+                                <Palette
+                                    :size="14"
+                                    :style="{ color: form.color }"
+                                />
+                                <span
+                                    class="text-sm font-medium"
+                                    :style="{ color: form.color }"
+                                    >{{ form.name || 'Tag Name' }}</span
+                                >
                             </div>
                         </div>
                     </div>
 
                     <!-- Actions -->
-                    <div class="flex items-center justify-end gap-3 pt-4 border-t border-themed">
+                    <div
+                        class="border-themed flex items-center justify-end gap-3 border-t pt-4"
+                    >
                         <Link :href="tags.index().url">
-                            <button type="button" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-themed-input border border-themed text-themed-secondary hover:bg-themed-hover hover:text-themed-primary transition-all">
+                            <button
+                                type="button"
+                                class="bg-themed-input border-themed text-themed-secondary hover:bg-themed-hover hover:text-themed-primary flex items-center gap-2 rounded-xl border px-5 py-2.5 transition-all"
+                            >
                                 <X :size="16" />
                                 Cancel
                             </button>
@@ -127,7 +199,7 @@ const submit = () => {
                         <button
                             type="submit"
                             :disabled="form.processing"
-                            class="flex items-center gap-2 px-6 py-2.5 rounded-xl font-semibold bg-gradient-to-br from-blue-500 to-blue-600 text-themed-primary hover:-translate-y-0.5 hover:shadow-xl hover:shadow-blue-500/30 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                            class="text-themed-primary flex items-center gap-2 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 px-6 py-2.5 font-semibold transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-blue-500/30 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             <Save :size="16" />
                             {{ form.processing ? 'Creating...' : 'Create Tag' }}

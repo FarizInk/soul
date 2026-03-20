@@ -65,6 +65,9 @@ COPY ./.docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 COPY ./.docker/start-container /usr/local/bin/start-container
 RUN chmod +x /usr/local/bin/start-container
 
+# Copy PHP upload configuration
+COPY ./.docker/conf.d/99-upload.ini /etc/php/8.4/cli/conf.d/99-upload.ini
+
 EXPOSE 80/tcp
 
 # Use supervisord to run both Octane and scheduler

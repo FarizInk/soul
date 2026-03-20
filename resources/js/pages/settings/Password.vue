@@ -103,7 +103,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
                         >
                             <p
                                 v-show="recentlySuccessful"
-                                class="text-sm text-themed-secondary"
+                                class="text-themed-secondary text-sm"
                             >
                                 Saved.
                             </p>

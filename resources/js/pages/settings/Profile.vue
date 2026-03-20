@@ -80,12 +80,12 @@ const user = page.props.auth.user;
                     </div>
 
                     <div v-if="mustVerifyEmail && !user.email_verified_at">
-                        <p class="-mt-4 text-sm text-themed-secondary">
+                        <p class="text-themed-secondary -mt-4 text-sm">
                             Your email address is unverified.
                             <Link
                                 :href="send()"
                                 as="button"
-                                class="text-themed-primary underline decoration-themed-tertiary underline-offset-4 transition-colors duration-300 ease-out hover:decoration-themed-primary"
+                                class="text-themed-primary decoration-themed-tertiary hover:decoration-themed-primary underline underline-offset-4 transition-colors duration-300 ease-out"
                             >
                                 Click here to resend the verification email.
                             </Link>
@@ -93,7 +93,7 @@ const user = page.props.auth.user;
 
                         <div
                             v-if="status === 'verification-link-sent'"
-                            class="mt-2 text-sm font-medium text-themed-success"
+                            class="text-themed-success mt-2 text-sm font-medium"
                         >
                             A new verification link has been sent to your email
                             address.
@@ -115,7 +115,7 @@ const user = page.props.auth.user;
                         >
                             <p
                                 v-show="recentlySuccessful"
-                                class="text-sm text-themed-secondary"
+                                class="text-themed-secondary text-sm"
                             >
                                 Saved.
                             </p>

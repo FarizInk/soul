@@ -26,10 +26,7 @@ createInertiaApp({
         }
 
         createApp({
-            render: () => [
-                h(App, props),
-                h(FlashMessage),
-            ],
+            render: () => [h(App, props), h(FlashMessage)],
         })
             .use(plugin)
             .mount(el);

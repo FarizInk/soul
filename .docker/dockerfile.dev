@@ -31,6 +31,9 @@ RUN apt update \
 # Copy xdebug configuration (additional settings)
 COPY ./.docker/conf.d/21-xdebug.ini /etc/php/8.4/cli/conf.d/21-xdebug.ini
 
+# Copy PHP upload configuration
+COPY ./.docker/conf.d/99-upload.ini /etc/php/8.4/cli/conf.d/99-upload.ini
+
 # Set capabilities for PHP to bind to privileged ports
 RUN setcap "cap_net_bind_service=+ep" /usr/bin/php8.4
 

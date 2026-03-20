@@ -85,7 +85,9 @@ defineProps<{
                         :tabindex="3"
                         class="h-4 w-4"
                     />
-                    <Label for="remember" class="text-sm">Remember me for 30 days</Label>
+                    <Label for="remember" class="text-sm"
+                        >Remember me for 30 days</Label
+                    >
                 </div>
 
                 <Button

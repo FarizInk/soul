@@ -26,17 +26,27 @@ const displayEmail = computed(() => props.user?.email || '');
 </script>
 
 <template>
-    <Avatar class="h-8 w-8 overflow-hidden rounded-lg ring-2 ring-themed">
-        <AvatarImage v-if="showAvatar" :src="user?.avatar!" :alt="displayName" />
-        <AvatarFallback class="rounded-lg bg-gradient-to-br from-[#A855F7] to-[#9333EA] text-white font-semibold text-xs">
+    <Avatar class="ring-themed h-8 w-8 overflow-hidden rounded-lg ring-2">
+        <AvatarImage
+            v-if="showAvatar"
+            :src="user?.avatar!"
+            :alt="displayName"
+        />
+        <AvatarFallback
+            class="rounded-lg bg-gradient-to-br from-[#A855F7] to-[#9333EA] text-xs font-semibold text-white"
+        >
             {{ getInitials(displayName) }}
         </AvatarFallback>
     </Avatar>
 
     <div class="grid flex-1 text-left text-sm leading-tight">
-        <span class="truncate font-medium text-themed-primary">{{ displayName }}</span>
-        <span v-if="showEmail && displayEmail" class="truncate text-xs text-themed-tertiary">{{
-            displayEmail
+        <span class="text-themed-primary truncate font-medium">{{
+            displayName
         }}</span>
+        <span
+            v-if="showEmail && displayEmail"
+            class="text-themed-tertiary truncate text-xs"
+            >{{ displayEmail }}</span
+        >
     </div>
 </template>
