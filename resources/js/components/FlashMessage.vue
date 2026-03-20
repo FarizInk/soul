@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3'
-import { computed, watch, ref } from 'vue'
 import { CheckCircle, AlertCircle, X, Info } from 'lucide-vue-next'
+import { computed, watch, ref } from 'vue'
 import { cn } from '@/lib/utils'
 
 interface FlashMessage {

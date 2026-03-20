@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { Ghost } from 'lucide-vue-next';
-import type { HTMLAttributes } from 'vue';
 
 defineOptions({
     inheritAttrs: false,
 });
 
 type Props = {
-    className?: HTMLAttributes['class'];
+    class?: string;
 };
 
 defineProps<Props>();
@@ -15,7 +14,7 @@ defineProps<Props>();
 
 <template>
     <Ghost
-        :class="className"
+        :class="['fill-current', $props.class]"
         v-bind="$attrs"
     />
 </template>

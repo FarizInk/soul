@@ -45,7 +45,7 @@ class Tag extends Model
             'taggable_relations',
             'tag_id',
             'related_id'
-        );
+        )->where('taggable_relations.related_type', 'note');
     }
 
     public function events(): BelongsToMany
@@ -55,6 +55,6 @@ class Tag extends Model
             'taggable_relations',
             'tag_id',
             'related_id'
-        );
+        )->where('taggable_relations.related_type', 'event');
     }
 }

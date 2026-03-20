@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ChevronLeft } from 'lucide-vue-next';
+import { Link } from '@inertiajs/vue3';
+import { Menu as MenuIcon } from 'lucide-vue-next';
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
-import { SidebarTrigger } from '@/components/ui/sidebar';
+import { home } from '@/routes';
 import type { BreadcrumbItem } from '@/types';
 
 withDefaults(
@@ -12,17 +13,44 @@ withDefaults(
         breadcrumbs: () => [],
     },
 );
+
+// Expose method to open sidebar (for mobile menu button)
+const openSidebar = () => {
+    if (typeof window !== 'undefined' && (window as any).openSidebar) {
+        (window as any).openSidebar();
+    }
+};
 </script>
 
 <template>
     <header
-        class="flex h-16 shrink-0 items-center gap-3 border-b border-themed bg-themed-sidebar backdrop-blur-xl transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 px-6"
+        class="flex h-14 shrink-0 items-center gap-3 border-b border-themed/20 bg-themed-sidebar/95 backdrop-blur-xl px-4 lg:px-6 sticky top-0 z-30"
     >
-        <div class="flex items-center gap-2">
-            <SidebarTrigger class="card-themed border-themed hover:bg-themed-hover text-themed-secondary hover:text-themed-primary data-[state=open]:bg-themed-hover" />
+        <!-- Mobile: Hamburger menu | Desktop: Spacer -->
+        <button
+            @click="openSidebar"
+            class="lg:hidden p-1.5 rounded-lg text-themed-secondary hover:text-themed-primary hover:bg-themed-hover transition-colors shrink-0"
+        >
+            <MenuIcon :size="20" />
+        </button>
+        <div class="hidden lg:block w-6" />
+
+        <!-- Breadcrumb -->
+        <div class="flex items-center gap-2 flex-1 min-w-0">
             <template v-if="breadcrumbs && breadcrumbs.length > 0">
                 <Breadcrumbs :breadcrumbs="breadcrumbs" />
             </template>
+            <template v-else>
+                <Link
+                    :href="home().url"
+                    class="text-sm text-themed-secondary hover:text-themed-primary transition-colors"
+                >
+                    Home
+                </Link>
+            </template>
         </div>
+
+        <!-- Right spacer for balance -->
+        <div class="w-6 shrink-0 lg:hidden" />
     </header>
 </template>

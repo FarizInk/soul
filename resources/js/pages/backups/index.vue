@@ -316,30 +316,79 @@ const formatDate = (dateString: string) => {
                     </DialogContent>
                 </Dialog>
 
-                <!-- Backup Disk Info -->
-                <div class="mb-6 animate-fade-in" style="--delay: 0.1s">
-                    <Card class="card-themed backdrop-blur-xl border-themed">
-                        <CardHeader class="pb-3">
-                            <CardTitle class="text-lg flex items-center gap-2">
-                                <HardDrive :size="18" class="text-themed-secondary" />
-                                Storage Location
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div class="flex items-center gap-4">
-                                <Badge :variant="disk === 's3' ? 'default' : 'secondary'" class="gap-1">
-                                    <Cloud v-if="disk === 's3'" :size="14" />
-                                    <HardDriveIcon v-else :size="14" />
-                                    {{ disk === 's3' ? 'Amazon S3' : 'Local Storage' }}
-                                </Badge>
-                                <div class="text-sm text-themed-secondary">
-                                    <div class="flex items-center gap-1">
-                                        <Sparkles :size="14" class="text-[#A855F7]" />
-                                        <span>Auto Backup:</span>
-                                        <span :class="settings.enabled ? 'text-green-400' : 'text-themed-tertiary'">
-                                            {{ settings.enabled ? 'Enabled (' + settings.schedule + ' at ' + settings.schedule_time + ')' : 'Disabled' }}
+                <!-- Storage Location & Auto Backup Status -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8 animate-fade-in" style="--delay: 0.1s">
+                    <!-- Storage Location Card -->
+                    <Card class="card-themed backdrop-blur-xl border-themed hover:border-themed/50 transition-all duration-200">
+                        <CardContent class="p-5">
+                            <div class="flex items-start gap-4">
+                                <div
+                                    class="flex size-12 items-center justify-center rounded-xl transition-all duration-300"
+                                    :class="disk === 's3'
+                                        ? 'bg-gradient-to-br from-orange-500/20 to-amber-500/20 border border-orange-500/30'
+                                        : 'bg-gradient-to-br from-blue-500/20 to-cyan-500/20 border border-blue-500/30'"
+                                    >
+                                    <Cloud
+                                        v-if="disk === 's3'"
+                                        :size="24"
+                                        class="text-orange-500"
+                                    />
+                                    <HardDriveIcon
+                                        v-else
+                                        :size="24"
+                                        class="text-blue-500"
+                                    />
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <h3 class="text-sm font-semibold text-themed-quaternary uppercase tracking-wide mb-1">Storage</h3>
+                                    <div class="flex items-center gap-2">
+                                        <span
+                                            class="font-bold text-themed-primary"
+                                            :class="disk === 's3' ? 'text-orange-500' : 'text-blue-500'"
+                                        >
+                                            {{ disk === 's3' ? 'Amazon S3' : 'Local Storage' }}
                                         </span>
                                     </div>
+                                    <p class="text-xs text-themed-tertiary mt-1">
+                                        {{ disk === 's3' ? 'Cloud storage service' : 'Server filesystem' }}
+                                    </p>
+                                </div>
+                            </div>
+                        </CardContent>
+                    </Card>
+
+                    <!-- Auto Backup Status Card -->
+                    <Card class="card-themed backdrop-blur-xl border-themed hover:border-themed/50 transition-all duration-200">
+                        <CardContent class="p-5">
+                            <div class="flex items-start gap-4">
+                                <div
+                                    class="flex size-12 items-center justify-center rounded-xl transition-all duration-300"
+                                    :class="settings.enabled
+                                        ? 'bg-gradient-to-br from-green-500/20 to-emerald-500/20 border border-green-500/30'
+                                        : 'bg-gradient-to-br from-gray-500/20 to-slate-500/20 border border-gray-500/30'"
+                                >
+                                    <Sparkles
+                                        :size="24"
+                                        :class="settings.enabled ? 'text-green-500' : 'text-gray-400'"
+                                    />
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <h3 class="text-sm font-semibold text-themed-quaternary uppercase tracking-wide mb-1">Auto Backup</h3>
+                                    <div class="flex items-center gap-2">
+                                        <span
+                                            class="font-bold text-themed-primary"
+                                            :class="settings.enabled ? 'text-green-500' : 'text-themed-tertiary'"
+                                        >
+                                            {{ settings.enabled ? 'Enabled' : 'Disabled' }}
+                                        </span>
+                                        <div v-if="settings.enabled" class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-500/10 border border-green-500/20">
+                                            <Clock :size="10" class="text-green-500" />
+                                            <span class="text-xs text-green-500">{{ settings.schedule }}</span>
+                                        </div>
+                                    </div>
+                                    <p class="text-xs text-themed-tertiary mt-1">
+                                        {{ settings.enabled ? `Runs at ${settings.schedule_time}` : 'Configure in settings' }}
+                                    </p>
                                 </div>
                             </div>
                         </CardContent>

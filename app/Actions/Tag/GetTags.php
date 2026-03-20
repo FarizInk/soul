@@ -14,7 +14,7 @@ class GetTags
      */
     public function execute(Request $request, bool $paginate = true): LengthAwarePaginator|Collection
     {
-        $query = Tag::query();
+        $query = Tag::withCount(['notes']);
 
         // Search
         if ($request->has('search')) {
