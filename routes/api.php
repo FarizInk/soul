@@ -17,7 +17,10 @@ Route::get('health', [HealthController::class, '__invoke'])->name('api.health');
 Route::post('login', [AuthController::class, 'login'])->name('api.login');
 
 // Spotify Stream Route (public SSE endpoint)
-Route::get('spotify/stream', [SpotifyController::class, 'stream'])->name('api.spotify.stream');
+// Route::get('spotify/stream', [SpotifyController::class, 'stream'])->name('api.spotify.stream');
+
+// Spotify Token Route (public - returns valid access token with auto-refresh)
+Route::get('spotify/token', [SpotifyController::class, 'token'])->name('api.spotify.token');
 
 // Temp Upload Routes (public - for file sharing with 24h expiry)
 Route::prefix('temp-upload')->group(function () {

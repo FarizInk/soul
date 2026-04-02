@@ -145,6 +145,8 @@ class SpotifyController extends Controller
         $response = Http::asForm()->post('https://accounts.spotify.com/api/token', [
             'grant_type' => 'refresh_token',
             'refresh_token' => $currentToken['refresh_token'],
+            'client_id' => config('services.spotify.client_id'),
+            'client_secret' => config('services.spotify.client_secret'),
         ]);
 
         if (! $response->successful()) {
@@ -328,6 +330,47 @@ class SpotifyController extends Controller
         return response()->json([
             'success' => true,
             'data' => $response->json(),
+        ]);
+    }
+
+    public function token(): JsonResponse
+    {
+        $existingToken = $this->getSpotifyToken();
+
+        if (! $existingToken || empty($existingToken['access_token']) || empty($existingToken['refresh_token'])) {
+            return response()->json([
+                'success' => false,
+                'error' => [
+                    'code' => 'NO_TOKEN',
+                    'message' => 'No Spotify token available. Please connect Spotify first.',
+                ],
+            ], 404);
+        }
+
+        $accessToken = $existingToken['access_token'];
+        $expiresAt = $existingToken['expires_at'] ?? null;
+
+        if ($expiresAt && now()->parse($expiresAt)->subSeconds(60)->isPast()) {
+            $newToken = $this->refreshSpotifyToken($existingToken);
+            if (! $newToken) {
+                return response()->json([
+                    'success' => false,
+                    'error' => [
+                        'code' => 'REFRESH_FAILED',
+                        'message' => 'Failed to refresh token',
+                    ],
+                ], 500);
+            }
+            $accessToken = $newToken['access_token'];
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'access_token' => $accessToken,
+                'token_type' => $existingToken['token_type'] ?? 'Bearer',
+                'expires_at' => $expiresAt,
+            ],
         ]);
     }
 }
