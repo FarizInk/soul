@@ -23,6 +23,11 @@ class AuthOrApiKey
             return response()->json(['message' => 'Authentication required.'], 401);
         }
 
+        // Try Sanctum token authentication first
+        if (auth('sanctum')->user()) {
+            return $next($request);
+        }
+
         $apiKey = ApiKey::findByKey($token);
 
         if (! $apiKey) {
