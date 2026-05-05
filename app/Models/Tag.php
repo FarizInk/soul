@@ -48,6 +48,16 @@ class Tag extends Model
         )->where('taggable_relations.related_type', 'note');
     }
 
+    public function transactions(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Transaction::class,
+            'taggable_relations',
+            'tag_id',
+            'related_id'
+        )->where('taggable_relations.related_type', 'transaction');
+    }
+
     public function events(): BelongsToMany
     {
         return $this->belongsToMany(

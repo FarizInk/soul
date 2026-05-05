@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\FileController;
 use App\Http\Controllers\Api\HealthController;
+use App\Http\Controllers\Api\FinanceController;
 use App\Http\Controllers\Api\NoteController;
 use App\Http\Controllers\Api\SpotifyController;
 use App\Http\Controllers\Api\TagController;
@@ -51,6 +52,19 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/{noteId}/permanent', [NoteController::class, 'permanentDestroy'])->name('api.notes.permanentDestroy');
         Route::post('/{note}/regenerate-summarize', [NoteController::class, 'regenerateSummarize'])->name('api.notes.regenerate-summarize');
         Route::get('/{note}/files', [FileController::class, 'indexForNote'])->name('api.notes.files.index');
+    });
+
+    // Finance Routes
+    Route::prefix('finance')->group(function () {
+        Route::get('/transactions', [FinanceController::class, 'index'])->name('api.finance.transactions.index');
+        Route::post('/transactions', [FinanceController::class, 'store'])->name('api.finance.transactions.store');
+        Route::get('/transactions/deleted', [FinanceController::class, 'deleted'])->name('api.finance.transactions.deleted');
+        Route::get('/transactions/{transaction}', [FinanceController::class, 'show'])->name('api.finance.transactions.show');
+        Route::put('/transactions/{transaction}', [FinanceController::class, 'update'])->name('api.finance.transactions.update');
+        Route::patch('/transactions/{transaction}', [FinanceController::class, 'update'])->name('api.finance.transactions.patch');
+        Route::delete('/transactions/{transaction}', [FinanceController::class, 'destroy'])->name('api.finance.transactions.destroy');
+        Route::post('/transactions/{transactionId}/restore', [FinanceController::class, 'restore'])->name('api.finance.transactions.restore');
+        Route::get('/summary', [FinanceController::class, 'summary'])->name('api.finance.summary');
     });
 
     // Tags Routes

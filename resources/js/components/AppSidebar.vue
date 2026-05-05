@@ -17,6 +17,7 @@ import {
     ChevronUp,
     Ghost,
     Upload,
+    Wallet,
 } from 'lucide-vue-next';
 import { ref, computed, watch, provide } from 'vue';
 import { dashboard, home, spotify } from '@/routes';
@@ -27,6 +28,7 @@ import summarizer from '@/routes/summarizer';
 import tags from '@/routes/tags';
 import tempUpload from '@/routes/temp-upload';
 import userPassword from '@/routes/user-password';
+import finance from '@/routes/finance';
 
 // Provide isOpen state for child components
 provide(
@@ -98,6 +100,7 @@ const navSections = {
             { title: 'Dashboard', href: dashboard().url, icon: LayoutGrid },
             { title: 'Notes', href: notes.index().url, icon: BookOpen },
             { title: 'Tags', href: tags.index().url, icon: Folder },
+            { title: 'Finance', href: finance.index().url, icon: Wallet },
         ],
     },
     tools: {

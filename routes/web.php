@@ -2,6 +2,7 @@
 
 require __DIR__.'/settings.php';
 
+use App\Http\Controllers\Web\FinanceController;
 use App\Http\Controllers\Web\NoteController;
 use App\Http\Controllers\Web\TagController;
 use App\Http\Controllers\Web\TempUploadController;
@@ -58,6 +59,15 @@ Route::middleware(['auth'])->group(function () {
     // Summarizer routes
     Route::get('/summarizer', [\App\Http\Controllers\Web\SummarizerController::class, 'index'])->name('summarizer.index');
     Route::post('/summarizer/summarize', [\App\Http\Controllers\Web\SummarizerController::class, 'summarize'])->name('summarizer.summarize');
+
+    // Finance routes
+    Route::get('/finance', [FinanceController::class, 'index'])->name('finance.index');
+    Route::post('/finance', [FinanceController::class, 'store'])->name('finance.store');
+    Route::get('/finance/create', [FinanceController::class, 'create'])->name('finance.create');
+    Route::get('/finance/{transaction}', [FinanceController::class, 'show'])->name('finance.show');
+    Route::put('/finance/{transaction}', [FinanceController::class, 'update'])->name('finance.update');
+    Route::delete('/finance/{transaction}', [FinanceController::class, 'destroy'])->name('finance.destroy');
+    Route::get('/finance/{transaction}/edit', [FinanceController::class, 'edit'])->name('finance.edit');
 
     // Temp Upload routes (admin only)
     Route::middleware(['App\Http\Middleware\IsAdmin'])->prefix('temp-upload')->group(function () {
