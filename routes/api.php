@@ -17,9 +17,6 @@ Route::get('health', [HealthController::class, '__invoke'])->name('api.health');
 // API Authentication Routes (public for login)
 Route::post('login', [AuthController::class, 'login'])->name('api.login');
 
-// Spotify Stream Route (public SSE endpoint)
-// Route::get('spotify/stream', [SpotifyController::class, 'stream'])->name('api.spotify.stream');
-
 // Spotify Token Route (public - returns valid access token with auto-refresh)
 Route::get('spotify/token', [SpotifyController::class, 'token'])->name('api.spotify.token');
 
@@ -38,9 +35,9 @@ Route::middleware([OptionalAuth::class])->prefix('notes')->group(function () {
         ->name('api.notes.show');
 });
 
-// Protected Routes
-Route::middleware('auth:sanctum')->group(function () {
-    // Notes Routes with additional endpoints
+// Protected Routes (session auth OR API key)
+Route::middleware('auth.orApiKey')->group(function () {
+    // Notes Routes
     Route::prefix('notes')->group(function () {
         Route::post('/check-link', [NoteController::class, 'checkLink'])->name('api.notes.check-link');
         Route::post('/', [NoteController::class, 'store'])->name('api.notes.store');

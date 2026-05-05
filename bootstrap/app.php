@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AuthOrApiKey;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\OptionalAuth;
@@ -7,7 +8,6 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
-use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -25,10 +25,9 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
         ]);
 
-        // $middleware->api(EnsureFrontendRequestsAreStateful::class);
-
         $middleware->alias([
             'auth.optional' => OptionalAuth::class,
+            'auth.orApiKey' => AuthOrApiKey::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -10,7 +10,7 @@ use ZipArchive;
 class RestoreDatabase extends Command
 {
     protected $signature = 'db:restore
-                            {backup? : Backup filename}
+                            {backup? : Backup filename or index number from db:list}
                             {--path= : Direct path to backup file}
                             {--disk= : Backup disk to use (default: from BACKUP_DISK env)}';
 
@@ -40,7 +40,6 @@ class RestoreDatabase extends Command
 
         $this->info("Restoring from: {$this->getBackupName()}");
 
-        // Skip confirmation if --no-interaction flag is set
         if (! $this->option('no-interaction')) {
             if (! $this->confirm('This will REPLACE your current database. Continue?', false)) {
                 $this->info('Restore cancelled.');
@@ -87,21 +86,18 @@ class RestoreDatabase extends Command
     private function getBackupFiles(string $appName): array
     {
         if ($this->isS3Backup) {
-            // S3 - backups are stored at {APP_NAME}/ directly in bucket root
             $prefix = $appName;
             $files = Storage::disk($this->backupDisk)->files($prefix);
 
             $result = [];
             foreach ($files as $file) {
                 if (str_ends_with($file, '.zip')) {
-                    // Try to get metadata, fallback to filename timestamp
                     try {
                         $size = Storage::disk($this->backupDisk)->size($file);
                         $lastModified = Storage::disk($this->backupDisk)->lastModified($file);
                         $date = date('Y-m-d H:i:s', $lastModified);
                     } catch (\Exception $e) {
                         $size = 0;
-                        // Extract timestamp from filename: 2026-02-23-19-07-30
                         $date = 'Unknown';
                         if (preg_match('/(\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2})/', basename($file), $matches)) {
                             $timestamp = str_replace('-', '', $matches[1]);
@@ -120,12 +116,10 @@ class RestoreDatabase extends Command
                 }
             }
 
-            // Sort by date descending (try to parse dates)
             usort($result, fn ($a, $b) => strtotime($b['date']) - strtotime($a['date']));
 
             return $result;
         } else {
-            // Local - use File facade
             $backupRoot = config('filesystems.disks.backup_local.root', base_path('backup'));
             $backupPath = $backupRoot.'/'.$appName;
 
@@ -145,7 +139,6 @@ class RestoreDatabase extends Command
                 ];
             }
 
-            // Sort by date descending
             usort($result, fn ($a, $b) => strtotime($b['date']) - strtotime($a['date']));
 
             return $result;
@@ -161,6 +154,20 @@ class RestoreDatabase extends Command
         $backup = $this->argument('backup');
         $appName = config('backup.name', env('APP_NAME', 'laravel-backup'));
 
+        // If backup argument is a number, resolve it from the list
+        if (is_numeric($backup)) {
+            $files = $this->getBackupFiles($appName);
+            $index = (int) $backup - 1;
+
+            if (! isset($files[$index])) {
+                $this->error("Backup index [{$backup}] not found. Run db:list to see available backups.");
+
+                return null;
+            }
+
+            return $files[$index]['path'];
+        }
+
         if (! str_ends_with($backup, '.zip')) {
             $backup .= '.zip';
         }
@@ -169,8 +176,6 @@ class RestoreDatabase extends Command
             $prefix = $appName;
             $path = $prefix.'/'.$backup;
 
-            // Skip existence check for S3 and assume path is correct
-            // (some S3-compatible services have issues with exists() method)
             return $path;
         } else {
             $backupRoot = config('filesystems.disks.backup_local.root', base_path('backup'));
@@ -198,17 +203,26 @@ class RestoreDatabase extends Command
 
         if ($this->isS3Backup) {
             $this->info('Downloading from S3...');
-            $content = Storage::disk($this->backupDisk)->get($backupPath);
 
-            if (! $content) {
-                $this->error('Failed to download backup from S3.');
+            try {
+                $content = Storage::disk($this->backupDisk)->get($backupPath);
+
+                if ($content === false || $content === null) {
+                    $this->error('Failed to download backup from S3 — empty or null response.');
+                    File::deleteDirectory($tempDir);
+
+                    return Command::FAILURE;
+                }
+
+                $zipPath = $tempDir.'/backup.zip';
+                File::put($zipPath, $content);
+                $this->info('Downloaded '.round(strlen($content) / 1024, 2).' KB from S3.');
+            } catch (\Exception $e) {
+                $this->error('Failed to download backup from S3: '.$e->getMessage());
                 File::deleteDirectory($tempDir);
 
                 return Command::FAILURE;
             }
-
-            $zipPath = $tempDir.'/backup.zip';
-            File::put($zipPath, $content);
         } else {
             $zipPath = $backupPath;
         }

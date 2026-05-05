@@ -20,7 +20,7 @@ class DbList extends Command
         $isS3Backup = $backupType === 's3';
         $backupDisk = $isS3Backup ? 'backup_s3' : 'backup_local';
 
-        $this->info("Backup disk: <info>{$backupType}</info>");
+        $this->info("Backup disk: {$backupType}");
         $this->newLine();
 
         $appName = config('backup.name', env('APP_NAME', 'laravel-backup'));
@@ -58,22 +58,37 @@ class DbList extends Command
     private function getBackupFiles(string $appName, string $backupDisk, bool $isS3Backup): array
     {
         if ($isS3Backup) {
-            // S3 - backups are stored at {APP_NAME}/ directly in bucket root
             $prefix = $appName;
             $files = Storage::disk($backupDisk)->files($prefix);
 
             $result = [];
             foreach ($files as $file) {
                 if (str_ends_with($file, '.zip')) {
-                    // Try to get metadata, fallback to filename timestamp
+                    $size = 0;
+                    $date = 'Unknown';
+
                     try {
                         $size = Storage::disk($backupDisk)->size($file);
+                    } catch (\Exception $e) {
+                        // Fallback: try to get size from response headers or use 0
+                        try {
+                            $stream = Storage::disk($backupDisk)->readStream($file);
+                            if ($stream) {
+                                $stat = fstat($stream);
+                                if ($stat) {
+                                    $size = $stat['size'];
+                                }
+                                fclose($stream);
+                            }
+                        } catch (\Exception $e2) {
+                            // Keep size as 0
+                        }
+                    }
+
+                    try {
                         $lastModified = Storage::disk($backupDisk)->lastModified($file);
                         $date = date('Y-m-d H:i:s', $lastModified);
                     } catch (\Exception $e) {
-                        $size = 0;
-                        // Extract timestamp from filename: 2026-02-23-19-07-30
-                        $date = 'Unknown';
                         if (preg_match('/(\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2})/', basename($file), $matches)) {
                             $timestamp = str_replace('-', '', $matches[1]);
                             $timestamp = substr($timestamp, 0, 4).'-'.substr($timestamp, 4, 2).'-'.substr($timestamp, 6, 2).
@@ -91,12 +106,10 @@ class DbList extends Command
                 }
             }
 
-            // Sort by date descending (try to parse dates)
             usort($result, fn ($a, $b) => strtotime($b['date']) - strtotime($a['date']));
 
             return $result;
         } else {
-            // Local - use File facade
             $backupRoot = config('filesystems.disks.backup_local.root', base_path('backup'));
             $backupPath = $backupRoot.'/'.$appName;
 
@@ -116,7 +129,6 @@ class DbList extends Command
                 ];
             }
 
-            // Sort by date descending
             usort($result, fn ($a, $b) => strtotime($b['date']) - strtotime($a['date']));
 
             return $result;

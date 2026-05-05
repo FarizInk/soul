@@ -2,6 +2,7 @@
 
 require __DIR__.'/settings.php';
 
+use App\Http\Controllers\Web\ApiKeyController;
 use App\Http\Controllers\Web\FinanceController;
 use App\Http\Controllers\Web\NoteController;
 use App\Http\Controllers\Web\TagController;
@@ -25,6 +26,11 @@ Route::get('/files/{code}', [FileShareController::class, 'show'])->name('files.s
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', \App\Http\Controllers\Web\DashboardController::class)->name('dashboard');
+
+    // API Keys routes
+    Route::get('/api-keys', [ApiKeyController::class, 'index'])->name('api-keys.index');
+    Route::post('/api-keys', [ApiKeyController::class, 'store'])->name('api-keys.store');
+    Route::delete('/api-keys/{id}', [ApiKeyController::class, 'destroy'])->name('api-keys.destroy');
 
     // Notes routes
     Route::get('/notes', [NoteController::class, 'index'])->name('notes.index');
@@ -77,32 +83,3 @@ Route::middleware(['auth'])->group(function () {
 
 // Spotify OAuth callback (public - Spotify redirects here without auth)
 Route::get('/spotify/callback', [\App\Http\Controllers\SpotifyController::class, 'callback'])->name('spotify.callback');
-
-// Route::get('/sse-stream', function (Request $request) {
-//     $response = new StreamedResponse(function () {
-//         while (true) {
-//             // Echo required SSE format: "data: <message>\n\n"
-//             echo "data: The time is " . now()->toDateTimeString() . "\n\n";
-
-//             // Flush buffer to ensure data is sent immediately
-//             ob_flush();
-//             flush();
-
-//             sleep(1); // Simulate work/interval
-
-//             // Break if client disconnects
-//             if (connection_aborted()) break;
-//         }
-//     });
-
-//     $response->headers->set('Content-Type', 'text/event-stream');
-//     $response->headers->set('Cache-Control', 'no-cache');
-//     $response->headers->set('X-Accel-Buffering', 'no'); // Disable Nginx buffering
-//     return $response;
-// });
-
-// Route::get('/octane-test', function () {
-//     static $counter = 0;
-//     $counter++;
-//     return $counter;
-// });
