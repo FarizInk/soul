@@ -117,13 +117,23 @@ class FinanceController extends Controller
         ]);
     }
 
-    public function summary(Request $request): JsonResponse
+    public function summary(): JsonResponse
     {
-        $summary = (new FinanceActions\GetSummary)->execute($request);
+        $summary = (new FinanceActions\GetSummary)->execute();
 
         return response()->json([
             'success' => true,
             'data' => $summary,
+        ]);
+    }
+
+    public function recalculate(): JsonResponse
+    {
+        (new FinanceActions\RecalculateFinanceSummary)->dispatch();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Recalculate job dispatched. Summary will be updated shortly.',
         ]);
     }
 }

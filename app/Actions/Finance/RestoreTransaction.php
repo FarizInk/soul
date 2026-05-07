@@ -11,6 +11,8 @@ class RestoreTransaction
         $transaction = Transaction::onlyTrashed()->findOrFail($transactionId);
         $transaction->restore();
 
+        (new RecalculateFinanceSummary)->execute();
+
         return $transaction->load(['tags']);
     }
 }

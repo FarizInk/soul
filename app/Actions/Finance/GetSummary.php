@@ -2,31 +2,22 @@
 
 namespace App\Actions\Finance;
 
-use App\Models\Transaction;
-use Illuminate\Http\Request;
+use App\Models\Metadata;
 
 class GetSummary
 {
-    public function execute(Request $request): array
+    public function execute(): array
     {
-        $query = Transaction::query();
+        $metadata = Metadata::where('name', 'finance_summary')->first();
 
-        if ($request->has('from')) {
-            $query->where('transaction_date', '>=', $request->input('from'));
+        if ($metadata) {
+            return [
+                'total_income' => (int) ($metadata->data['total_income'] ?? 0),
+                'total_expense' => (int) ($metadata->data['total_expense'] ?? 0),
+                'balance' => (int) ($metadata->data['balance'] ?? 0),
+            ];
         }
 
-        if ($request->has('to')) {
-            $query->where('transaction_date', '<=', $request->input('to'));
-        }
-
-        $totalIncome = (clone $query)->where('type', 'income')->sum('amount');
-        $totalExpense = (clone $query)->where('type', 'expense')->sum('amount');
-        $balance = $totalIncome - $totalExpense;
-
-        return [
-            'total_income' => (int) $totalIncome,
-            'total_expense' => (int) $totalExpense,
-            'balance' => (int) $balance,
-        ];
+        return (new RecalculateFinanceSummary)->execute();
     }
 }

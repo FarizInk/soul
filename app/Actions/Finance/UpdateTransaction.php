@@ -31,6 +31,8 @@ class UpdateTransaction
             }
         }
 
+        (new RecalculateFinanceSummary)->execute();
+
         return $transaction->load(['tags']);
     }
 }

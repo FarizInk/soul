@@ -13,7 +13,7 @@ class FinanceController extends Controller
     public function index(Request $request): \Inertia\Response
     {
         $transactions = (new FinanceActions\GetTransactions)->execute($request);
-        $summary = (new FinanceActions\GetSummary)->execute($request);
+        $summary = (new FinanceActions\GetSummary)->execute();
 
         return Inertia::render('finance/index', [
             'transactions' => $transactions->items(),

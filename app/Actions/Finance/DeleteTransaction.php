@@ -8,6 +8,10 @@ class DeleteTransaction
 {
     public function execute(Transaction $transaction): bool
     {
-        return $transaction->delete();
+        $deleted = $transaction->delete();
+
+        (new RecalculateFinanceSummary)->execute();
+
+        return $deleted;
     }
 }

@@ -62,6 +62,7 @@ Route::middleware('auth.orApiKey')->group(function () {
         Route::delete('/transactions/{transaction}', [FinanceController::class, 'destroy'])->name('api.finance.transactions.destroy');
         Route::post('/transactions/{transactionId}/restore', [FinanceController::class, 'restore'])->name('api.finance.transactions.restore');
         Route::get('/summary', [FinanceController::class, 'summary'])->name('api.finance.summary');
+        Route::post('/recalculate', [FinanceController::class, 'recalculate'])->name('api.finance.recalculate');
     });
 
     // Tags Routes

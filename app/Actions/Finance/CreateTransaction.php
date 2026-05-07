@@ -22,6 +22,8 @@ class CreateTransaction
             $this->syncTags($transaction->id, $validated['tag_ids']);
         }
 
+        (new RecalculateFinanceSummary)->execute();
+
         return $transaction->load(['tags']);
     }
 
