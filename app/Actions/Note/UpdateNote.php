@@ -5,7 +5,7 @@ namespace App\Actions\Note;
 use App\Models\File;
 use App\Models\Note;
 use App\Models\TaggableRelation;
-use App\Services\SummarizerService;
+use App\Jobs\SummarizeLinkJob;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -26,9 +26,6 @@ class UpdateNote
         // Check if link has changed
         if (isset($validated['link']) && $validated['link'] !== $note->link) {
             $linkChanged = true;
-            // Set link_summarize to null first (in case generation fails)
-            $note->link_summarize = null;
-            $note->save();
         }
 
         $note->update([
@@ -39,10 +36,22 @@ class UpdateNote
             'is_favorite' => $validated['is_favorite'] ?? $note->is_favorite,
         ]);
 
-        // Generate new link_summarize if link changed
+        // Handle link_summarize if link changed
         if ($linkChanged && ! empty($newLink)) {
-            $note->link_summarize = $this->generateOrCopySummarize($newLink, $note->id);
-            $note->save();
+            // Check for existing summary from other notes (instant lookup)
+            $existing = Note::where('link', $newLink)
+                ->where('id', '!=', $note->id)
+                ->whereNotNull('link_summarize')
+                ->first();
+
+            if ($existing) {
+                $note->link_summarize = $existing->link_summarize;
+                $note->save();
+            } else {
+                $note->link_summarize = null;
+                $note->save();
+                SummarizeLinkJob::dispatch($note->id, $newLink);
+            }
         }
 
         // Handle tags with manual sync
@@ -76,43 +85,6 @@ class UpdateNote
             'note' => $note,
             'deleted_files_count' => $deletedFilesCount,
         ];
-    }
-
-    /**
-     * Generate or copy link_summarize for the given URL
-     */
-    protected function generateOrCopySummarize(string $url, ?string $excludeNoteId = null): ?string
-    {
-        // First, check if there's an exact match (copy existing summary)
-        $query = Note::where('link', $url);
-
-        // Exclude the current note when checking for existing summary
-        if ($excludeNoteId) {
-            $query->where('id', '!=', $excludeNoteId);
-        }
-
-        $exactMatch = $query->first();
-
-        if ($exactMatch && $exactMatch->link_summarize) {
-            return $exactMatch->link_summarize;
-        }
-
-        // Generate new summary using SummarizerService
-        try {
-            $summarizer = new SummarizerService;
-            $result = $summarizer->summarizeUrl($url);
-
-            if ($result['success'] && ! empty($result['summary'])) {
-                return $result['summary'];
-            }
-        } catch (\Exception $e) {
-            Log::error('Failed to generate link summarize', [
-                'url' => $url,
-                'error' => $e->getMessage(),
-            ]);
-        }
-
-        return null;
     }
 
     /**

@@ -5,7 +5,7 @@ namespace App\Actions\Note;
 use App\Models\File;
 use App\Models\Note;
 use App\Models\TaggableRelation;
-use App\Services\SummarizerService;
+use App\Jobs\SummarizeLinkJob;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -27,10 +27,22 @@ class CreateNote
 
         // Generate link_summarize if link is provided
         if (! empty($validated['link'])) {
-            $note->link_summarize = $this->generateOrCopySummarize($validated['link']);
+            // Check for existing summary first (instant lookup)
+            $existing = Note::where('link', $validated['link'])
+                ->whereNotNull('link_summarize')
+                ->first();
+
+            if ($existing) {
+                $note->link_summarize = $existing->link_summarize;
+            }
         }
 
         $note->save();
+
+        // Dispatch async job for summarization if no existing summary found
+        if (! empty($validated['link']) && ! $note->link_summarize) {
+            SummarizeLinkJob::dispatch($note->id, $validated['link']);
+        }
 
         // Handle tags with manual sync to include related_type
         if (isset($validated['tag_ids'])) {
@@ -52,36 +64,6 @@ class CreateNote
         }
 
         return $note->load(['tags', 'files']);
-    }
-
-    /**
-     * Generate or copy link_summarize for the given URL
-     */
-    protected function generateOrCopySummarize(string $url): ?string
-    {
-        // First, check if there's an exact match (copy existing summary)
-        $exactMatch = Note::where('link', $url)->first();
-
-        if ($exactMatch && $exactMatch->link_summarize) {
-            return $exactMatch->link_summarize;
-        }
-
-        // Generate new summary using SummarizerService
-        try {
-            $summarizer = new SummarizerService;
-            $result = $summarizer->summarizeUrl($url);
-
-            if ($result['success'] && ! empty($result['summary'])) {
-                return $result['summary'];
-            }
-        } catch (\Exception $e) {
-            Log::error('Failed to generate link summarize', [
-                'url' => $url,
-                'error' => $e->getMessage(),
-            ]);
-        }
-
-        return null;
     }
 
     /**
