@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { BookOpen, Folder, ArrowRight, Star, Ghost } from 'lucide-vue-next';
+import { computed } from 'vue';
+import { BookOpen, Folder, ArrowRight, Star, Ghost, Settings } from 'lucide-vue-next';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { dashboard } from '@/routes';
 import notes from '@/routes/notes';
@@ -8,6 +9,9 @@ import tags from '@/routes/tags';
 import { type BreadcrumbItem } from '@/types';
 
 // Use runtime app name from shared props (config('app.name'))
+const page = usePage();
+const isAdmin = computed(() => (page.props.auth?.user as any)?.is_admin === true);
+
 const appName =
     (usePage().props.name as string) ||
     import.meta.env.VITE_APP_NAME ||
@@ -78,6 +82,28 @@ defineProps<{
                         </p>
                     </div>
                 </header>
+
+                <!-- Admin Panel Button -->
+                <a
+                    v-if="isAdmin"
+                    href="/filament"
+                    target="_blank"
+                    class="card-themed hover:bg-themed-hover hover:border-themed group animate-fade-in mb-8 inline-flex items-center gap-3 rounded-2xl px-5 py-3 backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5"
+                >
+                    <div
+                        class="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-500/30 bg-gradient-to-br from-amber-500/20 to-orange-500/20"
+                    >
+                        <Settings :size="18" class="text-amber-500" />
+                    </div>
+                    <div>
+                        <p class="text-themed-primary text-sm font-semibold">Admin Panel</p>
+                        <p class="text-themed-tertiary text-xs">Open Filament Dashboard</p>
+                    </div>
+                    <ArrowRight
+                        :size="16"
+                        class="text-themed-quaternary transition-colors group-hover:text-amber-500"
+                    />
+                </a>
 
                 <!-- Stats Cards -->
                 <div
