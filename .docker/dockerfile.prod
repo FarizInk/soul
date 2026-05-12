@@ -35,10 +35,7 @@ RUN groupadd --force -g $DOCKER_PGID $DOCKER_USER \
 # Copy application files
 COPY --chown=$DOCKER_USER:$DOCKER_PGID . /var/www/
 
-# Install composer dependencies (production only)
-RUN composer install --no-dev --no-interaction --no-progress --optimize-autoloader
-
-# Create necessary cache directories
+# Create necessary cache directories BEFORE composer install
 RUN mkdir -p storage/framework/cache \
     storage/framework/sessions \
     storage/framework/views \
@@ -47,6 +44,9 @@ RUN mkdir -p storage/framework/cache \
 
 # Set permissions for cache directories
 RUN chmod -R 775 storage bootstrap/cache
+
+# Install composer dependencies (production only)
+RUN composer install --no-dev --no-interaction --no-progress --optimize-autoloader
 
 # Generate Wayfinder routes before building frontend
 RUN php artisan wayfinder:generate --with-form
