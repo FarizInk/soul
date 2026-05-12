@@ -13,13 +13,17 @@ class IsAdmin
         $user = $request->user();
 
         if (! $user || ! $user->is_admin) {
-            return response()->json([
-                'success' => false,
-                'error' => [
-                    'code' => 'FORBIDDEN',
-                    'message' => 'Admin access required',
-                ],
-            ], 403);
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'error' => [
+                        'code' => 'FORBIDDEN',
+                        'message' => 'Admin access required',
+                    ],
+                ], 403);
+            }
+
+            abort(403, 'Admin access required.');
         }
 
         return $next($request);

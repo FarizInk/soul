@@ -74,6 +74,17 @@ Controllers are thin - they delegate to Actions. Follow this pattern when adding
 - SSE streaming endpoint: `GET /api/spotify/stream` (public)
 - Tokens stored in `metadata` table
 
+### Filament Admin Panel
+- **Filament v3** admin panel at `/filament`
+- Access restricted to admin users only (`is_admin = true`)
+- User model implements `FilamentUser` interface with `canAccessPanel()` method
+- Resources in `app/Filament/Resources/`:
+  - UserResource, NoteResource, TagResource, TransactionResource, FileResource, MetadataResource, ApiKeyResource
+- Widgets in `app/Filament/Widgets/`:
+  - StatsOverview (dashboard stats), RecentNotes, RecentTransactions
+- Panel provider: `app/Providers/AdminPanelProvider.php`
+- After modifying Filament resources: `php artisan filament:upgrade`
+
 ## File Storage
 - S3 via Flysystem AWS S3 adapter
 - Presigned URLs generated in `FileHelper::attachPresignedUrls()`
