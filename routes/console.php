@@ -14,6 +14,11 @@ Artisan::command('inspire', function () {
 
 // Auto Backup Scheduler - define schedule without DB queries during build
 $schedule = Schedule::call(function () {
+    // Disable auto backup in local environment
+    if (app()->environment('local')) {
+        return;
+    }
+
     $setting = new AutoBackupSetting;
 
     if (! $setting->isEnabled()) {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
-import { BookOpen, Folder, ArrowRight, Star, Ghost, Settings } from 'lucide-vue-next';
+import { BookOpen, Folder, ArrowRight, Star, Ghost, Settings, FileText, Code2 } from 'lucide-vue-next';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { dashboard } from '@/routes';
 import notes from '@/routes/notes';
@@ -83,27 +83,66 @@ defineProps<{
                     </div>
                 </header>
 
-                <!-- Admin Panel Button -->
-                <a
-                    v-if="isAdmin"
-                    href="/filament"
-                    target="_blank"
-                    class="card-themed hover:bg-themed-hover hover:border-themed group animate-fade-in mb-8 inline-flex items-center gap-3 rounded-2xl px-5 py-3 backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5"
-                >
-                    <div
-                        class="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-500/30 bg-gradient-to-br from-amber-500/20 to-orange-500/20"
+                <!-- Quick Links -->
+                <div v-if="isAdmin" class="mb-8 flex flex-wrap gap-3 animate-fade-in">
+                    <a
+                        href="/filament"
+                        target="_blank"
+                        class="card-themed hover:bg-themed-hover hover:border-themed group inline-flex items-center gap-3 rounded-2xl px-5 py-3 backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5"
                     >
-                        <Settings :size="18" class="text-amber-500" />
-                    </div>
-                    <div>
-                        <p class="text-themed-primary text-sm font-semibold">Admin Panel</p>
-                        <p class="text-themed-tertiary text-xs">Open Filament Dashboard</p>
-                    </div>
-                    <ArrowRight
-                        :size="16"
-                        class="text-themed-quaternary transition-colors group-hover:text-amber-500"
-                    />
-                </a>
+                        <div
+                            class="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-500/30 bg-gradient-to-br from-amber-500/20 to-orange-500/20"
+                        >
+                            <Settings :size="18" class="text-amber-500" />
+                        </div>
+                        <div>
+                            <p class="text-themed-primary text-sm font-semibold">Admin Panel</p>
+                            <p class="text-themed-tertiary text-xs">Open Filament Dashboard</p>
+                        </div>
+                        <ArrowRight
+                            :size="16"
+                            class="text-themed-quaternary transition-colors group-hover:text-amber-500"
+                        />
+                    </a>
+                    <a
+                        href="/docs"
+                        target="_blank"
+                        class="card-themed hover:bg-themed-hover hover:border-themed group inline-flex items-center gap-3 rounded-2xl px-5 py-3 backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5"
+                    >
+                        <div
+                            class="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/20 to-green-500/20"
+                        >
+                            <FileText :size="18" class="text-emerald-500" />
+                        </div>
+                        <div>
+                            <p class="text-themed-primary text-sm font-semibold">Scribe Docs</p>
+                            <p class="text-themed-tertiary text-xs">API Documentation</p>
+                        </div>
+                        <ArrowRight
+                            :size="16"
+                            class="text-themed-quaternary transition-colors group-hover:text-emerald-500"
+                        />
+                    </a>
+                    <a
+                        href="/scalar"
+                        target="_blank"
+                        class="card-themed hover:bg-themed-hover hover:border-themed group inline-flex items-center gap-3 rounded-2xl px-5 py-3 backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5"
+                    >
+                        <div
+                            class="flex h-10 w-10 items-center justify-center rounded-xl border border-violet-500/30 bg-gradient-to-br from-violet-500/20 to-purple-500/20"
+                        >
+                            <Code2 :size="18" class="text-violet-500" />
+                        </div>
+                        <div>
+                            <p class="text-themed-primary text-sm font-semibold">Scalar Docs</p>
+                            <p class="text-themed-tertiary text-xs">Interactive API Reference</p>
+                        </div>
+                        <ArrowRight
+                            :size="16"
+                            class="text-themed-quaternary transition-colors group-hover:text-violet-500"
+                        />
+                    </a>
+                </div>
 
                 <!-- Stats Cards -->
                 <div

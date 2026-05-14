@@ -13,6 +13,7 @@ import {
     Settings,
     Sparkles,
     X,
+    AlertTriangle,
 } from 'lucide-vue-next';
 import { ref } from 'vue';
 import { Badge } from '@/components/ui/badge';
@@ -68,6 +69,7 @@ interface Props {
     disk: string;
     settings: AutoBackupSettings;
     server_time: string;
+    auto_backup_disabled_reason: string | null;
 }
 
 const props = defineProps<Props>();
@@ -205,7 +207,19 @@ const formatDate = (dateString: string) => {
             </div>
 
             <div class="relative z-10 mx-auto max-w-6xl p-6 sm:p-8">
-                <!-- Header -->
+                <!-- Auto Backup Disabled Warning -->
+            <div
+                v-if="auto_backup_disabled_reason"
+                class="mb-6 flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 backdrop-blur-xl"
+            >
+                <AlertTriangle :size="20" class="mt-0.5 shrink-0 text-amber-500" />
+                <div>
+                    <p class="text-sm font-semibold text-amber-500">Auto Backup Disabled</p>
+                    <p class="text-themed-tertiary mt-0.5 text-xs">{{ auto_backup_disabled_reason }}</p>
+                </div>
+            </div>
+
+            <!-- Header -->
                 <header
                     class="animate-fade-in mb-8 flex items-center justify-between gap-4 py-8"
                 >

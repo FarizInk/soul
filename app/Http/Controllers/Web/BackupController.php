@@ -25,6 +25,9 @@ class BackupController extends Controller
             'disk' => $backupDisk,
             'settings' => $autoBackupSetting->get(),
             'server_time' => now()->format('Y-m-d H:i:s T'),
+            'auto_backup_disabled_reason' => app()->environment('local')
+                ? 'Auto backup is disabled in local development environment to prevent unnecessary disk usage.'
+                : null,
         ]);
     }
 
