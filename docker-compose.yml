@@ -18,6 +18,7 @@ services:
             DOCKER_WORKERS: '${DOCKER_WORKERS:-4}'
             TZ: '${TZ:-Asia/Jakarta}'
             PHP_IDE_CONFIG: serverName=dokar
+            DB_HOST: mysql
             XDEBUG_MODE: '${XDEBUG_MODE:-debug,coverage,develop}'
             XDEBUG_CONFIG: '${XDEBUG_CONFIG:-client_host=host.docker.internal}'
         volumes:
@@ -64,3 +65,4 @@ networks:
 volumes:
     mysql-data:
         driver: local
+
