@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Actions\Note\FileHelper;
 use App\Http\Controllers\Controller;
 use App\Models\Note;
+use App\Models\Tag;
 use App\Models\TaggableRelation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -14,21 +16,37 @@ class NoteController extends Controller
     public function index(Request $request): \Inertia\Response
     {
         $query = Note::query()
-            ->with(['tags'])
-            ->when($request->has('search'), fn ($query, $search) => $query->where('name', 'like', "%{$search}%"))
-            ->when($request->has('is_public'), fn ($query, $isPublic) => $query->where('is_public', $isPublic === 'true'))
-            ->when($request->has('is_favorite'), fn ($query, $isFavorite) => $query->where('is_favorite', $isFavorite === 'true'));
+            ->with(['tags']);
 
-        // Handle sorting
+        // Search
+        if ($search = $request->input('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        // Filters
+        if ($request->has('is_public')) {
+            $query->where('is_public', $request->input('is_public') === 'true');
+        }
+        if ($request->has('is_favorite')) {
+            $query->where('is_favorite', $request->input('is_favorite') === 'true');
+        }
+        if ($tagId = $request->input('tag')) {
+            $query->whereHas('tags', fn ($q) => $q->where('tags.id', $tagId));
+        }
+
+        // Sorting
         $sortBy = $request->input('sort_by', 'updated_at');
         $sortOrder = $request->input('sort_order', 'desc');
-        if (in_array($sortBy, ['created_at', 'updated_at'])) {
+        if (in_array($sortBy, ['created_at', 'updated_at', 'name'])) {
             $query->orderBy($sortBy, $sortOrder);
         } else {
             $query->orderBy('updated_at', 'desc');
         }
 
-        $notes = $query->paginate(10);
+        $notes = $query->paginate(12);
 
         return Inertia::render('notes/index', [
             'notes' => $notes->items(),
@@ -38,12 +56,23 @@ class NoteController extends Controller
                 'total' => $notes->total(),
                 'totalPages' => $notes->lastPage(),
             ],
+            'filters' => [
+                'search' => $request->input('search', ''),
+                'is_public' => $request->input('is_public'),
+                'is_favorite' => $request->input('is_favorite'),
+                'tag' => $request->input('tag'),
+                'sort_by' => $sortBy,
+                'sort_order' => $sortOrder,
+            ],
+            'allTags' => Tag::select(['id', 'tag', 'name', 'color'])->get(),
         ]);
     }
 
     public function create(): \Inertia\Response
     {
-        return Inertia::render('notes/create');
+        return Inertia::render('notes/create', [
+            'allTags' => Tag::select(['id', 'tag', 'name', 'color'])->get(),
+        ]);
     }
 
     public function store(Request $request): \Symfony\Component\HttpFoundation\Response
@@ -68,12 +97,10 @@ class NoteController extends Controller
 
         // Handle tags with manual sync
         if ($request->has('tag_ids')) {
-            // Remove existing tags
             TaggableRelation::where('related_type', 'note')
                 ->where('related_id', $note->id)
                 ->delete();
 
-            // Add new tags
             foreach ($validated['tag_ids'] as $tagId) {
                 TaggableRelation::create([
                     'tag_id' => $tagId,
@@ -90,6 +117,7 @@ class NoteController extends Controller
     public function show(Note $note): \Inertia\Response
     {
         $note->load(['tags', 'files']);
+        FileHelper::attachPresignedUrls($note->files);
 
         return Inertia::render('notes/show', [
             'note' => $note,
@@ -98,10 +126,12 @@ class NoteController extends Controller
 
     public function edit(Note $note): \Inertia\Response
     {
-        $note->load(['tags']);
+        $note->load(['tags', 'files']);
+        FileHelper::attachPresignedUrls($note->files);
 
         return Inertia::render('notes/edit', [
             'note' => $note,
+            'allTags' => Tag::select(['id', 'tag', 'name', 'color'])->get(),
         ]);
     }
 
@@ -126,12 +156,10 @@ class NoteController extends Controller
 
         // Handle tags with manual sync
         if ($request->has('tag_ids')) {
-            // Remove existing tags
             TaggableRelation::where('related_type', 'note')
                 ->where('related_id', $note->id)
                 ->delete();
 
-            // Add new tags
             foreach ($validated['tag_ids'] as $tagId) {
                 TaggableRelation::create([
                     'tag_id' => $tagId,

@@ -16,6 +16,11 @@ class TagController extends Controller
 
         return Inertia::render('tags/index', [
             'tags' => $tags,
+            'filters' => [
+                'search' => $request->input('search', ''),
+                'order_by' => $request->input('order_by', 'created_at'),
+                'order_direction' => $request->input('order_direction', 'desc'),
+            ],
         ]);
     }
 
@@ -39,7 +44,9 @@ class TagController extends Controller
 
     public function show(Tag $tag): \Inertia\Response
     {
-        $tag = (new TagActions\GetTag)->execute($tag, withNotes: true);
+        $tag->load(['notes' => function ($query) {
+            $query->select(['id', 'name', 'description', 'is_public', 'is_favorite', 'updated_at']);
+        }]);
 
         return Inertia::render('tags/show', [
             'tag' => $tag,
