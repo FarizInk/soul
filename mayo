@@ -276,10 +276,9 @@ case "$COMMAND" in
         docker compose -f "$COMPOSE_FILE" exec -T -u "$(id -u):$(id -g)" "$APP_SERVICE" php artisan route:clear || true
         docker compose -f "$COMPOSE_FILE" exec -T -u "$(id -u):$(id -g)" "$APP_SERVICE" php artisan view:clear || true
 
-        echo "→ Installing composer dependencies..."
-        if [ "$APP_ENV" = "production" ] || [ "$APP_ENV" = "prod" ]; then
-            docker compose -f "$COMPOSE_FILE" exec -T "$APP_SERVICE" composer install --no-interaction --no-dev --optimize-autoloader
-        else
+        # Composer install only needed in dev (prod has vendor baked into image)
+        if [ "$APP_ENV" = "dev" ]; then
+            echo "→ Installing composer dependencies..."
             docker compose -f "$COMPOSE_FILE" exec -T -u "$(id -u):$(id -g)" "$APP_SERVICE" composer install --no-interaction
         fi
 
