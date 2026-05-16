@@ -9,6 +9,9 @@ fi
 
 chmod -R ugo+rw /.composer
 
+# Ensure supervisord directories exist
+mkdir -p /var/run/supervisor /var/log/supervisor
+
 if [ $# -gt 0 ]; then
     # Run custom command
     if [ "$DOCKER_USER" = "root" ] || [ "$(id -u)" = "0" ]; then
