@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import { Ghost } from 'lucide-vue-next';
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 
 const sentences = [
     'What brings you here?',
@@ -10,6 +10,8 @@ const sentences = [
     'But, this is me.',
 ];
 
+const page = usePage();
+const isLoggedIn = computed(() => !!page.props.auth?.user);
 const currentIndex = ref(0);
 const isVisible = ref(true);
 let intervalId: number | null = null;
@@ -56,7 +58,7 @@ onUnmounted(() => {
                 <div class="animate-fade-in mx-auto max-w-4xl text-center">
                     <!-- Logo/Icon -->
                     <Link
-                        href="/login"
+                        :href="isLoggedIn ? '/dashboard' : '/login'"
                         class="group relative mb-8 inline-flex cursor-pointer items-center justify-center"
                     >
                         <div
@@ -96,17 +98,11 @@ onUnmounted(() => {
                     <!-- CTA Buttons -->
                     <!-- <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
                         <Link
-                            href="/login"
+                            :href="isLoggedIn ? '/dashboard' : '/login'"
                             class="group inline-flex items-center gap-2 px-8 py-4 rounded-xl font-semibold text-white bg-gradient-to-r from-[#A855F7] to-[#9333EA] hover:shadow-xl hover:shadow-[#A855F7]/30 hover:-translate-y-0.5 transition-all duration-300"
                         >
-                            Get Started
+                            {{ isLoggedIn ? 'Dashboard' : 'Get Started' }}
                             <ArrowRight :size="20" class="group-hover:translate-x-1 transition-transform" />
-                        </Link>
-                        <Link
-                            href="/register"
-                            class="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-semibold card-themed border border-themed text-themed-secondary hover:bg-themed-hover hover:text-themed-primary transition-all duration-300"
-                        >
-                            Create Account
                         </Link>
                     </div> -->
                 </div>
