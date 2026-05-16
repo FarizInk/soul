@@ -25,74 +25,14 @@ services:
                 max-size: "10m"
                 max-file: "3"
         healthcheck:
-            test: ["CMD", "curl", "-f", "http://localhost/up"]
+            test: ["CMD-SHELL", "php artisan octane:status || exit 1"]
             interval: 10s
             timeout: 3s
             retries: 3
-            start_period: 10s
+            start_period: 30s
         depends_on:
             mysql:
                 condition: service_healthy
-        entrypoint: ["/bin/sh", "-c"]
-        command:
-          - |
-            # Install supervisor
-            apt-get update > /dev/null 2>&1
-            apt-get install -y supervisor > /dev/null 2>&1
-
-            # Create supervisord config
-            cat > /etc/supervisor/conf.d/supervisord.conf << 'EOF'
-            [supervisord]
-            nodaemon=true
-            user=root
-
-            [program:php]
-            command=/runner.sh
-            user=app
-            stdout_logfile=/dev/stdout
-            stdout_logfile_maxbytes=0
-            stderr_logfile=/dev/stderr
-            stderr_logfile_maxbytes=0
-
-            [program:scheduler]
-            command=/bin/sh -c "while true; do cd /var/www && php artisan schedule:run; sleep 60; done"
-            user=app
-            stdout_logfile=/dev/stdout
-            stdout_logfile_maxbytes=0
-            stderr_logfile=/dev/stderr
-            stderr_logfile_maxbytes=0
-            autostart=true
-            autorestart=true
-            EOF
-
-            # Create queue worker config
-            cat > /etc/supervisor/conf.d/queue-worker.conf << 'EOFQ'
-            [program:queue-worker]
-            command=/bin/sh -c "cd /var/www && php artisan queue:work --queue=default --sleep=3 --tries=3 --max-time=3600 --max-jobs=1000"
-            user=app
-            stdout_logfile=/dev/stdout
-            stdout_logfile_maxbytes=0
-            stderr_logfile=/dev/stderr
-            stderr_logfile_maxbytes=0
-            autostart=true
-            autorestart=true
-            stopwaitsecs=3600
-            EOF
-
-            # Create storage directories
-            mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs storage/app
-            mkdir -p backup
-
-            # Fix ownership: ensure app user owns storage directories
-            chown -R 1000:1000 storage backup
-
-            # Ensure writable permissions (more permissive for logs)
-            chmod -R 775 storage backup
-            chmod 777 storage/logs
-
-            # Start supervisord
-            exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
-
     mysql:
         image: mysql:8.0
         container_name: soul-mysql
