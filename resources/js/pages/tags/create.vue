@@ -33,14 +33,6 @@ const submit = () => {
     <Head title="Create Tag" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="theme-bg-gradient bg-noise-overlay relative min-h-screen">
-            <div class="pointer-events-none fixed inset-0 overflow-hidden">
-                <div class="gradient-blob blob-1 blob-primary blob-primary-light blob-primary-dark light-blob" />
-                <div class="gradient-blob blob-2 blob-primary blob-primary-light blob-primary-dark light-blob" />
-                <div class="gradient-blob blob-3 blob-primary blob-primary-light blob-primary-dark light-blob" />
-            </div>
-
-            <div class="relative z-10 mx-auto max-w-2xl p-6 sm:p-8">
                 <!-- Header -->
                 <header class="animate-fade-in mb-6 flex items-center gap-4 py-6">
                     <Link :href="tagsRoute.index().url" class="shrink-0">
@@ -159,7 +151,5 @@ const submit = () => {
                         </div>
                     </div>
                 </form>
-            </div>
-        </div>
-    </AppLayout>
+        </AppLayout>
 </template>

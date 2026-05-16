@@ -10,6 +10,7 @@ use Filament\Resources\Resource;
 use Filament\Actions;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Filament\Schemas\Components\Section;
 
 class ApiKeyResource extends Resource
 {
@@ -25,7 +26,7 @@ class ApiKeyResource extends Resource
     {
         return $schema
             ->schema([
-                Forms\Components\Section::make('API Key Details')
+                Section::make('API Key Details')
                     ->schema([
                         Forms\Components\Select::make('user_id')
                             ->relationship('user', 'name')

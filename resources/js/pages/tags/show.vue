@@ -65,16 +65,8 @@ const formatDate = (date: string) => {
     <Head :title="`${pageProps.tag.name} - Tag`" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="theme-bg-gradient bg-noise-overlay relative min-h-screen">
-            <div class="pointer-events-none fixed inset-0 overflow-hidden">
-                <div class="gradient-blob blob-1 blob-primary blob-primary-light blob-primary-dark light-blob" />
-                <div class="gradient-blob blob-2 blob-primary blob-primary-light blob-primary-dark light-blob" />
-                <div class="gradient-blob blob-3 blob-primary blob-primary-light blob-primary-dark light-blob" />
-            </div>
-
-            <div class="relative z-10 mx-auto max-w-5xl p-6 sm:p-8">
                 <!-- Header -->
-                <header class="animate-fade-in mb-6 flex items-center justify-between py-4">
+                <header class="animate-fade-in mb-6 flex items-center justify-between flex-wrap gap-4 py-4">
                     <div class="flex items-center gap-3">
                         <Link :href="tagsRoute.index().url" class="shrink-0">
                             <div class="card-themed border-themed hover:bg-themed-hover flex h-10 w-10 items-center justify-center rounded-xl border transition-colors">
@@ -171,18 +163,18 @@ const formatDate = (date: string) => {
                             </div>
 
                             <div class="space-y-3">
-                                <div class="flex items-center justify-between text-xs">
+                                <div class="flex items-center justify-between flex-wrap gap-4 text-xs">
                                     <span class="text-themed-tertiary">Color</span>
                                     <div class="flex items-center gap-2">
                                         <div class="h-4 w-4 rounded-md" :style="{ backgroundColor: pageProps.tag.color }" />
                                         <span class="text-themed-secondary font-mono">{{ pageProps.tag.color }}</span>
                                     </div>
                                 </div>
-                                <div class="flex items-center justify-between text-xs">
+                                <div class="flex items-center justify-between flex-wrap gap-4 text-xs">
                                     <span class="text-themed-tertiary">Slug</span>
                                     <span class="text-themed-secondary font-mono">@{{ pageProps.tag.tag }}</span>
                                 </div>
-                                <div class="flex items-center justify-between text-xs">
+                                <div class="flex items-center justify-between flex-wrap gap-4 text-xs">
                                     <Calendar :size="10" class="text-themed-quaternary" />
                                     <span class="text-themed-tertiary">Created</span>
                                     <span class="text-themed-primary font-medium">{{ formatDate(pageProps.tag.created_at) }}</span>
@@ -191,7 +183,5 @@ const formatDate = (date: string) => {
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-    </AppLayout>
+        </AppLayout>
 </template>

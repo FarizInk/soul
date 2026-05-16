@@ -10,6 +10,7 @@ use Filament\Resources\Resource;
 use Filament\Actions;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Filament\Schemas\Components\Section;
 
 class MetadataResource extends Resource
 {
@@ -25,7 +26,7 @@ class MetadataResource extends Resource
     {
         return $schema
             ->schema([
-                Forms\Components\Section::make('Metadata Details')
+                Section::make('Metadata Details')
                     ->schema([
                         Forms\Components\TextInput::make('name')
                             ->required()

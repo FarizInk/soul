@@ -24,7 +24,7 @@ const openSidebar = () => {
 
 <template>
     <header
-        class="border-themed/20 bg-themed-sidebar/95 sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b px-4 backdrop-blur-xl lg:px-4"
+        class="border-sidebar-border bg-sidebar/95 sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b px-4 backdrop-blur-xl lg:px-4"
     >
         <!-- Mobile: Hamburger menu | Desktop: Spacer -->
         <button

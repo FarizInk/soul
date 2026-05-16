@@ -56,23 +56,7 @@ const copyToClipboard = () => {
 <template>
     <Head title="Summarize Link" />
 
-    <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="theme-bg-gradient bg-noise-overlay relative min-h-screen">
-            <!-- Animated Background Blobs -->
-            <div class="pointer-events-none fixed inset-0 overflow-hidden">
-                <div
-                    class="gradient-blob blob-1 blob-primary blob-primary-light blob-primary-dark light-blob"
-                />
-                <div
-                    class="gradient-blob blob-2 blob-blue blob-blue-light blob-blue-dark light-blob"
-                />
-                <div
-                    class="gradient-blob blob-3 blob-primary blob-primary-light blob-primary-dark light-blob"
-                />
-            </div>
-
-            <div class="relative z-10 mx-auto max-w-4xl p-4 sm:p-6 lg:p-8">
-                <!-- Header -->
+    <AppLayout :breadcrumbs="breadcrumbs">                <!-- Header -->
                 <header
                     class="animate-fade-in mb-6 flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:py-8"
                 >
@@ -269,7 +253,5 @@ const copyToClipboard = () => {
                         <li>Results are displayed instantly (not saved)</li>
                     </ol>
                 </div>
-            </div>
-        </div>
-    </AppLayout>
+        </AppLayout>
 </template>

@@ -150,7 +150,7 @@ const logout = () => {
         <!-- Sidebar -->
         <aside
             :class="[
-                'border-themed/30 from-themed-sidebar to-themed-sidebar/95 fixed inset-y-0 left-0 z-50 flex flex-col border-r bg-gradient-to-b backdrop-blur-xl transition-all duration-300 ease-in-out lg:static',
+                'border-sidebar-border fixed inset-y-0 left-0 z-50 flex flex-col border-r bg-sidebar backdrop-blur-xl transition-all duration-300 ease-in-out lg:static',
                 // Mobile: closed = translate-x-full, open = translate-x-0
                 // Desktop: always visible, width depends on compact mode
                 isOpen
@@ -162,7 +162,7 @@ const logout = () => {
         >
             <!-- Header -->
             <div
-                class="border-themed/20 flex h-16 shrink-0 items-center justify-between border-b bg-gradient-to-r from-purple-500/10 via-transparent to-transparent px-4"
+                class="border-sidebar-border flex h-16 shrink-0 items-center justify-between border-b px-4"
             >
                 <Link
                     :href="home().url"
@@ -204,7 +204,7 @@ const logout = () => {
                 <!-- Collapse button (desktop) -->
                 <button
                     @click="toggleSidebar"
-                    class="border-themed bg-themed-sidebar text-themed-tertiary hover:text-themed-primary hover:bg-themed-hover absolute top-1/2 -right-3 z-50 hidden size-6 -translate-y-1/2 items-center justify-center rounded-full border transition-all lg:flex"
+                    class="border-themed bg-sidebar text-themed-tertiary hover:text-themed-primary hover:bg-themed-hover absolute top-1/2 -right-3 z-50 hidden size-6 -translate-y-1/2 items-center justify-center rounded-full border transition-all lg:flex"
                     :title="isCompact ? 'Expand' : 'Collapse'"
                 >
                     <ChevronLeft v-if="!isCompact" :size="12" />
@@ -327,7 +327,7 @@ const logout = () => {
 
             <!-- Footer -->
             <div
-                class="border-themed/20 relative border-t bg-gradient-to-t from-purple-500/5 via-transparent to-transparent"
+                class="border-sidebar-border relative border-t"
             >
                 <!-- Expanded state -->
                 <div v-if="!isCompact && isOpen" class="p-4">

@@ -191,23 +191,7 @@ const formatDate = (dateString: string) => {
 <template>
     <Head title="Backups" />
 
-    <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="theme-bg-gradient bg-noise-overlay relative min-h-screen">
-            <!-- Animated Background Blobs -->
-            <div class="pointer-events-none fixed inset-0 overflow-hidden">
-                <div
-                    class="gradient-blob blob-1 blob-primary blob-primary-light blob-primary-dark light-blob"
-                />
-                <div
-                    class="gradient-blob blob-2 blob-blue blob-blue-light blob-blue-dark light-blob"
-                />
-                <div
-                    class="gradient-blob blob-3 blob-primary blob-primary-light blob-primary-dark light-blob"
-                />
-            </div>
-
-            <div class="relative z-10 mx-auto max-w-6xl p-6 sm:p-8">
-                <!-- Auto Backup Disabled Warning -->
+    <AppLayout :breadcrumbs="breadcrumbs">                <!-- Auto Backup Disabled Warning -->
             <div
                 v-if="auto_backup_disabled_reason"
                 class="mb-6 flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 backdrop-blur-xl"
@@ -221,7 +205,7 @@ const formatDate = (dateString: string) => {
 
             <!-- Header -->
                 <header
-                    class="animate-fade-in mb-8 flex items-center justify-between gap-4 py-8"
+                    class="animate-fade-in mb-8 flex items-center justify-between flex-wrap gap-4 gap-4 py-8"
                 >
                     <div class="flex items-center gap-4">
                         <div class="relative">
@@ -299,7 +283,7 @@ const formatDate = (dateString: string) => {
 
                         <div class="space-y-4 py-4">
                             <!-- Enable/Disable -->
-                            <div class="flex items-center justify-between">
+                            <div class="flex items-center justify-between flex-wrap gap-4">
                                 <div class="space-y-0.5">
                                     <Label
                                         for="enabled"
@@ -864,8 +848,6 @@ const formatDate = (dateString: string) => {
                             </Card>
                         </div>
                     </template>
-                </div>
-            </div>
-        </div>
-    </AppLayout>
+               </div>
+           </AppLayout>
 </template>

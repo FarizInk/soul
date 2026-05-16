@@ -54,16 +54,7 @@ const submit = () => {
 <template>
     <Head title="Create Note" />
 
-    <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="theme-bg-gradient bg-noise-overlay relative min-h-screen">
-            <div class="pointer-events-none fixed inset-0 overflow-hidden">
-                <div class="gradient-blob blob-1 blob-primary blob-primary-light blob-primary-dark light-blob" />
-                <div class="gradient-blob blob-2 blob-primary blob-primary-light blob-primary-dark light-blob" />
-                <div class="gradient-blob blob-3 blob-primary blob-primary-light blob-primary-dark light-blob" />
-            </div>
-
-            <div class="relative z-10 mx-auto max-w-3xl p-6 sm:p-8">
-                <!-- Header -->
+    <AppLayout :breadcrumbs="breadcrumbs">                <!-- Header -->
                 <header class="animate-fade-in mb-6 flex items-center gap-4 py-6">
                     <Link :href="notesRoute.index().url" class="shrink-0">
                         <div class="card-themed border-themed hover:bg-themed-hover flex h-10 w-10 items-center justify-center rounded-xl border transition-colors">
@@ -201,7 +192,5 @@ const submit = () => {
                         </div>
                     </div>
                 </form>
-            </div>
-        </div>
-    </AppLayout>
+           </AppLayout>
 </template>

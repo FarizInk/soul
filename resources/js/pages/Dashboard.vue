@@ -139,18 +139,8 @@ const props = defineProps<{
 <template>
     <Head title="Dashboard" />
 
-    <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="theme-bg-gradient bg-noise-overlay relative min-h-screen">
-            <!-- Animated Background Blobs -->
-            <div class="pointer-events-none fixed inset-0 overflow-hidden">
-                <div class="gradient-blob blob-1 blob-primary blob-primary-light blob-primary-dark light-blob" />
-                <div class="gradient-blob blob-2 blob-blue blob-blue-light blob-blue-dark light-blob" />
-                <div class="gradient-blob blob-3 blob-primary blob-primary-light blob-primary-dark light-blob" />
-            </div>
-
-            <div class="relative z-10 mx-auto max-w-6xl p-6 sm:p-8">
-                <!-- Page Header -->
-                <header class="animate-fade-in mb-8 flex items-center justify-between py-4">
+    <AppLayout :breadcrumbs="breadcrumbs">                <!-- Page Header -->
+                <header class="animate-fade-in mb-8 flex items-center justify-between flex-wrap gap-4 py-4">
                     <div class="flex items-center gap-4">
                         <div class="relative">
                             <div class="absolute inset-0 animate-pulse rounded-2xl bg-gradient-to-br from-purple-500 to-purple-600 opacity-50" />
@@ -167,7 +157,7 @@ const props = defineProps<{
 
                 <!-- Finance Summary -->
                 <div v-if="finance" class="animate-fade-in mb-8">
-                    <div class="mb-4 flex items-center justify-between">
+                    <div class="mb-4 flex items-center justify-between flex-wrap gap-4">
                         <div class="flex items-center gap-2">
                             <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-green-500 shadow-sm">
                                 <Wallet :size="16" class="text-white" />
@@ -219,7 +209,7 @@ const props = defineProps<{
                 <div class="animate-fade-in mb-8 grid gap-4 lg:grid-cols-2" style="--delay: 0.05s">
                     <!-- This Month's Finance -->
                     <div v-if="thisMonth" class="card-themed rounded-2xl p-6 backdrop-blur-xl">
-                        <div class="mb-5 flex items-center justify-between">
+                        <div class="mb-5 flex items-center justify-between flex-wrap gap-4">
                             <div class="flex items-center gap-2">
                                 <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10">
                                     <Calendar :size="16" class="text-blue-500" />
@@ -234,7 +224,7 @@ const props = defineProps<{
                         <div class="space-y-4">
                             <!-- Monthly Income -->
                             <div>
-                                <div class="mb-1.5 flex items-center justify-between">
+                                <div class="mb-1.5 flex items-center justify-between flex-wrap gap-4">
                                     <span class="text-themed-secondary text-sm">Income</span>
                                     <div class="flex items-center gap-2">
                                         <span class="text-emerald-500 text-sm font-semibold">{{ displayAmount(thisMonth.income) }}</span>
@@ -259,7 +249,7 @@ const props = defineProps<{
 
                             <!-- Monthly Expense -->
                             <div>
-                                <div class="mb-1.5 flex items-center justify-between">
+                                <div class="mb-1.5 flex items-center justify-between flex-wrap gap-4">
                                     <span class="text-themed-secondary text-sm">Expense</span>
                                     <div class="flex items-center gap-2">
                                         <span class="text-red-500 text-sm font-semibold">{{ displayAmount(thisMonth.expense) }}</span>
@@ -284,7 +274,7 @@ const props = defineProps<{
                         </div>
 
                         <div class="mt-4 border-t border-themed pt-4">
-                            <div class="flex items-center justify-between">
+                            <div class="flex items-center justify-between flex-wrap gap-4">
                                 <span class="text-themed-tertiary text-xs">Net this month</span>
                                 <span
                                     class="text-sm font-bold"
@@ -298,7 +288,7 @@ const props = defineProps<{
 
                     <!-- Notes Activity Chart -->
                     <div class="card-themed rounded-2xl p-6 backdrop-blur-xl">
-                        <div class="mb-5 flex items-center justify-between">
+                        <div class="mb-5 flex items-center justify-between flex-wrap gap-4">
                             <div class="flex items-center gap-2">
                                 <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-500/10">
                                     <BarChart3 :size="16" class="text-purple-500" />
@@ -331,7 +321,7 @@ const props = defineProps<{
                 <div class="animate-fade-in mb-8 grid gap-4 lg:grid-cols-2" style="--delay: 0.1s">
                     <!-- Notes Breakdown -->
                     <div class="card-themed rounded-2xl p-6 backdrop-blur-xl">
-                        <div class="mb-4 flex items-center justify-between">
+                        <div class="mb-4 flex items-center justify-between flex-wrap gap-4">
                             <div class="flex items-center gap-2">
                                 <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-500/10">
                                     <BookOpen :size="16" class="text-purple-500" />
@@ -457,7 +447,5 @@ const props = defineProps<{
                         </a>
                     </div>
                 </div>
-            </div>
-        </div>
-    </AppLayout>
+        </AppLayout>
 </template>

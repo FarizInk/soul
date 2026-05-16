@@ -10,6 +10,7 @@ use Filament\Resources\Resource;
 use Filament\Actions;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Filament\Schemas\Components\Section;
 
 class TransactionResource extends Resource
 {
@@ -25,7 +26,7 @@ class TransactionResource extends Resource
     {
         return $schema
             ->schema([
-                Forms\Components\Section::make('Transaction Details')
+                Section::make('Transaction Details')
                     ->schema([
                         Forms\Components\Select::make('type')
                             ->options([

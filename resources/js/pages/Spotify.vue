@@ -77,23 +77,7 @@ const toggleAll = () => {
 <template>
     <Head title="Spotify" />
 
-    <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="theme-bg-gradient bg-noise-overlay relative min-h-screen">
-            <!-- Animated Background Blobs -->
-            <div class="pointer-events-none fixed inset-0 overflow-hidden">
-                <div
-                    class="gradient-blob blob-1 blob-green blob-green-light blob-green-dark light-blob"
-                />
-                <div
-                    class="gradient-blob blob-2 blob-green blob-green-light blob-green-dark light-blob"
-                />
-                <div
-                    class="gradient-blob blob-3 blob-green blob-green-light blob-green-dark light-blob"
-                />
-            </div>
-
-            <div class="relative z-10 mx-auto max-w-3xl p-6 sm:p-8">
-                <!-- Hero Header -->
+    <AppLayout :breadcrumbs="breadcrumbs">                <!-- Hero Header -->
                 <header
                     class="animate-fade-in mb-4 flex items-center gap-4 py-10"
                 >
@@ -195,7 +179,7 @@ const toggleAll = () => {
                         </div>
                     </div>
                     <div class="space-y-4 pt-4">
-                        <div class="flex items-center justify-between">
+                        <div class="flex items-center justify-between flex-wrap gap-4">
                             <span class="text-themed-tertiary text-sm"
                                 >Token Type</span
                             >
@@ -396,7 +380,5 @@ const toggleAll = () => {
                         </p>
                     </div>
                 </div>
-            </div>
-        </div>
-    </AppLayout>
+        </AppLayout>
 </template>

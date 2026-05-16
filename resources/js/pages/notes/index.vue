@@ -137,17 +137,8 @@ const formatDate = (date: string) => {
 <template>
     <Head title="Notes" />
 
-    <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="theme-bg-gradient bg-noise-overlay relative min-h-screen">
-            <div class="pointer-events-none fixed inset-0 overflow-hidden">
-                <div class="gradient-blob blob-1 blob-primary blob-primary-light blob-primary-dark light-blob" />
-                <div class="gradient-blob blob-2 blob-primary blob-primary-light blob-primary-dark light-blob" />
-                <div class="gradient-blob blob-3 blob-primary blob-primary-light blob-primary-dark light-blob" />
-            </div>
-
-            <div class="relative z-10 mx-auto max-w-6xl p-6 sm:p-8">
-                <!-- Header -->
-                <header class="animate-fade-in mb-6 flex items-center justify-between py-4">
+    <AppLayout :breadcrumbs="breadcrumbs">                <!-- Header -->
+                <header class="animate-fade-in mb-6 flex items-center justify-between flex-wrap gap-4 py-4">
                     <div class="flex items-center gap-4">
                         <div class="relative">
                             <div class="absolute inset-0 animate-pulse rounded-2xl bg-gradient-to-br from-[#A855F7] to-[#9333EA] opacity-50" />
@@ -306,7 +297,7 @@ const formatDate = (date: string) => {
                         </div>
 
                         <!-- Bottom row: link + date -->
-                        <div class="flex items-center justify-between">
+                        <div class="flex items-center justify-between flex-wrap gap-4">
                             <div v-if="note.link" class="text-themed-quaternary flex items-center gap-1 text-[10px]">
                                 <ExternalLink :size="10" />
                                 <span class="max-w-[120px] truncate">{{ note.link }}</span>
@@ -365,7 +356,5 @@ const formatDate = (date: string) => {
                         {{ page }}
                     </Link>
                 </div>
-            </div>
-        </div>
-    </AppLayout>
+           </AppLayout>
 </template>

@@ -10,6 +10,7 @@ use Filament\Resources\Resource;
 use Filament\Actions;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Filament\Schemas\Components\Section;
 
 class UserResource extends Resource
 {
@@ -25,7 +26,7 @@ class UserResource extends Resource
     {
         return $schema
             ->schema([
-                Forms\Components\Section::make('User Details')
+                Section::make('User Details')
                     ->schema([
                         Forms\Components\TextInput::make('name')
                             ->required()

@@ -10,6 +10,7 @@ use Filament\Resources\Resource;
 use Filament\Actions;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Filament\Schemas\Components\Section;
 
 class NoteResource extends Resource
 {
@@ -25,7 +26,7 @@ class NoteResource extends Resource
     {
         return $schema
             ->schema([
-                Forms\Components\Section::make('Note Details')
+                Section::make('Note Details')
                     ->schema([
                         Forms\Components\TextInput::make('name')
                             ->maxLength(255)

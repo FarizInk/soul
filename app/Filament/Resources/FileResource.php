@@ -10,6 +10,7 @@ use Filament\Resources\Resource;
 use Filament\Actions;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Filament\Schemas\Components\Section;
 
 class FileResource extends Resource
 {
@@ -25,7 +26,7 @@ class FileResource extends Resource
     {
         return $schema
             ->schema([
-                Forms\Components\Section::make('File Details')
+                Section::make('File Details')
                     ->schema([
                         Forms\Components\TextInput::make('original_name')
                             ->required()

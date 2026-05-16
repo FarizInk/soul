@@ -29,7 +29,9 @@ withDefaults(defineProps<Props>(), {
             </div>
             <div class="bg-noise-overlay relative z-10">
                 <AppSidebarHeader :breadcrumbs="breadcrumbs" />
-                <slot />
+                <div class="mx-auto max-w-6xl p-6 sm:p-8">
+                    <slot />
+                </div>
             </div>
         </div>
     </AppSidebar>

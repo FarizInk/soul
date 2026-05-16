@@ -74,16 +74,8 @@ const formatDate = (date: string) => {
     <Head title="Finance" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="theme-bg-gradient bg-noise-overlay relative min-h-screen">
-            <div class="pointer-events-none fixed inset-0 overflow-hidden">
-                <div class="gradient-blob blob-1 blob-primary blob-primary-light blob-primary-dark light-blob" />
-                <div class="gradient-blob blob-2 blob-primary blob-primary-light blob-primary-dark light-blob" />
-                <div class="gradient-blob blob-3 blob-primary blob-primary-light blob-primary-dark light-blob" />
-            </div>
-
-            <div class="relative z-10 mx-auto max-w-6xl p-6 sm:p-8">
                 <!-- Header -->
-                <header class="animate-fade-in mb-6 flex items-center justify-between py-8">
+                <header class="animate-fade-in mb-6 flex items-center justify-between flex-wrap gap-4 py-8">
                     <div class="flex items-center gap-4">
                         <div class="relative">
                             <div class="absolute inset-0 animate-pulse rounded-2xl bg-gradient-to-br from-purple-500 to-purple-600 opacity-50" />
@@ -147,7 +139,7 @@ const formatDate = (date: string) => {
                     <div
                         v-for="transaction in transactions"
                         :key="transaction.id"
-                        class="card-themed group flex items-center justify-between rounded-2xl p-5 backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-themed-hover"
+                        class="card-themed group flex items-center justify-between flex-wrap gap-4 rounded-2xl p-5 backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-themed-hover"
                     >
                         <div class="flex items-center gap-4">
                             <div
@@ -225,7 +217,5 @@ const formatDate = (date: string) => {
                         {{ page }}
                     </Link>
                 </div>
-            </div>
-        </div>
-    </AppLayout>
+        </AppLayout>
 </template>

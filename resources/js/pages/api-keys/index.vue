@@ -71,17 +71,8 @@ const dismissNewKey = () => {
 <template>
     <Head title="API Keys" />
 
-    <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="theme-bg-gradient bg-noise-overlay relative min-h-screen">
-            <div class="pointer-events-none fixed inset-0 overflow-hidden">
-                <div class="gradient-blob blob-1 blob-primary blob-primary-light blob-primary-dark light-blob" />
-                <div class="gradient-blob blob-2 blob-primary blob-primary-light blob-primary-dark light-blob" />
-                <div class="gradient-blob blob-3 blob-primary blob-primary-light blob-primary-dark light-blob" />
-            </div>
-
-            <div class="relative z-10 mx-auto max-w-4xl p-6 sm:p-8">
-                <!-- Header -->
-                <header class="animate-fade-in mb-6 flex items-center justify-between py-8">
+    <AppLayout :breadcrumbs="breadcrumbs">                <!-- Header -->
+                <header class="animate-fade-in mb-6 flex items-center justify-between flex-wrap gap-4 py-8">
                     <div class="flex items-center gap-4">
                         <div class="relative">
                             <div class="absolute inset-0 animate-pulse rounded-2xl bg-gradient-to-br from-purple-500 to-purple-600 opacity-50" />
@@ -153,7 +144,7 @@ const dismissNewKey = () => {
                     <div
                         v-for="key in apiKeys"
                         :key="key.id"
-                        class="card-themed group flex items-center justify-between rounded-2xl p-5 backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-themed-hover"
+                        class="card-themed group flex items-center justify-between flex-wrap gap-4 rounded-2xl p-5 backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-themed-hover"
                         :class="{ 'opacity-50': key.revoked_at }"
                     >
                         <div class="flex items-center gap-4">
@@ -210,8 +201,6 @@ const dismissNewKey = () => {
                         <p class="text-themed-tertiary text-xs"><strong class="text-themed-secondary">GET</strong> /api/tags</p>
                         <p class="text-themed-tertiary text-xs"><strong class="text-themed-secondary">GET</strong> /api/me</p>
                     </div>
-                </div>
-            </div>
-        </div>
-    </AppLayout>
+               </div>
+           </AppLayout>
 </template>

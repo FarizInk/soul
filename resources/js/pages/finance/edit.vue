@@ -47,14 +47,6 @@ const submit = () => {
     <Head title="Edit Transaction" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="theme-bg-gradient bg-noise-overlay relative min-h-screen">
-            <div class="pointer-events-none fixed inset-0 overflow-hidden">
-                <div class="gradient-blob blob-1 blob-primary blob-primary-light blob-primary-dark light-blob" />
-                <div class="gradient-blob blob-2 blob-primary blob-primary-light blob-primary-dark light-blob" />
-                <div class="gradient-blob blob-3 blob-primary blob-primary-light blob-primary-dark light-blob" />
-            </div>
-
-            <div class="relative z-10 mx-auto max-w-3xl p-6 sm:p-8">
                 <!-- Header -->
                 <header class="animate-fade-in mb-6 flex items-center gap-4 py-8">
                     <Link :href="finance.index().url" class="shrink-0">
@@ -160,7 +152,7 @@ const submit = () => {
                         </div>
 
                         <!-- Actions -->
-                        <div class="border-themed flex items-center justify-between border-t pt-4">
+                        <div class="border-themed flex items-center justify-between flex-wrap gap-4 border-t pt-4">
                             <Link :href="finance.destroy(pageProps.transaction.id).url" method="delete" as="button" class="flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm font-medium text-red-500 transition-all hover:bg-red-500/20">
                                 <Trash2 :size="16" />
                                 Delete
@@ -184,7 +176,5 @@ const submit = () => {
                         </div>
                     </div>
                 </form>
-            </div>
-        </div>
-    </AppLayout>
+        </AppLayout>
 </template>

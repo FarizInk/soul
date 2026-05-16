@@ -171,16 +171,8 @@ const colorPresets = [
     <Head title="Tags" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="theme-bg-gradient bg-noise-overlay relative min-h-screen">
-            <div class="pointer-events-none fixed inset-0 overflow-hidden">
-                <div class="gradient-blob blob-1 blob-primary blob-primary-light blob-primary-dark light-blob" />
-                <div class="gradient-blob blob-2 blob-primary blob-primary-light blob-primary-dark light-blob" />
-                <div class="gradient-blob blob-3 blob-primary blob-primary-light blob-primary-dark light-blob" />
-            </div>
-
-            <div class="relative z-10 mx-auto max-w-6xl p-6 sm:p-8">
                 <!-- Header -->
-                <header class="animate-fade-in mb-6 flex items-center justify-between py-4">
+                <header class="animate-fade-in mb-6 flex items-center justify-between flex-wrap gap-4 py-4">
                     <div class="flex items-center gap-4">
                         <div class="relative">
                             <div class="absolute inset-0 animate-pulse rounded-2xl bg-gradient-to-br from-[#A855F7] to-[#9333EA] opacity-50" />
@@ -200,7 +192,7 @@ const colorPresets = [
                 </header>
 
                 <!-- Search & Sort -->
-                <div class="animate-fade-in mb-6 flex items-center gap-3" style="--delay: 0.05s">
+                <div class="animate-fade-in mb-6 flex items-center gap-3 flex-wrap" style="--delay: 0.05s">
                     <div class="relative flex-1">
                         <Search :size="16" class="text-themed-quaternary absolute left-4 top-1/2 -translate-y-1/2" />
                         <input
@@ -409,7 +401,5 @@ const colorPresets = [
                         </DialogFooter>
                     </DialogContent>
                 </Dialog>
-            </div>
-        </div>
-    </AppLayout>
+        </AppLayout>
 </template>

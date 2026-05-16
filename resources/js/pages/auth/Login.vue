@@ -7,9 +7,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import AuthBase from '@/layouts/AuthLayout.vue';
-import { register as registerRoute } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
+import { Checkbox } from '@/components/ui/checkbox';
 
 defineProps<{
     status?: string;
@@ -77,17 +77,9 @@ defineProps<{
                     <InputError :message="errors.password" />
                 </div>
 
-                <div class="flex items-center gap-2">
-                    <Input
-                        id="remember"
-                        type="checkbox"
-                        name="remember"
-                        :tabindex="3"
-                        class="h-4 w-4"
-                    />
-                    <Label for="remember" class="text-sm"
-                        >Remember me for 30 days</Label
-                    >
+                <div class="flex items-center gap-3">
+                    <Checkbox id="remember" name="remember" :tabindex="3" />
+                    <Label for="remember" class="text-sm">Remember me</Label>
                 </div>
 
                 <Button
@@ -101,16 +93,6 @@ defineProps<{
                 </Button>
             </div>
 
-            <div class="text-center text-sm text-muted-foreground">
-                Don't have an account?
-                <TextLink
-                    :href="registerRoute()"
-                    class="underline underline-offset-4"
-                    :tabindex="5"
-                >
-                    Create account
-                </TextLink>
-            </div>
         </Form>
     </AuthBase>
 </template>

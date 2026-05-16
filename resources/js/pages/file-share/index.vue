@@ -98,7 +98,7 @@ const downloadAll = () => {
                     class="hover:shadow-md transition-shadow"
                 >
                     <CardContent class="p-4">
-                        <div class="flex items-center justify-between gap-4">
+                        <div class="flex items-center justify-between flex-wrap gap-4 gap-4">
                             <div class="flex-1 min-w-0">
                                 <h3 class="font-medium text-slate-900 dark:text-slate-50 truncate">
                                     {{ file.original_name }}

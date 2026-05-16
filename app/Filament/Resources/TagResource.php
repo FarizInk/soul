@@ -10,6 +10,7 @@ use Filament\Resources\Resource;
 use Filament\Actions;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Filament\Schemas\Components\Section;
 
 class TagResource extends Resource
 {
@@ -25,7 +26,7 @@ class TagResource extends Resource
     {
         return $schema
             ->schema([
-                Forms\Components\Section::make('Tag Details')
+                Section::make('Tag Details')
                     ->schema([
                         Forms\Components\TextInput::make('tag')
                             ->required()

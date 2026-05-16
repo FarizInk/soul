@@ -197,25 +197,9 @@ const allRecentFiles = computed(() => {
 <template>
     <Head title="Temp Upload" />
 
-    <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="theme-bg-gradient bg-noise-overlay relative min-h-screen">
-            <!-- Animated Background Blobs -->
-            <div class="pointer-events-none fixed inset-0 overflow-hidden">
-                <div
-                    class="gradient-blob blob-1 blob-primary blob-primary-light blob-primary-dark light-blob"
-                />
-                <div
-                    class="gradient-blob blob-2 blob-blue blob-blue-light blob-blue-dark light-blob"
-                />
-                <div
-                    class="gradient-blob blob-3 blob-primary blob-primary-light blob-primary-dark light-blob"
-                />
-            </div>
-
-            <div class="relative z-10 mx-auto max-w-6xl p-6 sm:p-8">
-                <!-- Header -->
+    <AppLayout :breadcrumbs="breadcrumbs">                <!-- Header -->
                 <header
-                    class="animate-fade-in mb-8 flex items-center justify-between gap-4 py-8"
+                    class="animate-fade-in mb-8 flex items-center justify-between flex-wrap gap-4 gap-4 py-8"
                 >
                     <div class="flex items-center gap-4">
                         <div class="relative">
@@ -469,7 +453,7 @@ const allRecentFiles = computed(() => {
                             class="card-themed border-themed rounded-xl border p-4"
                         >
                             <div
-                                class="flex items-center justify-between gap-4"
+                                class="flex items-center justify-between flex-wrap gap-4 gap-4"
                             >
                                 <div class="min-w-0 flex-1">
                                     <div class="flex items-center gap-2">
@@ -556,7 +540,5 @@ const allRecentFiles = computed(() => {
                         Upload files to get started with temp sharing
                     </p>
                 </div>
-            </div>
-        </div>
-    </AppLayout>
+           </AppLayout>
 </template>

@@ -62,7 +62,7 @@ defineProps<{
                         <div
                             class="rounded-lg bg-white p-6 shadow dark:bg-gray-800"
                         >
-                            <div class="flex items-center justify-between">
+                            <div class="flex items-center justify-between flex-wrap gap-4">
                                 <div>
                                     <div
                                         class="dark:text-themed-primary text-3xl font-bold text-gray-900"
@@ -82,7 +82,7 @@ defineProps<{
                         <div
                             class="rounded-lg bg-white p-6 shadow dark:bg-gray-800"
                         >
-                            <div class="flex items-center justify-between">
+                            <div class="flex items-center justify-between flex-wrap gap-4">
                                 <div>
                                     <div
                                         class="dark:text-themed-primary text-3xl font-bold text-gray-900"
