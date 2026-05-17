@@ -59,12 +59,12 @@ class GetNotes
         }
 
         // Sorting
-        $sortBy = $request->input('sort_by', 'updated_at');
+        $sortBy = $request->input('sort_by', 'created_at');
         $sortOrder = $request->input('sort_order', 'desc');
         if (in_array($sortBy, ['created_at', 'updated_at', 'name'])) {
             $query->orderBy($sortBy, $sortOrder);
         } else {
-            $query->orderBy('updated_at', 'desc');
+            $query->orderBy('created_at', 'desc');
         }
 
         return $query->paginate($request->input('limit', 10));

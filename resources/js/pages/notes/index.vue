@@ -117,12 +117,26 @@ const clearFilters = () => {
 
 const hasActiveFilters = computed(() => {
     const f = props.filters;
-    return f && (f.search || f.is_public || f.is_favorite || f.tag || f.sort_by !== 'updated_at' || f.sort_order !== 'desc');
+    return f && (f.search || f.is_public || f.is_favorite || f.tag || f.sort_by !== 'created_at' || f.sort_order !== 'desc');
 });
 
 const stripHtml = (html: string | null): string => {
     if (!html) return '';
-    return html.replace(/<[^>]*>/g, '').slice(0, 120);
+    let text = html
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/p>/gi, '\n')
+        .replace(/<\/h[1-6]>/gi, '\n')
+        .replace(/<li[^>]*>/gi, '- ')
+        .replace(/<\/li>/gi, '\n')
+        .replace(/<\/div>/gi, '\n')
+        .replace(/<[^>]*>/g, '')
+        .replace(/&amp;/g, '&')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&nbsp;/g, ' ')
+        .replace(/\n{2,}/g, '\n')
+        .trim();
+    return text.slice(0, 120);
 };
 
 const formatDate = (date: string) => {
@@ -277,7 +291,7 @@ const formatDate = (date: string) => {
                         </div>
 
                         <!-- Description preview -->
-                        <p class="text-themed-tertiary mb-3 line-clamp-2 text-xs leading-relaxed">
+                        <p class="text-themed-tertiary mb-3 line-clamp-3 whitespace-pre-line text-xs leading-relaxed">
                             {{ stripHtml(note.description) || 'No description' }}
                         </p>
 

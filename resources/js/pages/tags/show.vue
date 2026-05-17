@@ -49,7 +49,21 @@ const deleteTag = async () => {
 
 const stripHtml = (html: string | null): string => {
     if (!html) return '';
-    return html.replace(/<[^>]*>/g, '').slice(0, 100);
+    let text = html
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/p>/gi, '\n')
+        .replace(/<\/h[1-6]>/gi, '\n')
+        .replace(/<li[^>]*>/gi, '- ')
+        .replace(/<\/li>/gi, '\n')
+        .replace(/<\/div>/gi, '\n')
+        .replace(/<[^>]*>/g, '')
+        .replace(/&amp;/g, '&')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&nbsp;/g, ' ')
+        .replace(/\n{2,}/g, '\n')
+        .trim();
+    return text.slice(0, 100);
 };
 
 const formatDate = (date: string) => {
@@ -123,7 +137,7 @@ const formatDate = (date: string) => {
                                         <span class="text-themed-primary truncate text-sm font-semibold">{{ note.name }}</span>
                                         <Star v-if="note.is_favorite" :size="12" class="shrink-0 fill-amber-500 text-amber-500" />
                                     </div>
-                                    <p class="text-themed-tertiary mb-2 line-clamp-2 text-xs">
+                                    <p class="text-themed-tertiary mb-2 line-clamp-3 whitespace-pre-line text-xs">
                                         {{ stripHtml(note.description) || 'No description' }}
                                     </p>
                                     <div class="flex items-center gap-2">
