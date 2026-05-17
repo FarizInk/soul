@@ -13,12 +13,12 @@ class GetNotes
      */
     public function execute(Request $request, ?\App\Models\User $user = null): LengthAwarePaginator
     {
-        $isAdmin = $user && $user->is_admin;
+        $isAuthenticated = $user !== null;
 
         $query = Note::query()->with(['tags', 'files']);
 
-        // Access Control: Non-admin users can only see public notes
-        if (! $isAdmin) {
+        // Access Control: Unauthenticated users can only see public notes
+        if (! $isAuthenticated) {
             $query->where('is_public', true);
         }
 
@@ -32,26 +32,26 @@ class GetNotes
             });
         }
 
-        // Filter by is_favorite (public filter)
+        // Filter by is_favorite
         if ($request->has('is_favorite')) {
             $query->where('is_favorite', $request->boolean('is_favorite'));
         }
 
-        // Filter by tag_id (legacy, for backward compatibility)
+        // Filter by tag
         if ($request->has('tag')) {
             $query->whereHas('tags', fn ($q) => $q->where('tags.id', $request->input('tag')));
         }
 
-        // Admin-only filters: include_tags
-        if ($isAdmin && $request->has('include_tags')) {
+        // Authenticated-only filters: include_tags
+        if ($isAuthenticated && $request->has('include_tags')) {
             $includeTags = explode(',', $request->input('include_tags'));
             $query->whereHas('tags', function ($q) use ($includeTags) {
                 $q->whereIn('tags.id', $includeTags);
             });
         }
 
-        // Admin-only filters: exclude_tags
-        if ($isAdmin && $request->has('exclude_tags')) {
+        // Authenticated-only filters: exclude_tags
+        if ($isAuthenticated && $request->has('exclude_tags')) {
             $excludeTags = explode(',', $request->input('exclude_tags'));
             $query->whereDoesntHave('tags', function ($q) use ($excludeTags) {
                 $q->whereIn('tags.id', $excludeTags);

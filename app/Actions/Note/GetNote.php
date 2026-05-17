@@ -15,11 +15,9 @@ class GetNote
      */
     public function execute(Note $note, ?\App\Models\User $user = null): Note
     {
-        $isAdmin = $user && $user->is_admin;
-
-        // Access Control: Non-admin users can only access public notes
-        if (! $isAdmin && ! $note->is_public) {
-            throw new AccessDeniedHttpException('This note is not public. Admin access required.');
+        // Access Control: Unauthenticated users can only access public notes
+        if ($user === null && ! $note->is_public) {
+            throw new AccessDeniedHttpException('This note is not public. Authentication required.');
         }
 
         return $note->load(['tags', 'files']);
