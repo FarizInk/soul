@@ -17,6 +17,8 @@ services:
             - ./storage:/var/www/storage
             # Bind mount for local backups
             - ./backup:/var/www/backup
+            # Bind mount .env to override baked-in image env
+            - ./.env:/var/www/.env
         networks:
             - backend
         logging:
