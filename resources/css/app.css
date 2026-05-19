@@ -902,3 +902,41 @@
 .prose-sm h2 { font-size: 1.25rem; }
 .prose-sm h3 { font-size: 1.125rem; }
 .prose-sm h4 { font-size: 1rem; }
+
+/* ============================================
+   Performance Mode - Disable heavy visual effects
+   ============================================ */
+
+.perf-mode .gradient-blob {
+    display: none;
+}
+
+.perf-mode .light-blob {
+    display: none;
+}
+
+.perf-mode .bg-noise-overlay::before,
+.perf-mode .bg-noise-overlay::after {
+    display: none;
+}
+
+.perf-mode .glassmorphism,
+.perf-mode .glassmorphism-sidebar,
+.perf-mode .card-glass,
+.perf-mode .card-themed {
+    backdrop-filter: none;
+}
+
+.perf-mode [class*="animate-pulse"] {
+    animation: none;
+}
+
+.perf-mode .animate-status-pulse {
+    animation: none;
+}
+
+.perf-mode .animate-fade-in {
+    animation: none;
+    opacity: 1;
+    transform: none;
+}

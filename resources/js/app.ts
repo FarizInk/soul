@@ -5,6 +5,7 @@ import { createApp, h } from 'vue';
 import '../css/app.css';
 import FlashMessage from './components/FlashMessage.vue';
 import { initializeTheme } from './composables/useAppearance';
+import { initializePerformanceMode } from './composables/usePerformanceMode';
 
 // App name that can be updated at runtime
 let appName = import.meta.env.VITE_APP_NAME || 'Laravel';
@@ -38,3 +39,5 @@ createInertiaApp({
 
 // This will set light / dark mode on page load...
 initializeTheme();
+// This will apply performance mode on page load...
+initializePerformanceMode();
