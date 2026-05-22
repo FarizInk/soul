@@ -48,6 +48,9 @@ export default defineConfig({
             },
         }),
     ],
+    resolve: {
+        dedupe: ['react', 'react-dom', 'react-dom/client'],
+    },
     server: {
         host: '0.0.0.0',
         port: 5172,

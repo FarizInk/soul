@@ -63,6 +63,8 @@ return [
         \App\Http\Routes\WebFinanceRoute::class,
         \App\Http\Routes\WebTempUploadRoute::class,
         \App\Http\Routes\WebSettingsRoute::class,
+        \App\Http\Routes\WebDrawingRoute::class,
+        \App\Http\Routes\ApiDrawingRoute::class,
     ],
 
     'api' => [

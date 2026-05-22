@@ -22,6 +22,7 @@ import {
     Calendar,
     BarChart3,
     Plus,
+    PenTool,
 } from 'lucide-vue-next';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { dashboard } from '@/routes';
@@ -102,6 +103,7 @@ const externalLinks = computed(() => {
         { title: 'Admin Panel', description: 'Filament Dashboard', icon: Settings, color: 'from-amber-400 to-orange-500', href: '/filament' },
         { title: 'Scribe Docs', description: 'API Documentation', icon: FileText, color: 'from-emerald-400 to-green-500', href: '/docs' },
         { title: 'Scalar Docs', description: 'Interactive API Reference', icon: Code2, color: 'from-violet-400 to-purple-500', href: '/scalar' },
+        { title: 'Excalidraw', description: 'Drawing & Whiteboard', icon: PenTool, color: 'from-cyan-400 to-blue-500', href: '/excalidraw' },
     ];
 });
 

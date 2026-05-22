@@ -9,11 +9,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('drawings', function (Blueprint $table) {
-            $table->id();
+            $table->uuid('id')->primary();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('title')->default('Untitled Drawing');
             $table->longText('data')->nullable();
-            $table->string('thumbnail')->nullable();
+            $table->longText('thumbnail')->nullable();
             $table->timestamps();
         });
     }

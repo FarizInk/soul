@@ -1,5 +1,7 @@
+import React from 'react';
+import '@excalidraw/excalidraw/index.css';
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { Excalidraw, MainMenu, WelcomeScreen } from '@excalidraw/excalidraw';
+import { Excalidraw, MainMenu } from '@excalidraw/excalidraw';
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 import { exportToBlob } from '@excalidraw/utils';
 import { apiFetch } from './api';
@@ -7,7 +9,7 @@ import './excalidraw-app.css';
 
 type Props = {
     initialDrawing: {
-        id?: number;
+        id?: string;
         title?: string;
         data?: Record<string, unknown>;
     } | null;
@@ -19,10 +21,18 @@ type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 export default function ExcalidrawEditor({ initialDrawing, drawingId }: Props) {
     const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
     const [title, setTitle] = useState(initialDrawing?.title || 'Untitled Drawing');
-    const [currentDrawingId, setCurrentDrawingId] = useState<number | null>(
-        initialDrawing?.id ? Number(initialDrawing.id) : null
+    const [currentDrawingId, setCurrentDrawingId] = useState<string | null>(
+        initialDrawing?.id || null
     );
+    const [isDark, setIsDark] = useState(document.documentElement.classList.contains('dark'));
     const excalidrawAPI = useRef<ExcalidrawImperativeAPI | null>(null);
+    const toggleTheme = useCallback(() => {
+        const next = !isDark;
+        setIsDark(next);
+        document.documentElement.classList.toggle('dark', next);
+        localStorage.setItem('theme', next ? 'dark' : 'light');
+    }, [isDark]);
+
     const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const lastSavedDataRef = useRef<string>('');
 
@@ -94,15 +104,19 @@ export default function ExcalidrawEditor({ initialDrawing, drawingId }: Props) {
                     method: 'POST',
                     body: JSON.stringify(payload),
                 });
-                if (!res.ok) throw new Error('Save failed');
+                if (!res.ok) {
+                    console.error('[Excalidraw] POST failed:', res.status, await res.text());
+                    throw new Error('Save failed');
+                }
                 const created = await res.json();
+                console.log('[Excalidraw] POST saved, id:', created.id);
                 setCurrentDrawingId(created.id);
                 window.history.replaceState(null, '', `/excalidraw/${created.id}`);
             }
 
             setSaveStatus('saved');
             setTimeout(() => setSaveStatus('idle'), 2000);
-        } catch {
+        } catch (err) {
             setSaveStatus('error');
             setTimeout(() => setSaveStatus('idle'), 3000);
         }
@@ -152,15 +166,30 @@ export default function ExcalidrawEditor({ initialDrawing, drawingId }: Props) {
                     className="excalidraw-title-input"
                     placeholder="Drawing title..."
                 />
+                <button
+                    type="button"
+                    onClick={toggleTheme}
+                    className="excalidraw-theme-btn"
+                    title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                >
+                    {isDark ? '☀' : '☾'}
+                </button>
+                <button
+                    type="button"
+                    onClick={() => saveDrawing(true)}
+                    disabled={saveStatus === 'saving'}
+                    className="excalidraw-save-btn"
+                >
+                    {saveStatus === 'saving' ? 'Saving...' : 'Save'}
+                </button>
                 <div className="excalidraw-save-status">
-                    {saveStatus === 'saving' && <span className="save-saving">Saving...</span>}
                     {saveStatus === 'saved' && <span className="save-saved">✓ Saved</span>}
-                    {saveStatus === 'error' && <span className="save-error">✗ Error saving</span>}
+                    {saveStatus === 'error' && <span className="save-error">✗ Error</span>}
                 </div>
             </div>
             <div className="excalidraw-container">
                 <Excalidraw
-                    ref={(api) => { excalidrawAPI.current = api; }}
+                    excalidrawAPI={(api) => { excalidrawAPI.current = api; }}
                     initialData={
                         initialDrawing?.data
                             ? {
@@ -177,17 +206,12 @@ export default function ExcalidrawEditor({ initialDrawing, drawingId }: Props) {
                 >
                     <MainMenu>
                         <MainMenu.DefaultItems.LoadScene />
-                        <MainMenu.DefaultItems.SaveToActiveFile />
                         <MainMenu.DefaultItems.Export />
                         <MainMenu.DefaultItems.ClearCanvas />
                         <MainMenu.DefaultItems.ToggleTheme />
                         <MainMenu.DefaultItems.ChangeCanvasBackground />
                     </MainMenu>
-                    <WelcomeScreen>
-                        <WelcomeScreen.Hints.ToolbarHint />
-                        <WelcomeScreen.Hints.MenuHint />
-                        <WelcomeScreen.Hints.HelpHint />
-                    </WelcomeScreen>
+
                 </Excalidraw>
             </div>
         </div>
