@@ -56,6 +56,11 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasMany(ApiKey::class);
     }
 
+    public function drawings()
+    {
+        return $this->hasMany(Drawing::class);
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->is_admin;

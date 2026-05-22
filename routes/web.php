@@ -3,6 +3,7 @@
 require __DIR__.'/settings.php';
 
 use App\Http\Controllers\Web\ApiKeyController;
+use App\Http\Controllers\Web\DrawingController;
 use App\Http\Controllers\Web\FinanceController;
 use App\Http\Controllers\Web\NoteController;
 use App\Http\Controllers\Web\TagController;
@@ -78,6 +79,13 @@ Route::middleware(['auth'])->group(function () {
     // Temp Upload routes (admin only)
     Route::middleware(['App\Http\Middleware\IsAdmin'])->prefix('temp-upload')->group(function () {
         Route::get('/', [TempUploadController::class, 'index'])->name('temp-upload.index');
+    });
+
+    // Excalidraw Drawing routes
+    Route::prefix('excalidraw')->group(function () {
+        Route::get('/', [DrawingController::class, 'index'])->name('excalidraw.index');
+        Route::get('/new', [DrawingController::class, 'create'])->name('excalidraw.new');
+        Route::get('/{drawing}', [DrawingController::class, 'edit'])->name('excalidraw.edit');
     });
 });
 

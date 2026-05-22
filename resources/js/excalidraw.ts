@@ -1,0 +1,20 @@
+import { createRoot } from 'react-dom/client';
+import '../css/app.css';
+import './excalidraw/excalidraw-app.css';
+
+if (document.getElementById('excalidraw-list')) {
+    const { default: DrawingList } = await import('./excalidraw/DrawingList');
+    const container = document.getElementById('excalidraw-list');
+    const drawings = JSON.parse(container!.dataset.drawings!);
+    const root = createRoot(container!);
+    root.render(DrawingList({ drawings }));
+}
+
+if (document.getElementById('excalidraw-editor')) {
+    const { default: ExcalidrawEditor } = await import('./excalidraw/ExcalidrawEditor');
+    const container = document.getElementById('excalidraw-editor');
+    const drawingData = container!.dataset.drawing === 'null' ? null : JSON.parse(container!.dataset.drawing!);
+    const drawingId = container!.dataset.drawingId || null;
+    const root = createRoot(container!);
+    root.render(ExcalidrawEditor({ initialDrawing: drawingData, drawingId }));
+}

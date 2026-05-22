@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\FileController;
+use App\Http\Controllers\Api\DrawingController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\FinanceController;
 use App\Http\Controllers\Api\NoteController;
@@ -78,4 +79,7 @@ Route::middleware('auth.orApiKey')->group(function () {
     // Auth Routes
     Route::post('logout', [AuthController::class, 'logout'])->name('api.logout');
     Route::get('me', [AuthController::class, 'me'])->name('api.me');
+
+    // Drawings Routes
+    Route::apiResource('drawings', DrawingController::class);
 });
