@@ -1,4 +1,5 @@
 import React from 'react';
+import LucideIcon from './LucideIcon';
 import '@excalidraw/excalidraw/index.css';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { Excalidraw, MainMenu } from '@excalidraw/excalidraw';
@@ -152,9 +153,7 @@ export default function ExcalidrawEditor({ initialDrawing, drawingId }: Props) {
         <div className="excalidraw-wrapper">
             <div className="excalidraw-topbar">
                 <a href="/excalidraw" className="excalidraw-back-btn">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M19 12H5M12 19l-7-7 7-7" />
-                    </svg>
+                    <LucideIcon name="arrow-left" size={18} />
                     Drawings
                 </a>
                 <input
@@ -172,7 +171,7 @@ export default function ExcalidrawEditor({ initialDrawing, drawingId }: Props) {
                     className="excalidraw-theme-btn"
                     title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
                 >
-                    {isDark ? '☀' : '☾'}
+                    {isDark ? <LucideIcon name="sun" size={18} /> : <LucideIcon name="moon" size={18} />}
                 </button>
                 <button
                     type="button"
@@ -180,11 +179,13 @@ export default function ExcalidrawEditor({ initialDrawing, drawingId }: Props) {
                     disabled={saveStatus === 'saving'}
                     className="excalidraw-save-btn"
                 >
-                    {saveStatus === 'saving' ? 'Saving...' : 'Save'}
+                    {saveStatus === 'saving'
+                        ? <><LucideIcon name="loader" size={16} className="excalidraw-spin" /> Saving...</>
+                        : <><LucideIcon name="save" size={16} /> Save</>}
                 </button>
                 <div className="excalidraw-save-status">
-                    {saveStatus === 'saved' && <span className="save-saved">✓ Saved</span>}
-                    {saveStatus === 'error' && <span className="save-error">✗ Error</span>}
+                    {saveStatus === 'saved' && <span className="save-saved"><LucideIcon name="check" size={14} /> Saved</span>}
+                    {saveStatus === 'error' && <span className="save-error"><LucideIcon name="x" size={14} /> Error</span>}
                 </div>
             </div>
             <div className="excalidraw-container">

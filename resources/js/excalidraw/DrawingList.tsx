@@ -1,6 +1,7 @@
 import React from 'react';
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { apiFetch } from './api';
+import LucideIcon from './LucideIcon';
 
 type Drawing = {
     id: number;
@@ -18,6 +19,14 @@ export default function DrawingList({ drawings: initialDrawings }: Props) {
     const [drawings, setDrawings] = useState(initialDrawings);
     const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
     const [search, setSearch] = useState('');
+    const [isDark, setIsDark] = useState(document.documentElement.classList.contains('dark'));
+
+    const toggleTheme = useCallback(() => {
+        const next = !isDark;
+        setIsDark(next);
+        document.documentElement.classList.toggle('dark', next);
+        localStorage.setItem('theme', next ? 'dark' : 'light');
+    }, [isDark]);
 
     const filtered = drawings.filter((d) =>
         d.title.toLowerCase().includes(search.toLowerCase())
@@ -53,22 +62,34 @@ export default function DrawingList({ drawings: initialDrawings }: Props) {
                 <div className="excalidraw-list-header-inner">
                     <div className="excalidraw-list-title-row">
                         <h1 className="excalidraw-list-title">Excalidraw</h1>
-                        <a href="/dashboard" className="excalidraw-back-dashboard">
-                            ← Dashboard
-                        </a>
+                        <div className="excalidraw-list-title-actions">
+                            <button
+                                type="button"
+                                onClick={toggleTheme}
+                                className="excalidraw-theme-btn"
+                                title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                            >
+                                {isDark ? <LucideIcon name="sun" size={18} /> : <LucideIcon name="moon" size={18} />}
+                            </button>
+                            <a href="/dashboard" className="excalidraw-back-dashboard">
+                                <LucideIcon name="layout-dashboard" size={16} />
+                                Dashboard
+                            </a>
+                        </div>
                     </div>
                     <div className="excalidraw-list-actions">
-                        <input
-                            type="text"
-                            placeholder="Search drawings..."
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            className="excalidraw-search-input"
-                        />
+                        <div className="excalidraw-search-wrapper">
+                            <LucideIcon name="search" size={16} className="excalidraw-search-icon" />
+                            <input
+                                type="text"
+                                placeholder="Search drawings..."
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                className="excalidraw-search-input"
+                            />
+                        </div>
                         <a href="/excalidraw/new" className="excalidraw-new-btn">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <path d="M12 5v14M5 12h14" />
-                            </svg>
+                            <LucideIcon name="plus" size={18} />
                             New Drawing
                         </a>
                     </div>
@@ -78,12 +99,11 @@ export default function DrawingList({ drawings: initialDrawings }: Props) {
             <div className="excalidraw-list-content">
                 {filtered.length === 0 ? (
                     <div className="excalidraw-empty">
-                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.4">
-                            <path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z" />
-                        </svg>
+                        <LucideIcon name="pencil" size={48} className="excalidraw-empty-icon" />
                         <p>{search ? 'No drawings match your search' : 'No drawings yet'}</p>
                         {!search && (
                             <a href="/excalidraw/new" className="excalidraw-new-btn">
+                                <LucideIcon name="plus" size={18} />
                                 Create your first drawing
                             </a>
                         )}
@@ -98,9 +118,7 @@ export default function DrawingList({ drawings: initialDrawings }: Props) {
                                             <img src={drawing.thumbnail} alt={drawing.title} />
                                         ) : (
                                             <div className="excalidraw-card-placeholder">
-                                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                                                    <path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z" />
-                                                </svg>
+                                                <LucideIcon name="pen-tool" size={32} />
                                             </div>
                                         )}
                                     </div>
@@ -119,9 +137,7 @@ export default function DrawingList({ drawings: initialDrawings }: Props) {
                                     }}
                                     title="Delete drawing"
                                 >
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                        <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
-                                    </svg>
+                                    <LucideIcon name="trash-2" size={16} />
                                 </button>
                             </div>
                         ))}

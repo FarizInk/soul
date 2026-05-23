@@ -67,17 +67,22 @@
     white-space: nowrap;
     min-width: 50px;
     text-align: right;
+    display: flex;
+    align-items: center;
+    gap: 4px;
 }
 
 .excalidraw-theme-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     padding: 6px 10px;
     border: 1px solid var(--border);
     border-radius: 6px;
     background: transparent;
     color: var(--foreground);
-    font-size: 16px;
     cursor: pointer;
-    transition: background-color 0.15s;
+    transition: background-color 0.15s, color 0.15s;
     line-height: 1;
 }
 
@@ -87,6 +92,9 @@
 }
 
 .excalidraw-save-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     padding: 6px 16px;
     border: none;
     border-radius: 6px;
@@ -108,18 +116,29 @@
     cursor: not-allowed;
 }
 
-.save-saving {
-    color: var(--muted-foreground);
+.excalidraw-spin {
+    animation: excalidraw-spin 1s linear infinite;
+}
+
+@keyframes excalidraw-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
 }
 
 .save-saved {
     color: hsl(142 76% 36%);
     font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 4px;
 }
 
 .save-error {
     color: var(--destructive);
     font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 4px;
 }
 
 .excalidraw-container {
@@ -165,7 +184,16 @@
     margin: 0;
 }
 
+.excalidraw-list-title-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
 .excalidraw-back-dashboard {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     color: var(--muted-foreground);
     text-decoration: none;
     font-size: 14px;
@@ -182,9 +210,23 @@
     align-items: center;
 }
 
-.excalidraw-search-input {
+.excalidraw-search-wrapper {
+    position: relative;
     flex: 1;
-    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+}
+
+.excalidraw-search-icon {
+    position: absolute;
+    left: 12px;
+    color: var(--muted-foreground);
+    pointer-events: none;
+}
+
+.excalidraw-search-input {
+    width: 100%;
+    padding: 8px 14px 8px 36px;
     border: 1px solid var(--border);
     border-radius: 8px;
     background: var(--input);
@@ -234,6 +276,10 @@
     text-align: center;
     color: var(--muted-foreground);
     gap: 16px;
+}
+
+.excalidraw-empty-icon {
+    opacity: 0.3;
 }
 
 .excalidraw-empty p {
