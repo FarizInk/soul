@@ -13,7 +13,7 @@ class DrawingController extends Controller
     {
         $drawings = $request->user()
             ->drawings()
-            ->select(['id', 'title', 'thumbnail', 'updated_at', 'created_at'])
+            ->select(['id', 'title', 'thumbnail', 'is_public', 'updated_at', 'created_at'])
             ->orderBy('updated_at', 'desc')
             ->get();
 
@@ -56,9 +56,21 @@ class DrawingController extends Controller
             'title' => ['nullable', 'string', 'max:255'],
             'data' => ['nullable', 'array'],
             'thumbnail' => ['nullable', 'string'],
+            'is_public' => ['nullable', 'boolean'],
         ]);
 
         $drawing->update($validated);
+
+        return response()->json($drawing);
+    }
+
+    public function togglePublic(Request $request, Drawing $drawing): JsonResponse
+    {
+        if ($drawing->user_id !== $request->user()->id) {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
+
+        $drawing->update(['is_public' => ! $drawing->is_public]);
 
         return response()->json($drawing);
     }

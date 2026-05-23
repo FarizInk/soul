@@ -16,12 +16,14 @@ class Drawing extends Model
         'title',
         'data',
         'thumbnail',
+        'is_public',
     ];
 
     protected function casts(): array
     {
         return [
             'data' => 'array',
+            'is_public' => 'boolean',
         ];
     }
 

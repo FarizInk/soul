@@ -81,5 +81,6 @@ Route::middleware('auth.orApiKey')->group(function () {
     Route::get('me', [AuthController::class, 'me'])->name('api.me');
 
     // Drawings Routes
+    Route::patch('drawings/{drawing}/toggle-public', [DrawingController::class, 'togglePublic'])->name('api.drawings.toggle-public');
     Route::apiResource('drawings', DrawingController::class);
 });

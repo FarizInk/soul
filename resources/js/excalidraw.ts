@@ -19,3 +19,11 @@ if (document.getElementById('excalidraw-editor')) {
     const root = createRoot(container!);
     root.render(React.createElement(ExcalidrawEditor, { initialDrawing: drawingData, drawingId }));
 }
+
+if (document.getElementById('excalidraw-share')) {
+    const { default: DrawingViewer } = await import('./excalidraw/DrawingViewer');
+    const container = document.getElementById('excalidraw-share');
+    const drawingData = JSON.parse(container!.dataset.drawing!);
+    const root = createRoot(container!);
+    root.render(React.createElement(DrawingViewer, { drawing: drawingData }));
+}

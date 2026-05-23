@@ -501,3 +501,85 @@
         width: 100%;
     }
 }
+
+/* ============================================
+   Share / Public Toggle
+   ============================================ */
+
+.excalidraw-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.excalidraw-share-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s, opacity 0.15s;
+    white-space: nowrap;
+}
+
+.excalidraw-share-toggle:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.excalidraw-share-toggle.is-public {
+    background: hsl(142 76% 36% / 0.1);
+    border-color: hsl(142 76% 36% / 0.3);
+    color: hsl(142 76% 36%);
+}
+
+.excalidraw-share-toggle.is-public:hover {
+    background: hsl(142 76% 36% / 0.2);
+}
+
+.excalidraw-share-toggle.is-private {
+    background: transparent;
+    color: var(--muted-foreground);
+}
+
+.excalidraw-share-toggle.is-private:hover {
+    border-color: var(--ring);
+    color: var(--foreground);
+}
+
+.excalidraw-copy-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--foreground);
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 0.15s, opacity 0.15s;
+    white-space: nowrap;
+}
+
+.excalidraw-copy-link-btn:hover {
+    background: var(--accent);
+    color: var(--accent-foreground);
+}
+
+/* ============================================
+   Share / Read-only Viewer
+   ============================================ */
+
+.excalidraw-share-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--foreground);
+}

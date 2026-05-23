@@ -12,7 +12,7 @@ class DrawingController extends Controller
     public function index()
     {
         $drawings = Drawing::where('user_id', Auth::id())
-            ->select(['id', 'title', 'thumbnail', 'updated_at', 'created_at'])
+            ->select(['id', 'title', 'thumbnail', 'is_public', 'updated_at', 'created_at'])
             ->orderBy('updated_at', 'desc')
             ->get();
 
@@ -31,5 +31,14 @@ class DrawingController extends Controller
         }
 
         return view('excalidraw.editor', ['drawing' => $drawing]);
+    }
+
+    public function show(Request $request, Drawing $drawing)
+    {
+        if (! $drawing->is_public) {
+            abort(404);
+        }
+
+        return view('excalidraw.share', ['drawing' => $drawing]);
     }
 }
