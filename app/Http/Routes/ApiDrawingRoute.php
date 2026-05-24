@@ -15,6 +15,7 @@ class ApiDrawingRoute extends BaseRoute
             $this->router->get('/{drawing}', [DrawingController::class, 'show'])->name('api.drawings.show');
             $this->router->put('/{drawing}', [DrawingController::class, 'update'])->name('api.drawings.update');
             $this->router->delete('/{drawing}', [DrawingController::class, 'destroy'])->name('api.drawings.destroy');
+            $this->router->patch('/{drawing}/toggle-public', [DrawingController::class, 'togglePublic'])->name('api.drawings.toggle-public');
         });
     }
 }
