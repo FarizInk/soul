@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import { Ghost } from 'lucide-vue-next';
 import { home } from '@/routes';
 
 defineProps<{
@@ -11,32 +11,34 @@ defineProps<{
 
 <template>
     <div
-        class="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10"
+        class="flex min-h-svh flex-col items-center justify-center gap-6 bg-s-canvas-dark p-6 md:p-10"
     >
         <div class="w-full max-w-sm">
             <div class="flex flex-col gap-8">
-                <div class="flex flex-col items-center gap-4">
+                <!-- Logo & Header -->
+                <div class="flex flex-col items-center gap-5">
                     <Link
                         :href="home()"
-                        class="flex flex-col items-center gap-2 font-medium"
+                        class="group flex flex-col items-center gap-3"
                     >
                         <div
-                            class="mb-1 flex h-9 w-9 items-center justify-center rounded-md"
+                            class="flex h-12 w-12 items-center justify-center rounded-lg bg-s-lime transition-transform duration-300 group-hover:scale-110"
                         >
-                            <AppLogoIcon
-                                class="size-9 fill-current text-[var(--foreground)] dark:text-white"
-                            />
+                            <Ghost :size="24" class="text-s-ink" />
                         </div>
-                        <span class="sr-only">{{ title }}</span>
                     </Link>
-                    <div class="space-y-2 text-center">
-                        <h1 class="text-xl font-medium">{{ title }}</h1>
-                        <p class="text-center text-sm text-muted-foreground">
+                    <div class="space-y-1.5 text-center">
+                        <h1 class="text-s-on-primary text-xl font-bold tracking-tight">{{ title }}</h1>
+                        <p class="text-s-muted text-sm">
                             {{ description }}
                         </p>
                     </div>
                 </div>
-                <slot />
+
+                <!-- Form Content -->
+                <div class="card-themed p-6">
+                    <slot />
+                </div>
             </div>
         </div>
     </div>

@@ -23,7 +23,7 @@ import { store } from '@/routes/password/confirm';
         >
             <div class="space-y-6">
                 <div class="grid gap-2">
-                    <Label htmlFor="password">Password</Label>
+                    <Label for="password" class="text-s-on-primary">Password</Label>
                     <Input
                         id="password"
                         type="password"
@@ -39,7 +39,7 @@ import { store } from '@/routes/password/confirm';
 
                 <div class="flex items-center">
                     <Button
-                        class="w-full"
+                        class="w-full bg-primary text-white hover:opacity-90 rounded-lg"
                         :disabled="processing"
                         data-test="confirm-password-button"
                     >

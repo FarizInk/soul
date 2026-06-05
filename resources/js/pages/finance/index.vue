@@ -75,21 +75,18 @@ const formatDate = (date: string) => {
 
     <AppLayout :breadcrumbs="breadcrumbs">
                 <!-- Header -->
-                <header class="animate-fade-in mb-6 flex items-center justify-between flex-wrap gap-4 py-8">
+                <header class="animate-fade-in mb-6 flex items-center justify-between flex-wrap gap-4 py-6">
                     <div class="flex items-center gap-4">
-                        <div class="relative">
-                            <div class="absolute inset-0 animate-pulse rounded-2xl bg-gradient-to-br from-purple-500 to-purple-600 opacity-50" />
-                            <div class="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-500 to-purple-600 shadow-lg shadow-purple-500/30">
-                                <Wallet :size="28" class="text-white" />
-                            </div>
+                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-s-lime">
+                            <Wallet :size="22" class="text-s-ink" />
                         </div>
                         <div>
-                            <h1 class="text-themed-primary text-3xl font-black tracking-tight sm:text-4xl">Finance</h1>
+                            <h1 class="text-themed-primary text-2xl font-black tracking-tight sm:text-3xl">Finance</h1>
                             <p class="text-themed-secondary">Track your income and expenses</p>
                         </div>
                     </div>
                     <Link :href="finance.create().url">
-                        <Button class="text-white border-0 bg-gradient-to-br from-purple-500 to-purple-600 hover:shadow-xl hover:shadow-purple-500/30">
+                        <Button class="text-white border-0 bg-primary">
                             <Plus class="mr-2 size-4" />
                             Add Transaction
                         </Button>
@@ -99,10 +96,10 @@ const formatDate = (date: string) => {
                 <!-- Summary Cards -->
                 <div v-if="summary" class="animate-fade-in mb-8 grid gap-4 sm:grid-cols-3" style="--delay: 0.05s">
                     <!-- Income -->
-                    <div class="card-themed rounded-2xl p-6 backdrop-blur-xl">
+                    <div class="card-themed rounded-xl p-6">
                         <div class="flex items-center gap-3 mb-3">
-                            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10">
-                                <ArrowUpRight :size="20" class="text-emerald-500" />
+                            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-s-lime/10">
+                                <ArrowUpRight :size="20" class="text-s-lime" />
                             </div>
                             <span class="text-themed-secondary text-sm font-medium">Total Income</span>
                         </div>
@@ -110,10 +107,10 @@ const formatDate = (date: string) => {
                     </div>
 
                     <!-- Expense -->
-                    <div class="card-themed rounded-2xl p-6 backdrop-blur-xl">
+                    <div class="card-themed rounded-xl p-6">
                         <div class="flex items-center gap-3 mb-3">
                             <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-red-500/10">
-                                <ArrowDownRight :size="20" class="text-red-500" />
+                                <ArrowDownRight :size="20" class="text-s-pink" />
                             </div>
                             <span class="text-themed-secondary text-sm font-medium">Total Expense</span>
                         </div>
@@ -121,14 +118,14 @@ const formatDate = (date: string) => {
                     </div>
 
                     <!-- Balance -->
-                    <div class="card-themed rounded-2xl p-6 backdrop-blur-xl">
+                    <div class="card-themed rounded-xl p-6">
                         <div class="flex items-center gap-3 mb-3">
-                            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500/10">
-                                <DollarSign :size="20" class="text-purple-500" />
+                            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-s-lime/10">
+                                <DollarSign :size="20" class="text-s-lime" />
                             </div>
                             <span class="text-themed-secondary text-sm font-medium">Balance</span>
                         </div>
-                        <p class="text-2xl font-bold" :class="summary.balance >= 0 ? 'text-purple-500' : 'text-red-500'">
+                        <p class="text-2xl font-bold" :class="summary.balance >= 0 ? 'text-s-lime' : 'text-s-pink'">
                             {{ formatAmount(summary.balance) }}
                         </p>
                     </div>
@@ -139,15 +136,15 @@ const formatDate = (date: string) => {
                     <div
                         v-for="transaction in transactions"
                         :key="transaction.id"
-                        class="card-themed group flex items-center justify-between flex-wrap gap-4 rounded-2xl p-5 backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-themed-hover"
+                        class="card-themed group flex items-center justify-between flex-wrap gap-4 rounded-xl p-5 transition-all duration-300 hover:bg-themed-hover"
                     >
                         <div class="flex items-center gap-4">
                             <div
                                 class="flex h-12 w-12 items-center justify-center rounded-xl"
-                                :class="transaction.type === 'income' ? 'bg-emerald-500/10' : 'bg-red-500/10'"
+                                :class="transaction.type === 'income' ? 'bg-s-lime/10' : 'bg-red-500/10'"
                             >
-                                <ArrowUpRight v-if="transaction.type === 'income'" :size="22" class="text-emerald-500" />
-                                <ArrowDownRight v-else :size="22" class="text-red-500" />
+                                <ArrowUpRight v-if="transaction.type === 'income'" :size="22" class="text-s-lime" />
+                                <ArrowDownRight v-else :size="22" class="text-s-pink" />
                             </div>
                             <div>
                                 <p class="text-themed-primary font-semibold">
@@ -173,7 +170,7 @@ const formatDate = (date: string) => {
                         <div class="flex items-center gap-4">
                             <span
                                 class="text-lg font-bold"
-                                :class="transaction.type === 'income' ? 'text-emerald-500' : 'text-red-500'"
+                                :class="transaction.type === 'income' ? 'text-s-lime' : 'text-s-pink'"
                             >
                                 {{ transaction.type === 'income' ? '+' : '-' }}{{ formatAmount(transaction.amount) }}
                             </span>
@@ -189,14 +186,14 @@ const formatDate = (date: string) => {
                 </div>
 
                 <!-- Empty State -->
-                <div v-else class="card-themed animate-fade-in flex flex-col items-center justify-center rounded-2xl p-12 backdrop-blur-xl" style="--delay: 0.1s">
-                    <div class="bg-themed-input border-themed mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border">
+                <div v-else class="card-themed animate-fade-in flex flex-col items-center justify-center rounded-xl p-12" style="--delay: 0.1s">
+                    <div class="bg-themed-input border-themed mb-4 flex h-16 w-16 items-center justify-center rounded-xl border">
                         <Wallet :size="32" class="text-themed-quaternary" />
                     </div>
                     <h3 class="text-themed-primary mb-2 text-xl font-bold">No transactions yet</h3>
                     <p class="text-themed-tertiary mb-6">Start tracking your finances</p>
                     <Link :href="finance.create().url">
-                        <Button class="text-white border-0 bg-gradient-to-br from-purple-500 to-purple-600 hover:shadow-xl hover:shadow-purple-500/30">
+                        <Button class="text-white border-0 bg-primary">
                             <Plus class="mr-2 size-4" />
                             Add Transaction
                         </Button>
@@ -211,7 +208,7 @@ const formatDate = (date: string) => {
                         :href="finance.index({ query: { page } }).url"
                         class="flex h-10 w-10 items-center justify-center rounded-xl text-sm font-medium transition-all duration-200"
                         :class="pagination.page === page
-                            ? 'text-white bg-gradient-to-br from-purple-500 to-purple-600 shadow-lg shadow-purple-500/20'
+                            ? 'text-white bg-primary'
                             : 'card-themed border-themed border text-themed-secondary hover:bg-themed-hover'"
                     >
                         {{ page }}

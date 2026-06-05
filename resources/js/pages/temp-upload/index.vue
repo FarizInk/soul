@@ -199,22 +199,15 @@ const allRecentFiles = computed(() => {
 
     <AppLayout :breadcrumbs="breadcrumbs">                <!-- Header -->
                 <header
-                    class="animate-fade-in mb-8 flex items-center justify-between flex-wrap gap-4 gap-4 py-8"
+                    class="animate-fade-in mb-8 flex items-center justify-between flex-wrap gap-4 py-6"
                 >
                     <div class="flex items-center gap-4">
-                        <div class="relative">
-                            <div
-                                class="absolute inset-0 animate-pulse rounded-2xl bg-gradient-to-br from-[#A855F7] to-[#9333EA] opacity-50"
-                            />
-                            <div
-                                class="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#A855F7] to-[#9333EA] shadow-lg shadow-[#A855F7]/30"
-                            >
-                                <Upload :size="28" class="text-white" />
-                            </div>
+                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-s-lime">
+                                <Upload :size="22" class="text-s-ink" />
                         </div>
                         <div>
                             <h1
-                                class="text-themed-primary text-3xl font-black tracking-tight sm:text-4xl"
+                                class="text-themed-primary text-2xl font-black tracking-tight sm:text-3xl"
                             >
                                 Temp Upload
                             </h1>
@@ -228,13 +221,13 @@ const allRecentFiles = computed(() => {
                 <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
                     <!-- Upload Section -->
                     <div
-                        class="card-themed animate-fade-in rounded-2xl p-6 backdrop-blur-xl"
+                        class="card-themed animate-fade-in rounded-xl p-6"
                         style="--delay: 0.1s"
                     >
                         <h2
                             class="text-themed-primary mb-4 flex items-center gap-2 text-xl font-bold"
                         >
-                            <Upload :size="20" class="text-[#A855F7]" />
+                            <Upload :size="20" class="text-s-lime" />
                             Upload Files
                         </h2>
 
@@ -250,7 +243,7 @@ const allRecentFiles = computed(() => {
                                     type="file"
                                     multiple
                                     accept="*/*"
-                                    class="bg-themed-input border-themed text-themed-primary w-full cursor-pointer rounded-xl border px-4 py-3 file:mr-4 file:rounded-lg file:border-0 file:bg-[#A855F7]/20 file:px-4 file:py-2 file:text-[#A855F7] hover:file:bg-[#A855F7]/30"
+                                    class="bg-themed-input border-themed text-themed-primary w-full cursor-pointer rounded-xl border px-4 py-3 file:mr-4 file:rounded-lg file:border-0 file:bg-s-lime/20 file:px-4 file:py-2 file:text-s-lime hover:file:bg-s-lime/30"
                                     @change="handleFileSelect"
                                 />
                                 <p
@@ -269,7 +262,7 @@ const allRecentFiles = computed(() => {
                                 :disabled="
                                     isUploading || selectedFiles.length === 0
                                 "
-                                class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-[#A855F7] to-[#9333EA] px-4 py-3 font-semibold text-white transition-all hover:shadow-xl hover:shadow-[#A855F7]/30 disabled:cursor-not-allowed disabled:opacity-50"
+                                class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-semibold text-white transition-all disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 <Loader2
                                     v-if="isUploading"
@@ -313,13 +306,13 @@ const allRecentFiles = computed(() => {
 
                     <!-- Create Shortlink Section -->
                     <div
-                        class="card-themed animate-fade-in rounded-2xl p-6 backdrop-blur-xl"
+                        class="card-themed animate-fade-in rounded-xl p-6"
                         style="--delay: 0.2s"
                     >
                         <h2
                             class="text-themed-primary mb-4 flex items-center gap-2 text-xl font-bold"
                         >
-                            <LinkIcon :size="20" class="text-[#A855F7]" />
+                            <LinkIcon :size="20" class="text-s-lime" />
                             Create Shortlink
                         </h2>
 
@@ -338,7 +331,7 @@ const allRecentFiles = computed(() => {
                                     class="flex cursor-pointer items-center gap-3 rounded-xl p-3 transition-all"
                                     :class="
                                         selectedFileIds.includes(file.id)
-                                            ? 'border border-[#A855F7]/50 bg-[#A855F7]/20'
+                                            ? 'border border-s-lime/50 bg-s-lime/20'
                                             : 'bg-themed-input border-themed hover:border-themed-hover border'
                                     "
                                 >
@@ -372,7 +365,7 @@ const allRecentFiles = computed(() => {
                                                 selectedFileIds.includes(
                                                     file.id,
                                                 )
-                                                    ? 'bg-[#A855F7]'
+                                                    ? 'bg-s-lime'
                                                     : 'border-themed border'
                                             "
                                         >
@@ -396,7 +389,7 @@ const allRecentFiles = computed(() => {
                                     isCreatingShortlink ||
                                     selectedFileIds.length === 0
                                 "
-                                class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-[#A855F7] to-[#9333EA] px-4 py-3 font-semibold text-white transition-all hover:shadow-xl hover:shadow-[#A855F7]/30 disabled:cursor-not-allowed disabled:opacity-50"
+                                class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-semibold text-white transition-all disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 <Loader2
                                     v-if="isCreatingShortlink"
@@ -414,7 +407,7 @@ const allRecentFiles = computed(() => {
 
                         <div v-else class="py-8 text-center">
                             <div
-                                class="bg-themed-input border-themed mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border"
+                                class="bg-themed-input border-themed mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl border"
                             >
                                 <Upload
                                     :size="24"
@@ -442,7 +435,7 @@ const allRecentFiles = computed(() => {
                     <h2
                         class="text-themed-primary mb-4 flex items-center gap-2 text-xl font-bold"
                     >
-                        <LinkIcon :size="20" class="text-[#A855F7]" />
+                        <LinkIcon :size="20" class="text-s-lime" />
                         Recent Shortlinks
                     </h2>
 
@@ -459,12 +452,12 @@ const allRecentFiles = computed(() => {
                                     <div class="flex items-center gap-2">
                                         <ExternalLink
                                             :size="16"
-                                            class="shrink-0 text-[#A855F7]"
+                                            class="shrink-0 text-s-lime"
                                         />
                                         <a
                                             :href="shortlink.shortlink_url"
                                             target="_blank"
-                                            class="truncate text-sm font-medium text-[#A855F7] hover:underline"
+                                            class="truncate text-sm font-medium text-s-lime hover:underline"
                                         >
                                             {{ shortlink.shortlink_code }}
                                         </a>
@@ -529,7 +522,7 @@ const allRecentFiles = computed(() => {
                     style="--delay: 0.3s"
                 >
                     <div
-                        class="bg-themed-input border-themed mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border"
+                        class="bg-themed-input border-themed mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-xl border"
                     >
                         <Upload :size="32" class="text-themed-quaternary" />
                     </div>

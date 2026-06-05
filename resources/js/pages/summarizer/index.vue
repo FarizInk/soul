@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
+import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { Sparkles, ExternalLink, Loader2, Copy, Check } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -58,25 +58,14 @@ const copyToClipboard = () => {
 
     <AppLayout :breadcrumbs="breadcrumbs">                <!-- Header -->
                 <header
-                    class="animate-fade-in mb-6 flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:py-8"
+                    class="animate-fade-in mb-6 flex flex-col gap-4 py-6 sm:flex-row sm:items-center"
                 >
                     <div class="flex items-center gap-4">
-                        <div class="relative shrink-0">
-                            <div
-                                class="absolute inset-0 animate-pulse rounded-2xl bg-gradient-to-br from-[#A855F7] to-[#9333EA] opacity-50"
-                            />
-                            <div
-                                class="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#A855F7] to-[#9333EA] shadow-lg shadow-[#A855F7]/30 sm:h-14 sm:w-14"
-                            >
+                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-s-lime">
                                 <Sparkles
-                                    :size="20"
-                                    class="text-white sm:hidden"
+                                    :size="22"
+                                    class="text-s-ink"
                                 />
-                                <Sparkles
-                                    :size="24"
-                                    class="hidden text-white sm:block"
-                                />
-                            </div>
                         </div>
                         <div>
                             <h1
@@ -95,7 +84,7 @@ const copyToClipboard = () => {
 
                 <!-- Main Card -->
                 <div
-                    class="card-themed animate-fade-in rounded-2xl p-4 backdrop-blur-xl sm:p-6"
+                    class="card-themed animate-fade-in rounded-xl p-4 sm:p-6"
                     style="--delay: 0.1s"
                 >
                     <div class="space-y-6">
@@ -115,7 +104,7 @@ const copyToClipboard = () => {
                                     v-model="form.url"
                                     type="url"
                                     placeholder="https://example.com/article"
-                                    class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary w-full flex-1 rounded-xl border px-4 py-3 text-sm transition-all focus:border-[#A855F7]/50 focus:ring-2 focus:ring-[#A855F7]/20 focus:outline-none sm:w-auto"
+                                    class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary w-full flex-1 rounded-xl border px-4 py-3 text-sm transition-all focus:border-s-lime/30 focus:ring-2 focus:ring-s-lime/10 focus:outline-none sm:w-auto"
                                     :disabled="form.processing"
                                 />
                                 <button
@@ -123,7 +112,7 @@ const copyToClipboard = () => {
                                     :disabled="
                                         form.processing || !form.url.trim()
                                     "
-                                    class="flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-[#A855F7] to-[#9333EA] px-4 py-3 text-sm font-semibold text-white transition-all hover:shadow-xl hover:shadow-[#A855F7]/30 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:px-6"
+                                    class="flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white transition-all disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:px-6"
                                 >
                                     <Loader2
                                         v-if="form.processing"
@@ -157,7 +146,7 @@ const copyToClipboard = () => {
                                 >
                                     <ExternalLink
                                         :size="16"
-                                        class="shrink-0 text-[#A855F7]"
+                                        class="shrink-0 text-s-lime"
                                     />
                                     <div class="min-w-0 flex-1">
                                         <p
@@ -211,7 +200,7 @@ const copyToClipboard = () => {
                             class="py-8 text-center sm:py-12"
                         >
                             <div
-                                class="bg-themed-input border-themed mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border sm:h-16 sm:w-16"
+                                class="bg-themed-input border-themed mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl border sm:h-16 sm:w-16"
                             >
                                 <Sparkles
                                     :size="24"

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import AppearanceTabs from '@/components/AppearanceTabs.vue';
-import PerformanceModeToggle from '@/components/PerformanceModeToggle.vue';
 import Heading from '@/components/Heading.vue';
+import PerformanceModeToggle from '@/components/PerformanceModeToggle.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { edit } from '@/routes/appearance';

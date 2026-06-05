@@ -27,7 +27,7 @@ const form = useForm({
 const colorPresets = [
     '#3B82F6', '#EF4444', '#10B981', '#F59E0B', '#8B5CF6',
     '#EC4899', '#06B6D4', '#84CC16', '#F97316', '#6366F1',
-    '#14B8A6', '#A855F7',
+    '#14B8A6', '#533afd',
 ];
 
 const submit = () => {
@@ -44,26 +44,23 @@ const submit = () => {
                 <!-- Header -->
                 <header class="animate-fade-in mb-6 flex items-center gap-4 py-6">
                     <Link :href="tagsRoute.show(pageProps.tag.tag).url" class="shrink-0">
-                        <div class="card-themed border-themed hover:bg-themed-hover flex h-10 w-10 items-center justify-center rounded-xl border transition-colors">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-themed-input border border-themed transition-colors hover:bg-themed-hover">
                             <ArrowLeft :size="18" class="text-themed-secondary" />
                         </div>
                     </Link>
                     <div class="flex items-center gap-3">
-                        <div class="relative">
-                            <div class="absolute inset-0 animate-pulse rounded-2xl opacity-50" :style="{ backgroundColor: pageProps.tag.color }" />
-                            <div class="relative flex h-12 w-12 items-center justify-center rounded-2xl shadow-lg" :style="{ backgroundColor: pageProps.tag.color }">
-                                <Folder :size="22" class="text-white" />
-                            </div>
+                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-s-lime">
+                            <Folder :size="22" class="text-s-ink" />
                         </div>
                         <div>
-                            <h1 class="text-themed-primary text-2xl font-black tracking-tight">Edit Tag</h1>
+                            <h1 class="text-themed-primary text-2xl font-black tracking-tight sm:text-3xl">Edit Tag</h1>
                             <p class="text-themed-secondary text-sm truncate max-w-[200px] sm:max-w-none">{{ pageProps.tag.name }}</p>
                         </div>
                     </div>
                 </header>
 
                 <!-- Form -->
-                <form @submit.prevent="submit" class="card-themed animate-fade-in rounded-2xl p-6 backdrop-blur-xl" style="--delay: 0.1s">
+                <form @submit.prevent="submit" class="card-themed animate-fade-in rounded-xl p-6" style="--delay: 0.1s">
                     <div class="space-y-5">
                         <!-- Tag ID (read-only) -->
                         <div class="space-y-2">
@@ -76,12 +73,12 @@ const submit = () => {
 
                         <!-- Display Name -->
                         <div class="space-y-2">
-                            <label class="text-themed-primary text-sm font-medium">Display Name *</label>
+                            <label class="text-themed-primary text-sm font-medium block mb-1.5">Display Name *</label>
                             <input
                                 v-model="form.name"
                                 type="text"
                                 placeholder="Enter display name"
-                                class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary w-full rounded-xl border px-4 py-3 text-sm transition-all focus:border-[#A855F7]/50 focus:ring-2 focus:ring-[#A855F7]/20 focus:outline-none"
+                                class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary w-full rounded-xl border px-4 py-3 text-sm transition-all focus:border-s-lime/30 focus:ring-2 focus:ring-s-lime/10 focus:outline-none"
                                 :class="{ 'border-red-500/50': form.errors.name }"
                             />
                             <p v-if="form.errors.name" class="text-sm text-red-400">{{ form.errors.name }}</p>
@@ -89,7 +86,7 @@ const submit = () => {
 
                         <!-- Color -->
                         <div class="space-y-2">
-                            <label class="text-themed-primary text-sm font-medium">Color</label>
+                            <label class="text-themed-primary text-sm font-medium block mb-1.5">Color</label>
                             <div class="flex items-center gap-3">
                                 <input
                                     v-model="form.color"
@@ -107,7 +104,7 @@ const submit = () => {
 
                         <!-- Color Presets -->
                         <div class="space-y-2">
-                            <label class="text-themed-primary text-sm font-medium">Quick Select</label>
+                            <label class="text-themed-primary text-sm font-medium block mb-1.5">Quick Select</label>
                             <div class="flex flex-wrap gap-2">
                                 <button
                                     v-for="preset in colorPresets"
@@ -146,7 +143,7 @@ const submit = () => {
                             <button
                                 type="submit"
                                 :disabled="form.processing"
-                                class="flex items-center gap-2 rounded-xl bg-gradient-to-br from-[#A855F7] to-[#9333EA] px-6 py-2.5 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#A855F7]/30 disabled:cursor-not-allowed disabled:opacity-50"
+                                class="flex items-center gap-2 rounded-xl bg-primary px-6 py-2.5 text-sm font-semibold text-white transition-all disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 <Save :size="14" />
                                 {{ form.processing ? 'Saving...' : 'Save Changes' }}

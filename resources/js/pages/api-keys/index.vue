@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { Key, Plus, Trash2, Copy, Check, X } from 'lucide-vue-next';
+import { ref, computed } from 'vue';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
-import { ref, computed } from 'vue';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'API Keys', href: '/api-keys' },
@@ -72,23 +72,20 @@ const dismissNewKey = () => {
     <Head title="API Keys" />
 
     <AppLayout :breadcrumbs="breadcrumbs">                <!-- Header -->
-                <header class="animate-fade-in mb-6 flex items-center justify-between flex-wrap gap-4 py-8">
+                <header class="animate-fade-in mb-6 flex items-center justify-between flex-wrap gap-4 py-6">
                     <div class="flex items-center gap-4">
-                        <div class="relative">
-                            <div class="absolute inset-0 animate-pulse rounded-2xl bg-gradient-to-br from-purple-500 to-purple-600 opacity-50" />
-                            <div class="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-500 to-purple-600 shadow-lg shadow-purple-500/30">
-                                <Key :size="28" class="text-white" />
-                            </div>
+                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-s-lime">
+                            <Key :size="22" class="text-s-ink" />
                         </div>
                         <div>
-                            <h1 class="text-themed-primary text-3xl font-black tracking-tight sm:text-4xl">API Keys</h1>
+                            <h1 class="text-themed-primary text-2xl font-black tracking-tight sm:text-3xl">API Keys</h1>
                             <p class="text-themed-secondary">Manage API keys for external applications</p>
                         </div>
                     </div>
                 </header>
 
                 <!-- New Key Banner -->
-                <div v-if="newKey && showNewKey" class="animate-fade-in mb-6 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-5 backdrop-blur-xl">
+                <div v-if="newKey && showNewKey" class="animate-fade-in mb-6 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-5">
                     <div class="flex items-start justify-between gap-4">
                         <div class="flex-1">
                             <div class="flex items-center gap-2 mb-2">
@@ -118,20 +115,20 @@ const dismissNewKey = () => {
                 </div>
 
                 <!-- Create Form -->
-                <form @submit.prevent="submit" class="card-themed animate-fade-in mb-8 rounded-2xl p-6 backdrop-blur-xl" style="--delay: 0.05s">
+                <form @submit.prevent="submit" class="card-themed animate-fade-in mb-8 rounded-xl p-6" style="--delay: 0.05s">
                     <h2 class="text-themed-primary mb-4 text-lg font-bold">Generate New Key</h2>
                     <div class="flex gap-3">
                         <input
                             v-model="form.name"
                             type="text"
                             placeholder="e.g. My Portfolio Site"
-                            class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary flex-1 rounded-xl border px-4 py-2.5 text-sm transition-all focus:border-purple-500/50 focus:ring-2 focus:ring-purple-500/20 focus:outline-none"
+                            class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary flex-1 rounded-xl border px-4 py-2.5 text-sm transition-all focus:border-s-lime/30 focus:ring-2 focus:ring-s-lime/10 focus:outline-none"
                             required
                         />
                         <Button
                             type="submit"
                             :disabled="form.processing"
-                            class="text-white border-0 bg-gradient-to-br from-purple-500 to-purple-600 hover:shadow-xl hover:shadow-purple-500/30"
+                            class="text-white border-0 bg-primary"
                         >
                             <Plus class="mr-2 size-4" />
                             Generate
@@ -144,14 +141,14 @@ const dismissNewKey = () => {
                     <div
                         v-for="key in apiKeys"
                         :key="key.id"
-                        class="card-themed group flex items-center justify-between flex-wrap gap-4 rounded-2xl p-5 backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-themed-hover"
+                        class="card-themed group flex items-center justify-between flex-wrap gap-4 rounded-xl p-5 transition-all duration-300 hover:bg-themed-hover"
                         :class="{ 'opacity-50': key.revoked_at }"
                     >
                         <div class="flex items-center gap-4">
                             <div class="flex h-12 w-12 items-center justify-center rounded-xl"
-                                :class="key.revoked_at ? 'bg-red-500/10' : 'bg-purple-500/10'"
+                                :class="key.revoked_at ? 'bg-red-500/10' : 'bg-s-lime/10'"
                             >
-                                <Key :size="22" :class="key.revoked_at ? 'text-red-500' : 'text-purple-500'" />
+                                <Key :size="22" :class="key.revoked_at ? 'text-red-500' : 'text-s-lime'" />
                             </div>
                             <div>
                                 <p class="text-themed-primary font-semibold">{{ key.name }}</p>
@@ -176,8 +173,8 @@ const dismissNewKey = () => {
                     </div>
 
                     <!-- Empty State -->
-                    <div v-if="apiKeys.length === 0" class="card-themed animate-fade-in flex flex-col items-center justify-center rounded-2xl p-12 backdrop-blur-xl" style="--delay: 0.1s">
-                        <div class="bg-themed-input border-themed mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border">
+                    <div v-if="apiKeys.length === 0" class="card-themed animate-fade-in flex flex-col items-center justify-center rounded-xl p-12" style="--delay: 0.1s">
+                        <div class="bg-themed-input border-themed mb-4 flex h-16 w-16 items-center justify-center rounded-xl border">
                             <Key :size="32" class="text-themed-quaternary" />
                         </div>
                         <h3 class="text-themed-primary mb-2 text-xl font-bold">No API keys yet</h3>
@@ -186,7 +183,7 @@ const dismissNewKey = () => {
                 </div>
 
                 <!-- Usage Info -->
-                <div class="card-themed animate-fade-in mt-8 rounded-2xl p-6 backdrop-blur-xl" style="--delay: 0.15s">
+                <div class="card-themed animate-fade-in mt-8 rounded-xl p-6" style="--delay: 0.15s">
                     <h3 class="text-themed-primary mb-3 text-sm font-bold">Usage</h3>
                     <div class="bg-black/20 rounded-xl p-4">
                         <code class="text-themed-tertiary text-xs leading-relaxed">

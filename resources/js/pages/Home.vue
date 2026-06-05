@@ -37,21 +37,8 @@ onUnmounted(() => {
     <Head title="Soul" />
 
     <div
-        class="theme-bg-gradient bg-noise-overlay relative flex h-screen flex-col overflow-hidden"
+        class="theme-bg relative flex h-screen flex-col overflow-hidden"
     >
-        <!-- Animated Background Blobs -->
-        <div class="pointer-events-none fixed inset-0 overflow-hidden">
-            <div
-                class="gradient-blob blob-1 blob-primary blob-primary-light blob-primary-dark light-blob"
-            />
-            <div
-                class="gradient-blob blob-2 blob-blue blob-blue-light blob-blue-dark light-blob"
-            />
-            <div
-                class="gradient-blob blob-3 blob-primary blob-primary-light blob-primary-dark light-blob"
-            />
-        </div>
-
         <div class="relative z-10 flex flex-1 flex-col">
             <!-- Hero Section -->
             <section class="flex flex-1 items-center justify-center px-6 py-12">
@@ -62,12 +49,12 @@ onUnmounted(() => {
                         class="group relative mb-8 inline-flex cursor-pointer items-center justify-center"
                     >
                         <div
-                            class="absolute inset-0 animate-pulse rounded-3xl bg-gradient-to-br from-[#A855F7] to-[#9333EA] opacity-20 blur-2xl"
+                            class="absolute inset-0 rounded-3xl bg-s-lime opacity-10"
                         />
                         <div
-                            class="relative flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-br from-[#A855F7] to-[#9333EA] shadow-2xl shadow-[#A855F7]/30 transition-all duration-300 group-hover:scale-110 group-hover:shadow-[#A855F7]/50"
+                            class="relative flex h-24 w-24 items-center justify-center rounded-3xl bg-s-lime transition-all duration-300 group-hover:scale-110 group-hover:shadow-lg"
                         >
-                            <Ghost :size="48" class="text-white" />
+                            <Ghost :size="48" class="text-s-ink" />
                         </div>
                     </Link>
 
@@ -99,7 +86,7 @@ onUnmounted(() => {
                     <!-- <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
                         <Link
                             :href="isLoggedIn ? '/dashboard' : '/login'"
-                            class="group inline-flex items-center gap-2 px-8 py-4 rounded-xl font-semibold text-white bg-gradient-to-r from-[#A855F7] to-[#9333EA] hover:shadow-xl hover:shadow-[#A855F7]/30 hover:-translate-y-0.5 transition-all duration-300"
+                            class="group inline-flex items-center gap-2 px-8 py-4 rounded-xl font-semibold text-white bg-primary transition-all duration-300"
                         >
                             {{ isLoggedIn ? 'Dashboard' : 'Get Started' }}
                             <ArrowRight :size="20" class="group-hover:translate-x-1 transition-transform" />
@@ -112,7 +99,7 @@ onUnmounted(() => {
             <footer class="border-themed border-t px-6 py-6">
                 <div class="mx-auto max-w-4xl text-center">
                     <p class="text-themed-tertiary text-sm">
-                        Built with <span class="text-red-500">♥</span> using
+                        Built with <span class="text-s-pink">&hearts;</span> using
                         Laravel & Vue 3
                     </p>
                 </div>

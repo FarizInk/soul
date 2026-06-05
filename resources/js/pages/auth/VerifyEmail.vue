@@ -21,7 +21,7 @@ defineProps<{
 
         <div
             v-if="status === 'verification-link-sent'"
-            class="mb-4 text-center text-sm font-medium text-green-600"
+            class="mb-4 rounded-xl border border-s-lime/30 bg-s-lime/10 p-4 text-center text-sm font-medium text-s-lime"
         >
             A new verification link has been sent to the email address you
             provided during registration.
@@ -32,7 +32,7 @@ defineProps<{
             class="space-y-6 text-center"
             v-slot="{ processing }"
         >
-            <Button :disabled="processing" variant="secondary">
+            <Button :disabled="processing" class="w-full bg-primary text-white hover:opacity-90 rounded-lg">
                 <Spinner v-if="processing" />
                 Resend verification email
             </Button>
@@ -40,7 +40,7 @@ defineProps<{
             <TextLink
                 :href="logout()"
                 as="button"
-                class="mx-auto block text-sm"
+                class="mx-auto block text-sm text-s-muted hover:text-s-on-primary"
             >
                 Log out
             </TextLink>

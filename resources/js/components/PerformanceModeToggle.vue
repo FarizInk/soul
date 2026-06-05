@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { usePerformanceMode } from '@/composables/usePerformanceMode';
-import Switch from '@/components/ui/switch/Switch.vue';
 import { computed } from 'vue';
+import Switch from '@/components/ui/switch/Switch.vue';
+import { usePerformanceMode } from '@/composables/usePerformanceMode';
 
 const { performanceMode, updatePerformanceMode } = usePerformanceMode();
 

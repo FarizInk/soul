@@ -33,7 +33,7 @@ const displayEmail = computed(() => props.user?.email || '');
             :alt="displayName"
         />
         <AvatarFallback
-            class="rounded-lg bg-gradient-to-br from-[#A855F7] to-[#9333EA] text-xs font-semibold text-white"
+            class="rounded-lg bg-[#533afd] text-xs font-semibold text-white"
         >
             {{ getInitials(displayName) }}
         </AvatarFallback>

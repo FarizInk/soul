@@ -26,18 +26,15 @@ const submit = () => {
     <Head title="Add Transaction" />
 
     <AppLayout>            <!-- Header -->
-            <header class="animate-fade-in mb-6 flex items-center gap-4 py-8">
+            <header class="animate-fade-in mb-6 flex items-center gap-4 py-6">
                 <Link :href="finance.index().url" class="shrink-0">
-                    <div class="card-themed border-themed hover:bg-themed-hover flex h-12 w-12 items-center justify-center rounded-xl border transition-colors">
-                        <ArrowLeft :size="20" class="text-themed-secondary" />
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-themed-input border border-themed transition-colors hover:bg-themed-hover">
+                        <ArrowLeft :size="18" class="text-themed-secondary" />
                     </div>
                 </Link>
                 <div class="flex items-center gap-4">
-                    <div class="relative">
-                        <div class="absolute inset-0 animate-pulse rounded-2xl bg-gradient-to-br from-purple-500 to-purple-600 opacity-50" />
-                        <div class="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-500 to-purple-600 shadow-lg shadow-purple-500/30">
-                            <Wallet :size="24" class="text-white" />
-                        </div>
+                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-s-lime">
+                        <Wallet :size="22" class="text-s-ink" />
                     </div>
                     <div>
                         <h1 class="text-themed-primary text-2xl font-black tracking-tight sm:text-3xl">Add Transaction</h1>
@@ -47,18 +44,18 @@ const submit = () => {
             </header>
 
             <!-- Form -->
-            <form @submit.prevent="submit" class="card-themed animate-fade-in rounded-2xl p-6 backdrop-blur-xl" style="--delay: 0.1s">
+            <form @submit.prevent="submit" class="card-themed animate-fade-in rounded-xl p-6" style="--delay: 0.1s">
                 <div class="space-y-6">
                     <!-- Type Toggle -->
                     <div class="space-y-2">
-                        <label class="text-themed-primary text-sm font-medium">Type *</label>
+                        <label class="text-themed-primary text-sm font-medium block mb-1.5">Type *</label>
                         <div class="flex gap-3">
                             <button
                                 type="button"
                                 @click="form.type = 'income'"
                                 class="flex items-center gap-3 rounded-xl border px-5 py-3 transition-all duration-200"
                                 :class="form.type === 'income'
-                                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-500'
+                                    ? 'border-s-lime/30 bg-s-lime/10 text-s-lime'
                                     : 'bg-themed-input border-themed text-themed-secondary hover:bg-themed-hover'"
                             >
                                 <ArrowUpRight :size="18" />
@@ -69,7 +66,7 @@ const submit = () => {
                                 @click="form.type = 'expense'"
                                 class="flex items-center gap-3 rounded-xl border px-5 py-3 transition-all duration-200"
                                 :class="form.type === 'expense'
-                                    ? 'border-red-500/30 bg-red-500/10 text-red-500'
+                                    ? 'border-red-500/30 bg-red-500/10 text-s-pink'
                                     : 'bg-themed-input border-themed text-themed-secondary hover:bg-themed-hover'"
                             >
                                 <ArrowDownRight :size="18" />
@@ -80,13 +77,13 @@ const submit = () => {
 
                     <!-- Amount -->
                     <div class="space-y-2">
-                        <label class="text-themed-primary text-sm font-medium">Amount (IDR) *</label>
+                        <label class="text-themed-primary text-sm font-medium block mb-1.5">Amount (IDR) *</label>
                         <input
                             v-model="form.amount"
                             type="number"
                             min="1"
                             placeholder="e.g. 50000"
-                            class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary w-full rounded-xl border px-4 py-3 transition-all focus:border-purple-500/50 focus:ring-2 focus:ring-purple-500/20 focus:outline-none"
+                            class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary w-full rounded-xl border px-4 py-3 transition-all focus:border-s-lime/30 focus:ring-2 focus:ring-s-lime/10 focus:outline-none"
                             :class="{ 'border-red-500/50': form.errors.amount }"
                         />
                         <p v-if="form.errors.amount" class="text-sm text-red-400">{{ form.errors.amount }}</p>
@@ -94,12 +91,12 @@ const submit = () => {
 
                     <!-- Description -->
                     <div class="space-y-2">
-                        <label class="text-themed-primary text-sm font-medium">Description</label>
+                        <label class="text-themed-primary text-sm font-medium block mb-1.5">Description</label>
                         <input
                             v-model="form.description"
                             type="text"
                             placeholder="e.g. Makan siang"
-                            class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary w-full rounded-xl border px-4 py-3 transition-all focus:border-purple-500/50 focus:ring-2 focus:ring-purple-500/20 focus:outline-none"
+                            class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary w-full rounded-xl border px-4 py-3 transition-all focus:border-s-lime/30 focus:ring-2 focus:ring-s-lime/10 focus:outline-none"
                             :class="{ 'border-red-500/50': form.errors.description }"
                         />
                         <p v-if="form.errors.description" class="text-sm text-red-400">{{ form.errors.description }}</p>
@@ -107,11 +104,11 @@ const submit = () => {
 
                     <!-- Transaction Date -->
                     <div class="space-y-2">
-                        <label class="text-themed-primary text-sm font-medium">Date</label>
+                        <label class="text-themed-primary text-sm font-medium block mb-1.5">Date</label>
                         <input
                             v-model="form.transaction_date"
                             type="datetime-local"
-                            class="bg-themed-input border-themed text-themed-primary w-full rounded-xl border px-4 py-3 transition-all focus:border-purple-500/50 focus:ring-2 focus:ring-purple-500/20 focus:outline-none"
+                            class="bg-themed-input border-themed text-themed-primary w-full rounded-xl border px-4 py-3 transition-all focus:border-s-lime/30 focus:ring-2 focus:ring-s-lime/10 focus:outline-none"
                         />
                     </div>
 
@@ -126,7 +123,7 @@ const submit = () => {
                         <button
                             type="submit"
                             :disabled="form.processing"
-                            class="flex items-center gap-2 rounded-xl bg-gradient-to-br from-purple-500 to-purple-600 px-6 py-2.5 font-semibold text-white transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-purple-500/30 disabled:cursor-not-allowed disabled:opacity-50"
+                            class="flex items-center gap-2 rounded-xl bg-primary px-6 py-2.5 font-semibold text-white transition-all disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             <Save :size="16" />
                             {{ form.processing ? 'Saving...' : 'Add Transaction' }}

@@ -31,7 +31,7 @@ const { isCurrentUrl } = useCurrentUrl();
                 >
                     <!-- Active state background -->
                     <div
-                        class="absolute inset-0 bg-gradient-to-r from-purple-500 to-purple-600 opacity-0 transition-opacity duration-200 data-[active=true]:opacity-100 dark:data-[active=true]:opacity-100"
+                        class="absolute inset-0 bg-gradient-to-r from-[#533afd] to-[#4225CC] opacity-0 transition-opacity duration-200 data-[active=true]:opacity-100 dark:data-[active=true]:opacity-100"
                     />
 
                     <!-- Content -->

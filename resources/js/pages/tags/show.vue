@@ -9,7 +9,6 @@ import {
     Palette,
     Lock,
     Globe,
-    Clock,
     Calendar,
     Tag as TagIcon,
 } from 'lucide-vue-next';
@@ -49,7 +48,7 @@ const deleteTag = async () => {
 
 const stripHtml = (html: string | null): string => {
     if (!html) return '';
-    let text = html
+    const text = html
         .replace(/<br\s*\/?>/gi, '\n')
         .replace(/<\/p>/gi, '\n')
         .replace(/<\/h[1-6]>/gi, '\n')
@@ -80,22 +79,19 @@ const formatDate = (date: string) => {
 
     <AppLayout :breadcrumbs="breadcrumbs">
                 <!-- Header -->
-                <header class="animate-fade-in mb-6 flex items-center justify-between flex-wrap gap-4 py-4">
+                <header class="animate-fade-in mb-6 flex items-center justify-between flex-wrap gap-4 py-6">
                     <div class="flex items-center gap-3">
                         <Link :href="tagsRoute.index().url" class="shrink-0">
-                            <div class="card-themed border-themed hover:bg-themed-hover flex h-10 w-10 items-center justify-center rounded-xl border transition-colors">
+                            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-themed-input border border-themed transition-colors hover:bg-themed-hover">
                                 <ArrowLeft :size="18" class="text-themed-secondary" />
                             </div>
                         </Link>
                         <div class="flex items-center gap-3">
-                            <div class="relative">
-                                <div class="absolute inset-0 animate-pulse rounded-2xl opacity-50" :style="{ backgroundColor: pageProps.tag.color }" />
-                                <div class="relative flex h-12 w-12 items-center justify-center rounded-2xl shadow-lg" :style="{ backgroundColor: pageProps.tag.color }">
-                                    <TagIcon :size="22" class="text-white" />
-                                </div>
+                            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-s-lime">
+                                <TagIcon :size="22" class="text-s-ink" />
                             </div>
                             <div>
-                                <h1 class="text-themed-primary text-2xl font-black tracking-tight">{{ pageProps.tag.name }}</h1>
+                                <h1 class="text-themed-primary text-2xl font-black tracking-tight sm:text-3xl">{{ pageProps.tag.name }}</h1>
                                 <p class="text-themed-secondary font-mono text-xs">@{{ pageProps.tag.tag }}</p>
                             </div>
                         </div>
@@ -116,7 +112,7 @@ const formatDate = (date: string) => {
                     <!-- Left: Notes -->
                     <div class="space-y-4 lg:col-span-2">
                         <!-- Notes Grid -->
-                        <div class="card-themed rounded-2xl p-5 backdrop-blur-xl">
+                        <div class="card-themed rounded-xl p-5">
                             <div class="mb-4 flex items-center gap-2">
                                 <div class="flex h-7 w-7 items-center justify-center rounded-lg" :style="{ backgroundColor: pageProps.tag.color + '15' }">
                                     <BookOpen :size="14" :style="{ color: pageProps.tag.color }" />
@@ -131,7 +127,7 @@ const formatDate = (date: string) => {
                                     v-for="note in pageProps.tag.notes"
                                     :key="note.id"
                                     :href="notesRoute.show(note.id).url"
-                                    class="bg-themed-input border-themed hover:bg-themed-hover hover:border-themed group rounded-xl border p-4 transition-all duration-200 hover:-translate-y-0.5"
+                                    class="bg-themed-input border-themed hover:bg-themed-hover hover:border-themed group rounded-xl border p-4 transition-all duration-200"
                                 >
                                     <div class="mb-2 flex items-start justify-between gap-2">
                                         <span class="text-themed-primary truncate text-sm font-semibold">{{ note.name }}</span>
@@ -159,7 +155,7 @@ const formatDate = (date: string) => {
                             <div v-else class="py-8 text-center">
                                 <p class="text-themed-tertiary text-sm">No notes with this tag</p>
                                 <Link :href="notesRoute.create().url" class="mt-2 inline-block">
-                                    <span class="text-xs font-medium text-[#A855F7] hover:text-[#9333EA]">Create a note →</span>
+                                    <span class="text-xs font-medium text-s-lime hover:text-s-lime">Create a note →</span>
                                 </Link>
                             </div>
                         </div>
@@ -168,7 +164,7 @@ const formatDate = (date: string) => {
                     <!-- Right: Info -->
                     <div class="space-y-4">
                         <!-- Tag Info -->
-                        <div class="card-themed rounded-2xl p-5 backdrop-blur-xl">
+                        <div class="card-themed rounded-xl p-5">
                             <div class="mb-3 flex items-center gap-2">
                                 <div class="flex h-7 w-7 items-center justify-center rounded-lg border border-orange-500/20 bg-orange-500/10">
                                     <Palette :size="14" class="text-orange-400" />

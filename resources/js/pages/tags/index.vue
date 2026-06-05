@@ -6,17 +6,14 @@ import {
     Folder,
     Trash2,
     Pencil,
-    Palette,
     Save,
     X,
     Loader2,
-    Hash,
     FileText,
     Search,
     ArrowUpDown,
-    BookOpen,
 } from 'lucide-vue-next';
-import { ref, computed } from 'vue';
+import { ref } from 'vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -163,7 +160,7 @@ const deleteTag = (tag: any) => {
 const colorPresets = [
     '#3B82F6', '#EF4444', '#10B981', '#F59E0B', '#8B5CF6',
     '#EC4899', '#06B6D4', '#84CC16', '#F97316', '#6366F1',
-    '#14B8A6', '#A855F7',
+    '#14B8A6', '#533afd',
 ];
 </script>
 
@@ -172,20 +169,17 @@ const colorPresets = [
 
     <AppLayout :breadcrumbs="breadcrumbs">
                 <!-- Header -->
-                <header class="animate-fade-in mb-6 flex items-center justify-between flex-wrap gap-4 py-4">
+                <header class="animate-fade-in mb-6 flex items-center justify-between flex-wrap gap-4 py-6">
                     <div class="flex items-center gap-4">
-                        <div class="relative">
-                            <div class="absolute inset-0 animate-pulse rounded-2xl bg-gradient-to-br from-[#A855F7] to-[#9333EA] opacity-50" />
-                            <div class="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#A855F7] to-[#9333EA] shadow-lg shadow-[#A855F7]/30">
-                                <Folder :size="26" class="text-white" />
-                            </div>
+                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-s-lime">
+                            <Folder :size="22" class="text-s-ink" />
                         </div>
                         <div>
-                            <h1 class="text-themed-primary text-3xl font-black tracking-tight sm:text-4xl">Tags</h1>
+                            <h1 class="text-themed-primary text-2xl font-black tracking-tight sm:text-3xl">Tags</h1>
                             <p class="text-themed-secondary text-sm">{{ tags?.length ?? 0 }} tag{{ (tags?.length ?? 0) !== 1 ? 's' : '' }}</p>
                         </div>
                     </div>
-                    <Button @click="openCreateModal" class="border-0 bg-gradient-to-br from-[#A855F7] to-[#9333EA] text-white hover:shadow-xl hover:shadow-[#A855F7]/30">
+                    <Button @click="openCreateModal" class="border-0 bg-primary text-white">
                         <Plus class="mr-2 size-4" />
                         New Tag
                     </Button>
@@ -200,7 +194,7 @@ const colorPresets = [
                             @input="debouncedSearch"
                             type="text"
                             placeholder="Search tags..."
-                            class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary w-full rounded-xl border py-2.5 pl-10 pr-4 text-sm transition-all focus:border-[#A855F7]/50 focus:ring-2 focus:ring-[#A855F7]/20 focus:outline-none"
+                            class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary w-full rounded-xl border py-2.5 pl-10 pr-4 text-sm transition-all focus:border-s-lime/30 focus:ring-2 focus:ring-s-lime/10 focus:outline-none"
                         />
                     </div>
                     <button
@@ -221,7 +215,7 @@ const colorPresets = [
                     <div
                         v-for="tag in tags"
                         :key="tag.id"
-                        class="card-themed group relative overflow-hidden rounded-2xl p-4 backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5"
+                        class="card-themed group relative overflow-hidden rounded-xl p-4 transition-all duration-200"
                     >
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0 flex-1">
@@ -258,13 +252,13 @@ const colorPresets = [
                 </div>
 
                 <!-- Empty State -->
-                <div v-else class="card-themed animate-fade-in flex flex-col items-center justify-center rounded-2xl p-12 backdrop-blur-xl" style="--delay: 0.1s">
-                    <div class="bg-themed-input border-themed mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border">
+                <div v-else class="card-themed animate-fade-in flex flex-col items-center justify-center rounded-xl p-12" style="--delay: 0.1s">
+                    <div class="bg-themed-input border-themed mb-4 flex h-16 w-16 items-center justify-center rounded-xl border">
                         <Folder :size="32" class="text-themed-quaternary" />
                     </div>
                     <h3 class="text-themed-primary mb-2 text-xl font-bold">No tags yet</h3>
                     <p class="text-themed-tertiary mb-6">Create tags to organize your notes</p>
-                    <Button @click="openCreateModal" class="border-0 bg-gradient-to-br from-[#A855F7] to-[#9333EA] text-white hover:shadow-xl hover:shadow-[#A855F7]/30">
+                    <Button @click="openCreateModal" class="border-0 bg-primary text-white">
                         <Plus class="mr-2 size-4" />
                         Create Tag
                     </Button>
@@ -280,12 +274,12 @@ const colorPresets = [
 
                         <div class="space-y-4 py-2">
                             <div class="space-y-2">
-                                <label class="text-themed-primary text-sm font-medium">Tag ID *</label>
+                                <label class="text-themed-primary text-sm font-medium block mb-1.5">Tag ID *</label>
                                 <input
                                     v-model="createForm.tag"
                                     type="text"
                                     placeholder="e.g., work, personal, ideas"
-                                    class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary w-full rounded-xl border px-4 py-2.5 font-mono text-sm transition-all focus:border-[#A855F7]/50 focus:ring-2 focus:ring-[#A855F7]/20 focus:outline-none"
+                                    class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary w-full rounded-xl border px-4 py-2.5 font-mono text-sm transition-all focus:border-s-lime/30 focus:ring-2 focus:ring-s-lime/10 focus:outline-none"
                                     :class="{ 'border-red-500/50': createForm.errors.tag }"
                                 />
                                 <p v-if="createForm.errors.tag" class="text-xs text-red-400">{{ createForm.errors.tag }}</p>
@@ -293,19 +287,19 @@ const colorPresets = [
                             </div>
 
                             <div class="space-y-2">
-                                <label class="text-themed-primary text-sm font-medium">Display Name *</label>
+                                <label class="text-themed-primary text-sm font-medium block mb-1.5">Display Name *</label>
                                 <input
                                     v-model="createForm.name"
                                     type="text"
                                     placeholder="e.g., Work, Personal, Ideas"
-                                    class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary w-full rounded-xl border px-4 py-2.5 text-sm transition-all focus:border-[#A855F7]/50 focus:ring-2 focus:ring-[#A855F7]/20 focus:outline-none"
+                                    class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary w-full rounded-xl border px-4 py-2.5 text-sm transition-all focus:border-s-lime/30 focus:ring-2 focus:ring-s-lime/10 focus:outline-none"
                                     :class="{ 'border-red-500/50': createForm.errors.name }"
                                 />
                                 <p v-if="createForm.errors.name" class="text-xs text-red-400">{{ createForm.errors.name }}</p>
                             </div>
 
                             <div class="space-y-2">
-                                <label class="text-themed-primary text-sm font-medium">Color</label>
+                                <label class="text-themed-primary text-sm font-medium block mb-1.5">Color</label>
                                 <div class="flex items-center gap-3">
                                     <input
                                         v-model="createForm.color"
@@ -331,7 +325,7 @@ const colorPresets = [
                             <Button type="button" variant="outline" @click="isCreateModalOpen = false" class="bg-themed-input border-themed text-themed-secondary hover:bg-themed-hover">
                                 <X :size="14" class="mr-1.5" />Cancel
                             </Button>
-                            <Button type="button" :disabled="createForm.processing" @click="createTag" class="border-0 bg-gradient-to-br from-[#A855F7] to-[#9333EA] text-white">
+                            <Button type="button" :disabled="createForm.processing" @click="createTag" class="border-0 bg-primary text-white">
                                 <Loader2 v-if="createForm.processing" :size="14" class="mr-1.5 animate-spin" />
                                 <Save v-else :size="14" class="mr-1.5" />
                                 {{ createForm.processing ? 'Creating...' : 'Create' }}
@@ -358,16 +352,16 @@ const colorPresets = [
                             </div>
 
                             <div class="space-y-2">
-                                <label class="text-themed-primary text-sm font-medium">Display Name *</label>
+                                <label class="text-themed-primary text-sm font-medium block mb-1.5">Display Name *</label>
                                 <input
                                     v-model="editForm.name"
                                     type="text"
-                                    class="bg-themed-input border-themed text-themed-primary w-full rounded-xl border px-4 py-2.5 text-sm transition-all focus:border-[#A855F7]/50 focus:ring-2 focus:ring-[#A855F7]/20 focus:outline-none"
+                                    class="bg-themed-input border-themed text-themed-primary w-full rounded-xl border px-4 py-2.5 text-sm transition-all focus:border-s-lime/30 focus:ring-2 focus:ring-s-lime/10 focus:outline-none"
                                 />
                             </div>
 
                             <div class="space-y-2">
-                                <label class="text-themed-primary text-sm font-medium">Color</label>
+                                <label class="text-themed-primary text-sm font-medium block mb-1.5">Color</label>
                                 <div class="flex items-center gap-3">
                                     <input
                                         v-model="editForm.color"
@@ -393,7 +387,7 @@ const colorPresets = [
                             <Button type="button" variant="outline" @click="isEditModalOpen = false" class="bg-themed-input border-themed text-themed-secondary hover:bg-themed-hover">
                                 <X :size="14" class="mr-1.5" />Cancel
                             </Button>
-                            <Button type="button" :disabled="editForm.processing" @click="updateTag" class="border-0 bg-gradient-to-br from-[#A855F7] to-[#9333EA] text-white">
+                            <Button type="button" :disabled="editForm.processing" @click="updateTag" class="border-0 bg-primary text-white">
                                 <Loader2 v-if="editForm.processing" :size="14" class="mr-1.5 animate-spin" />
                                 <Save v-else :size="14" class="mr-1.5" />
                                 {{ editForm.processing ? 'Saving...' : 'Save' }}

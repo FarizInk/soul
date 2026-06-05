@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { computed, ref, watch } from 'vue';
 import {
     BookOpen,
     Plus,
@@ -8,12 +7,12 @@ import {
     ExternalLink,
     Tag as TagIcon,
     Search,
-    SlidersHorizontal,
     ArrowUpDown,
     Globe,
     Lock,
     X,
 } from 'lucide-vue-next';
+import { computed, ref, watch } from 'vue';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import notesRoute from '@/routes/notes';
@@ -122,7 +121,7 @@ const hasActiveFilters = computed(() => {
 
 const stripHtml = (html: string | null): string => {
     if (!html) return '';
-    let text = html
+    const text = html
         .replace(/<br\s*\/?>/gi, '\n')
         .replace(/<\/p>/gi, '\n')
         .replace(/<\/h[1-6]>/gi, '\n')
@@ -152,23 +151,20 @@ const formatDate = (date: string) => {
     <Head title="Notes" />
 
     <AppLayout :breadcrumbs="breadcrumbs">                <!-- Header -->
-                <header class="animate-fade-in mb-6 flex items-center justify-between flex-wrap gap-4 py-4">
+                <header class="animate-fade-in mb-6 flex items-center justify-between flex-wrap gap-4 py-6">
                     <div class="flex items-center gap-4">
-                        <div class="relative">
-                            <div class="absolute inset-0 animate-pulse rounded-2xl bg-gradient-to-br from-[#A855F7] to-[#9333EA] opacity-50" />
-                            <div class="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#A855F7] to-[#9333EA] shadow-lg shadow-[#A855F7]/30">
-                                <BookOpen :size="26" class="text-white" />
-                            </div>
+                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-s-lime">
+                            <BookOpen :size="22" class="text-s-ink" />
                         </div>
                         <div>
-                            <h1 class="text-themed-primary text-3xl font-black tracking-tight sm:text-4xl">Notes</h1>
+                            <h1 class="text-themed-primary text-2xl font-black tracking-tight sm:text-3xl">Notes</h1>
                             <p class="text-themed-secondary text-sm">
                                 {{ pagination?.total ?? 0 }} note{{ (pagination?.total ?? 0) !== 1 ? 's' : '' }}
                             </p>
                         </div>
                     </div>
                     <Link :href="notesRoute.create().url">
-                        <Button class="border-0 bg-gradient-to-br from-[#A855F7] to-[#9333EA] text-white hover:shadow-xl hover:shadow-[#A855F7]/30">
+                        <Button class="border-0 bg-primary text-white">
                             <Plus class="mr-2 size-4" />
                             New Note
                         </Button>
@@ -184,7 +180,7 @@ const formatDate = (date: string) => {
                             v-model="searchQuery"
                             type="text"
                             placeholder="Search notes..."
-                            class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary w-full rounded-xl border py-3 pl-11 pr-10 transition-all focus:border-[#A855F7]/50 focus:ring-2 focus:ring-[#A855F7]/20 focus:outline-none"
+                            class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary w-full rounded-xl border py-3 pl-11 pr-10 transition-all focus:border-s-lime/30 focus:ring-2 focus:ring-s-lime/10 focus:outline-none"
                         />
                         <button
                             v-if="searchQuery"
@@ -223,7 +219,7 @@ const formatDate = (date: string) => {
                             @click="toggleFilter('is_public', 'false')"
                             class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all duration-200"
                             :class="filters?.is_public === 'false'
-                                ? 'border-purple-500/30 bg-purple-500/10 text-purple-500'
+                                ? 'border-s-lime/30 bg-s-lime/10 text-s-lime'
                                 : 'border-themed bg-themed-input text-themed-secondary hover:bg-themed-hover'"
                         >
                             <Lock :size="12" />
@@ -279,7 +275,7 @@ const formatDate = (date: string) => {
                         v-for="note in notes"
                         :key="note.id"
                         :href="notesRoute.show(note.id).url"
-                        class="group card-themed hover:bg-themed-hover hover:border-themed relative overflow-hidden rounded-2xl p-5 backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5"
+                        class="group card-themed hover:bg-themed-hover hover:border-themed relative overflow-hidden rounded-xl p-5 transition-all duration-300"
                     >
                         <!-- Top row: name + badges -->
                         <div class="mb-3 flex items-start justify-between gap-2">
@@ -325,10 +321,10 @@ const formatDate = (date: string) => {
                 <!-- Empty State -->
                 <div
                     v-else
-                    class="card-themed animate-fade-in flex flex-col items-center justify-center rounded-2xl p-12 backdrop-blur-xl"
+                    class="card-themed animate-fade-in flex flex-col items-center justify-center rounded-xl p-12"
                     style="--delay: 0.1s"
                 >
-                    <div class="bg-themed-input border-themed mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border">
+                    <div class="bg-themed-input border-themed mb-4 flex h-16 w-16 items-center justify-center rounded-xl border">
                         <BookOpen :size="32" class="text-themed-quaternary" />
                     </div>
                     <h3 class="text-themed-primary mb-2 text-xl font-bold">No notes found</h3>
@@ -344,7 +340,7 @@ const formatDate = (date: string) => {
                             Clear Filters
                         </button>
                         <Link v-if="!hasActiveFilters" :href="notesRoute.create().url">
-                            <Button class="border-0 bg-gradient-to-br from-[#A855F7] to-[#9333EA] text-white hover:shadow-xl hover:shadow-[#A855F7]/30">
+                            <Button class="border-0 bg-primary text-white">
                                 <Plus class="mr-2 size-4" />
                                 Create Note
                             </Button>
@@ -364,7 +360,7 @@ const formatDate = (date: string) => {
                         :href="notesRoute.index({ query: { ...filters, page } }).url"
                         class="flex h-10 w-10 items-center justify-center rounded-xl text-sm font-medium transition-all duration-200"
                         :class="pagination.page === page
-                            ? 'bg-gradient-to-br from-[#A855F7] to-[#9333EA] text-white shadow-lg shadow-[#A855F7]/20'
+                            ? 'bg-primary text-white'
                             : 'card-themed border-themed border text-themed-secondary hover:bg-themed-hover'"
                     >
                         {{ page }}

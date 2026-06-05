@@ -7,7 +7,6 @@ import {
     ExternalLink,
     Star,
     Tag as TagIcon,
-    File,
     Calendar,
     Clock,
     Lock,
@@ -93,23 +92,20 @@ const formatDate = (date: string) => {
 
     <AppLayout :breadcrumbs="breadcrumbs">
                 <!-- Header -->
-                <header class="animate-fade-in mb-6 flex items-center justify-between flex-wrap gap-4 py-4">
+                <header class="animate-fade-in mb-6 flex items-center justify-between flex-wrap gap-4 py-6">
                     <div class="flex items-center gap-3">
                         <Link :href="notesRoute.index().url" class="shrink-0">
-                            <div class="card-themed border-themed hover:bg-themed-hover flex h-10 w-10 items-center justify-center rounded-xl border transition-colors">
+                            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-themed-input border border-themed transition-colors hover:bg-themed-hover">
                                 <ArrowLeft :size="18" class="text-themed-secondary" />
                             </div>
                         </Link>
                         <div class="flex items-center gap-3">
-                            <div class="relative">
-                                <div class="absolute inset-0 animate-pulse rounded-2xl bg-gradient-to-br from-[#A855F7] to-[#9333EA] opacity-50" />
-                                <div class="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#A855F7] to-[#9333EA] shadow-lg shadow-[#A855F7]/30">
-                                    <BookOpen :size="22" class="text-white" />
-                                </div>
+                            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-s-lime">
+                                <BookOpen :size="22" class="text-s-ink" />
                             </div>
                             <div>
                                 <div class="flex items-center gap-2">
-                                    <h1 class="text-themed-primary text-2xl font-black tracking-tight">{{ pageProps.note.name }}</h1>
+                                    <h1 class="text-themed-primary text-2xl font-black tracking-tight sm:text-3xl">{{ pageProps.note.name }}</h1>
                                     <Star v-if="pageProps.note.is_favorite" :size="20" class="fill-amber-500 text-amber-500" />
                                 </div>
                                 <div class="mt-0.5 flex items-center gap-2">
@@ -155,10 +151,10 @@ const formatDate = (date: string) => {
                     <!-- Left Column -->
                     <div class="space-y-6 lg:col-span-2">
                         <!-- Description -->
-                        <div v-if="pageProps.note.description" class="card-themed rounded-2xl p-6 backdrop-blur-xl">
+                        <div v-if="pageProps.note.description" class="card-themed rounded-xl p-6">
                             <div class="mb-3 flex items-center gap-2">
-                                <div class="flex h-7 w-7 items-center justify-center rounded-lg border border-[#A855F7]/20 bg-[#A855F7]/10">
-                                    <BookOpen :size="14" class="text-[#A855F7]" />
+                                <div class="flex h-7 w-7 items-center justify-center rounded-lg border border-s-lime/20 bg-s-lime/10">
+                                    <BookOpen :size="14" class="text-s-lime" />
                                 </div>
                                 <h2 class="text-themed-primary text-sm font-semibold">Description</h2>
                             </div>
@@ -169,7 +165,7 @@ const formatDate = (date: string) => {
                         </div>
 
                         <!-- Link Summary -->
-                        <div v-if="pageProps.note.link_summarize" class="card-themed rounded-2xl p-6 backdrop-blur-xl">
+                        <div v-if="pageProps.note.link_summarize" class="card-themed rounded-xl p-6">
                             <div class="mb-3 flex items-center gap-2">
                                 <div class="flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10">
                                     <Sparkles :size="14" class="text-emerald-500" />
@@ -183,7 +179,7 @@ const formatDate = (date: string) => {
                         </div>
 
                         <!-- Files -->
-                        <div v-if="pageProps.note.files && pageProps.note.files.length > 0" class="card-themed rounded-2xl p-6 backdrop-blur-xl">
+                        <div v-if="pageProps.note.files && pageProps.note.files.length > 0" class="card-themed rounded-xl p-6">
                             <div class="mb-3 flex items-center gap-2">
                                 <div class="flex h-7 w-7 items-center justify-center rounded-lg border border-cyan-500/20 bg-cyan-500/10">
                                     <Paperclip :size="14" class="text-cyan-500" />
@@ -199,8 +195,8 @@ const formatDate = (date: string) => {
                                     class="bg-themed-input border-themed flex items-center justify-between flex-wrap gap-4 rounded-xl border p-3"
                                 >
                                     <div class="flex items-center gap-3">
-                                        <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-purple-500/10">
-                                            <component :is="getFileIcon(file.mime_type)" :size="16" class="text-purple-500" />
+                                        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-s-lime/10">
+                                            <component :is="getFileIcon(file.mime_type)" :size="16" class="text-s-lime" />
                                         </div>
                                         <div>
                                             <p class="text-themed-primary text-sm font-medium">{{ file.original_name }}</p>
@@ -212,7 +208,7 @@ const formatDate = (date: string) => {
                                         :href="file.presigned_url"
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        class="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium text-[#A855F7] transition-colors hover:bg-[#A855F7]/10"
+                                        class="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium text-s-lime transition-colors hover:bg-s-lime/10"
                                     >
                                         Download <ExternalLink :size="12" />
                                     </a>
@@ -224,15 +220,15 @@ const formatDate = (date: string) => {
                         <!-- Empty State -->
                         <div
                             v-if="!pageProps.note.description && !pageProps.note.link_summarize && (!pageProps.note.files || pageProps.note.files.length === 0)"
-                            class="border-themed rounded-2xl border border-dashed p-10"
+                            class="border-themed rounded-xl border border-dashed p-10"
                         >
                             <div class="text-center">
-                                <div class="bg-themed-input border-themed mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border">
+                                <div class="bg-themed-input border-themed mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl border">
                                     <BookOpen :size="24" class="text-themed-quaternary" />
                                 </div>
                                 <p class="text-themed-tertiary text-sm">No additional details for this note</p>
                                 <Link :href="notesRoute.edit(pageProps.note.id).url" class="mt-3 inline-block">
-                                    <span class="text-xs font-medium text-[#A855F7] hover:text-[#9333EA]">Add details →</span>
+                                    <span class="text-xs font-medium text-s-lime hover:text-s-lime">Add details →</span>
                                 </Link>
                             </div>
                         </div>
@@ -241,10 +237,10 @@ const formatDate = (date: string) => {
                     <!-- Right Column: Sidebar -->
                     <div class="space-y-4">
                         <!-- Tags -->
-                        <div class="card-themed rounded-2xl p-5 backdrop-blur-xl">
+                        <div class="card-themed rounded-xl p-5">
                             <div class="mb-3 flex items-center gap-2">
-                                <div class="flex h-7 w-7 items-center justify-center rounded-lg border border-purple-500/20 bg-purple-500/10">
-                                    <TagIcon :size="14" class="text-purple-400" />
+                                <div class="flex h-7 w-7 items-center justify-center rounded-lg border border-s-lime/20 bg-s-lime/10">
+                                    <TagIcon :size="14" class="text-s-lime" />
                                 </div>
                                 <h2 class="text-themed-primary text-sm font-semibold">Tags</h2>
                             </div>
@@ -263,7 +259,7 @@ const formatDate = (date: string) => {
                         </div>
 
                         <!-- External Link -->
-                        <div v-if="pageProps.note.link" class="card-themed rounded-2xl p-5 backdrop-blur-xl">
+                        <div v-if="pageProps.note.link" class="card-themed rounded-xl p-5">
                             <div class="mb-3 flex items-center gap-2">
                                 <div class="flex h-7 w-7 items-center justify-center rounded-lg border border-blue-500/20 bg-blue-500/10">
                                     <ExternalLink :size="14" class="text-blue-400" />
@@ -274,14 +270,14 @@ const formatDate = (date: string) => {
                                 :href="pageProps.note.link"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="line-clamp-2 text-xs break-all text-[#A855F7] transition-colors hover:text-[#9333EA]"
+                                class="line-clamp-2 text-xs break-all text-s-lime transition-colors hover:text-s-lime"
                             >
                                 {{ pageProps.note.link }}
                             </a>
                         </div>
 
                         <!-- Metadata -->
-                        <div class="card-themed rounded-2xl p-5 backdrop-blur-xl">
+                        <div class="card-themed rounded-xl p-5">
                             <div class="mb-3 flex items-center gap-2">
                                 <div class="flex h-7 w-7 items-center justify-center rounded-lg border border-orange-500/20 bg-orange-500/10">
                                     <Clock :size="14" class="text-orange-400" />
