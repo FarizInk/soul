@@ -38,7 +38,7 @@ class ApiKey extends Model
 
     public static function generateKey(): array
     {
-        $plainKey = 'sk_live_' . Str::random(40);
+        $plainKey = 'sk_live_'.Str::random(40);
         $hashedKey = hash('sha256', $plainKey);
         $prefix = substr($plainKey, 0, 12);
 

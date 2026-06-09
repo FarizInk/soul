@@ -3,6 +3,7 @@
 namespace App\Actions\Note;
 
 use App\Models\Note;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -11,7 +12,7 @@ class GetNotes
     /**
      * Get paginated notes with filters
      */
-    public function execute(Request $request, ?\App\Models\User $user = null): LengthAwarePaginator
+    public function execute(Request $request, ?User $user = null): LengthAwarePaginator
     {
         $isAuthenticated = $user !== null;
 

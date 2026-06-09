@@ -17,7 +17,7 @@ class ApiKeyController extends Controller
             ->map(fn ($key) => [
                 'id' => $key->id,
                 'name' => $key->name,
-                'key_prefix' => $key->key_prefix . '...' . substr($key->key, -4),
+                'key_prefix' => $key->key_prefix.'...'.substr($key->key, -4),
                 'last_used_at' => $key->last_used_at?->diffForHumans(),
                 'revoked_at' => $key->revoked_at,
                 'created_at' => $key->created_at->format('d M Y'),

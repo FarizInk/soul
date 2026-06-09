@@ -7,10 +7,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Tag;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class TagController extends Controller
 {
-    public function index(Request $request): \Inertia\Response
+    public function index(Request $request): Response
     {
         $tags = (new TagActions\GetTags)->execute($request, paginate: false);
 
@@ -24,7 +25,7 @@ class TagController extends Controller
         ]);
     }
 
-    public function create(): \Inertia\Response
+    public function create(): Response
     {
         return Inertia::render('tags/create');
     }
@@ -42,7 +43,7 @@ class TagController extends Controller
         return redirect()->route('tags.index')->with('success', 'Tag created successfully.');
     }
 
-    public function show(Tag $tag): \Inertia\Response
+    public function show(Tag $tag): Response
     {
         $tag->load(['notes' => function ($query) {
             $query->select(['id', 'name', 'description', 'is_public', 'is_favorite', 'updated_at']);
@@ -53,7 +54,7 @@ class TagController extends Controller
         ]);
     }
 
-    public function edit(Tag $tag): \Inertia\Response
+    public function edit(Tag $tag): Response
     {
         return Inertia::render('tags/edit', [
             'tag' => $tag,

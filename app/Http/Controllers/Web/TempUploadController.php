@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Metadata;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -24,7 +25,7 @@ class TempUploadController extends Controller
                     'id' => $item->id,
                     'data' => $item->data,
                     'created_at' => $item->created_at->toIso8601String(),
-                    'expires_at' => isset($item->data['expires_at']) && $item->data['expires_at'] instanceof \Carbon\Carbon
+                    'expires_at' => isset($item->data['expires_at']) && $item->data['expires_at'] instanceof Carbon
                         ? $item->data['expires_at']->toIso8601String()
                         : ($item->data['expires_at'] ?? null),
                 ];
@@ -42,7 +43,7 @@ class TempUploadController extends Controller
                     'file_ids' => $item->data['file_ids'] ?? [],
                     'shortlink_url' => $item->data['shortlink_code'] ? url('/files/'.$item->data['shortlink_code']) : null,
                     'created_at' => $item->created_at->toIso8601String(),
-                    'expires_at' => isset($item->data['expires_at']) && $item->data['expires_at'] instanceof \Carbon\Carbon
+                    'expires_at' => isset($item->data['expires_at']) && $item->data['expires_at'] instanceof Carbon
                         ? $item->data['expires_at']->toIso8601String()
                         : ($item->data['expires_at'] ?? null),
                 ];

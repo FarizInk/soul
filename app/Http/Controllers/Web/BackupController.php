@@ -11,10 +11,11 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class BackupController extends Controller
 {
-    public function index(): \Inertia\Response
+    public function index(): Response
     {
         $backups = (new ListBackups)->execute();
         $backupDisk = config('backup.disk', env('BACKUP_DISK', 'local'));

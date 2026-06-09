@@ -123,6 +123,7 @@ class SummarizerService
                     'status' => $response->status(),
                     'body' => $response->body(),
                 ]);
+
                 return null;
             }
 
@@ -133,6 +134,7 @@ class SummarizerService
 
             if (! $text) {
                 \Log::error('Gemini API: No text in response', ['data' => $data]);
+
                 return null;
             }
 
@@ -142,6 +144,7 @@ class SummarizerService
                 'message' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
+
             return null;
         }
     }

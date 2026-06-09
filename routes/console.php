@@ -4,6 +4,7 @@ use App\Actions\Backup\AutoBackupSetting;
 use App\Actions\Backup\CreateBackup;
 use App\Actions\Backup\DeleteBackup;
 use App\Actions\Backup\ListBackups;
+use App\Actions\TempUpload\CleanupExpired;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -29,7 +30,7 @@ $schedule = Schedule::call(function () {
     $result = (new CreateBackup)->execute('auto-');
 
     if (! $result['success']) {
-        \Log::error('Auto backup failed: '.$result['message']);
+        Log::error('Auto backup failed: '.$result['message']);
 
         return;
     }
@@ -49,11 +50,11 @@ $schedule = Schedule::call(function () {
         $toDelete = array_slice($autoBackups, $maxBackups);
         foreach ($toDelete as $backup) {
             (new DeleteBackup)->execute($backup['name']);
-            \Log::info('Deleted old auto backup: '.$backup['name']);
+            Log::info('Deleted old auto backup: '.$backup['name']);
         }
     }
 
-    \Log::info('Auto backup completed successfully.');
+    Log::info('Auto backup completed successfully.');
 })->name('auto-backup')->withoutOverlapping();
 
 // Set cron expression dynamically without querying DB during build
@@ -61,10 +62,10 @@ $schedule->cron('0 0 * * *'); // Default midnight, will be overridden in AppServ
 
 // Temp Upload Cleanup - delete expired files and shortlinks every hour
 Schedule::call(function () {
-    $result = (new \App\Actions\TempUpload\CleanupExpired)->execute();
+    $result = (new CleanupExpired)->execute();
 
     if ($result['deleted_files_count'] > 0 || $result['deleted_shortlinks_count'] > 0) {
-        \Log::info('Temp upload cleanup completed', [
+        Log::info('Temp upload cleanup completed', [
             'deleted_files_count' => $result['deleted_files_count'],
             'deleted_shortlinks_count' => $result['deleted_shortlinks_count'],
             'deleted_s3_keys_count' => count($result['deleted_s3_keys']),
@@ -72,6 +73,6 @@ Schedule::call(function () {
     }
 
     if (! empty($result['errors'])) {
-        \Log::error('Temp upload cleanup errors', ['errors' => $result['errors']]);
+        Log::error('Temp upload cleanup errors', ['errors' => $result['errors']]);
     }
 })->name('temp-upload-cleanup')->hourly()->withoutOverlapping();

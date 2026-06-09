@@ -3,6 +3,7 @@
 namespace App\Http\Routes;
 
 use Dentro\Yalr\BaseRoute;
+use Illuminate\Auth\Middleware\Authenticate;
 use Inertia\Inertia;
 
 class WebHomeRoute extends BaseRoute
@@ -15,6 +16,6 @@ class WebHomeRoute extends BaseRoute
 
         $this->router->get('/', function () {
             return Inertia::render('Home');
-        })->name('home')->withoutMiddleware([\Illuminate\Auth\Middleware\Authenticate::class]);
+        })->name('home')->withoutMiddleware([Authenticate::class]);
     }
 }

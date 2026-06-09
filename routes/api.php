@@ -1,10 +1,10 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\Api\FileController;
 use App\Http\Controllers\Api\DrawingController;
-use App\Http\Controllers\Api\HealthController;
+use App\Http\Controllers\Api\FileController;
 use App\Http\Controllers\Api\FinanceController;
+use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\NoteController;
 use App\Http\Controllers\Api\SpotifyController;
 use App\Http\Controllers\Api\TagController;

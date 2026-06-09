@@ -4,6 +4,10 @@ namespace App\Actions\TempUpload;
 
 use App\Models\File;
 use App\Models\Metadata;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class GetShortlink
 {
@@ -13,7 +17,7 @@ class GetShortlink
      * @param  string  $shortlinkCode  The shortlink code
      * @return array Array of files with presigned URLs
      *
-     * @throws \Illuminate\Database\Eloquent\ModelNotFoundException
+     * @throws ModelNotFoundException
      */
     public function execute(string $shortlinkCode): array
     {
@@ -49,12 +53,12 @@ class GetShortlink
     protected function generatePresignedUrl(string $s3Key, int $expiresIn = 3600): ?string
     {
         try {
-            return \Illuminate\Support\Facades\Storage::disk('s3')->temporaryUrl(
+            return Storage::disk('s3')->temporaryUrl(
                 $s3Key,
-                \Illuminate\Support\Carbon::now()->addSeconds($expiresIn)
+                Carbon::now()->addSeconds($expiresIn)
             );
         } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::error('Failed to generate presigned URL', [
+            Log::error('Failed to generate presigned URL', [
                 's3_key' => $s3Key,
                 'error' => $e->getMessage(),
             ]);

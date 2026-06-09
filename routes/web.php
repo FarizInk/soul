@@ -2,15 +2,19 @@
 
 require __DIR__.'/settings.php';
 
+use App\Http\Controllers\SpotifyController;
 use App\Http\Controllers\Web\ApiKeyController;
+use App\Http\Controllers\Web\BackupController;
+use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\DrawingController;
+use App\Http\Controllers\Web\FileShareController;
 use App\Http\Controllers\Web\FinanceController;
 use App\Http\Controllers\Web\NoteController;
+use App\Http\Controllers\Web\SummarizerController;
 use App\Http\Controllers\Web\TagController;
 use App\Http\Controllers\Web\TempUploadController;
-use App\Http\Controllers\Web\FileShareController;
+use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Support\Facades\Route;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 // Test route - simple closure
 Route::get('/test', function () {
@@ -20,13 +24,13 @@ Route::get('/test', function () {
 // Home route - explicitly without middleware
 Route::get('/', function () {
     return Inertia\Inertia::render('Home');
-})->name('home')->withoutMiddleware([\Illuminate\Auth\Middleware\Authenticate::class]);
+})->name('home')->withoutMiddleware([Authenticate::class]);
 
 // File share page (public, no auth required)
-Route::get('/files/{code}', [FileShareController::class, 'show'])->name('files.share')->withoutMiddleware([\Illuminate\Auth\Middleware\Authenticate::class]);
+Route::get('/files/{code}', [FileShareController::class, 'show'])->name('files.share')->withoutMiddleware([Authenticate::class]);
 
 Route::middleware(['auth'])->group(function () {
-    Route::get('/dashboard', \App\Http\Controllers\Web\DashboardController::class)->name('dashboard');
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     // API Keys routes
     Route::get('/api-keys', [ApiKeyController::class, 'index'])->name('api-keys.index');
@@ -52,20 +56,20 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/tags/{tag}/edit', [TagController::class, 'edit'])->name('tags.edit');
 
     // Backups routes
-    Route::get('/backups', [\App\Http\Controllers\Web\BackupController::class, 'index'])->name('backups.index');
-    Route::post('/backups', [\App\Http\Controllers\Web\BackupController::class, 'store'])->name('backups.store');
-    Route::post('/backups/settings', [\App\Http\Controllers\Web\BackupController::class, 'settings'])->name('backups.settings');
-    Route::get('/backups/{backup}/download', [\App\Http\Controllers\Web\BackupController::class, 'download'])->name('backups.download');
-    Route::post('/backups/{backup}/restore', [\App\Http\Controllers\Web\BackupController::class, 'restore'])->name('backups.restore');
-    Route::delete('/backups/{backup}', [\App\Http\Controllers\Web\BackupController::class, 'destroy'])->name('backups.destroy');
+    Route::get('/backups', [BackupController::class, 'index'])->name('backups.index');
+    Route::post('/backups', [BackupController::class, 'store'])->name('backups.store');
+    Route::post('/backups/settings', [BackupController::class, 'settings'])->name('backups.settings');
+    Route::get('/backups/{backup}/download', [BackupController::class, 'download'])->name('backups.download');
+    Route::post('/backups/{backup}/restore', [BackupController::class, 'restore'])->name('backups.restore');
+    Route::delete('/backups/{backup}', [BackupController::class, 'destroy'])->name('backups.destroy');
 
     // Spotify OAuth routes (admin only)
-    Route::get('/spotify', \App\Http\Controllers\SpotifyController::class)->name('spotify');
-    Route::post('/spotify/generate', [\App\Http\Controllers\SpotifyController::class, 'generate'])->name('spotify.generate');
+    Route::get('/spotify', SpotifyController::class)->name('spotify');
+    Route::post('/spotify/generate', [SpotifyController::class, 'generate'])->name('spotify.generate');
 
     // Summarizer routes
-    Route::get('/summarizer', [\App\Http\Controllers\Web\SummarizerController::class, 'index'])->name('summarizer.index');
-    Route::post('/summarizer/summarize', [\App\Http\Controllers\Web\SummarizerController::class, 'summarize'])->name('summarizer.summarize');
+    Route::get('/summarizer', [SummarizerController::class, 'index'])->name('summarizer.index');
+    Route::post('/summarizer/summarize', [SummarizerController::class, 'summarize'])->name('summarizer.summarize');
 
     // Finance routes
     Route::get('/finance', [FinanceController::class, 'index'])->name('finance.index');
@@ -90,4 +94,4 @@ Route::middleware(['auth'])->group(function () {
 });
 
 // Spotify OAuth callback (public - Spotify redirects here without auth)
-Route::get('/spotify/callback', [\App\Http\Controllers\SpotifyController::class, 'callback'])->name('spotify.callback');
+Route::get('/spotify/callback', [SpotifyController::class, 'callback'])->name('spotify.callback');

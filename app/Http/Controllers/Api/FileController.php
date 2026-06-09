@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\File;
 use App\Models\Note;
+use Aws\Command;
 use Aws\S3\Exception\S3Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -66,7 +67,7 @@ class FileController extends Controller
                 ];
 
                 try {
-                    $headObject = $s3Client->execute(new \Aws\Command('HeadObject', $s3Metadata));
+                    $headObject = $s3Client->execute(new Command('HeadObject', $s3Metadata));
                     $s3Etag = $headObject->get('ETag');
                     $s3Location = $s3Client->getEndpoint()->getHost();
                     $s3Bucket = config('filesystems.disks.s3.bucket');

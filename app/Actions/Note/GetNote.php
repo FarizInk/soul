@@ -3,6 +3,8 @@
 namespace App\Actions\Note;
 
 use App\Models\Note;
+use App\Models\User;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 class GetNote
@@ -10,10 +12,10 @@ class GetNote
     /**
      * Get a single note with relationships
      *
-     * @throws \Illuminate\Database\Eloquent\ModelNotFoundException
+     * @throws ModelNotFoundException
      * @throws AccessDeniedHttpException
      */
-    public function execute(Note $note, ?\App\Models\User $user = null): Note
+    public function execute(Note $note, ?User $user = null): Note
     {
         // Access Control: Unauthenticated users can only access public notes
         if ($user === null && ! $note->is_public) {

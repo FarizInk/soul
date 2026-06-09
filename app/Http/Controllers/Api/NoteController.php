@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Note;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 class NoteController extends Controller
 {
@@ -87,7 +88,7 @@ class NoteController extends Controller
                 'success' => true,
                 'data' => $note->toArray(),
             ]);
-        } catch (\Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException $e) {
+        } catch (AccessDeniedHttpException $e) {
             return response()->json([
                 'success' => false,
                 'error' => [

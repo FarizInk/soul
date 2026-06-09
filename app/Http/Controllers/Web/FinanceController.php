@@ -7,10 +7,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class FinanceController extends Controller
 {
-    public function index(Request $request): \Inertia\Response
+    public function index(Request $request): Response
     {
         $transactions = (new FinanceActions\GetTransactions)->execute($request);
         $summary = (new FinanceActions\GetSummary)->execute();
@@ -28,7 +29,7 @@ class FinanceController extends Controller
         ]);
     }
 
-    public function create(): \Inertia\Response
+    public function create(): Response
     {
         return Inertia::render('finance/create');
     }
@@ -49,7 +50,7 @@ class FinanceController extends Controller
         return redirect()->route('finance.index')->with('success', 'Transaction created successfully.');
     }
 
-    public function show(Transaction $transaction): \Inertia\Response
+    public function show(Transaction $transaction): Response
     {
         $transaction->load(['tags']);
 
@@ -58,7 +59,7 @@ class FinanceController extends Controller
         ]);
     }
 
-    public function edit(Transaction $transaction): \Inertia\Response
+    public function edit(Transaction $transaction): Response
     {
         $transaction->load(['tags']);
 

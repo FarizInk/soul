@@ -2,7 +2,6 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 return new class extends Migration
@@ -59,6 +58,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        throw new \Exception('This migration cannot be rolled back. Please restore from backup if needed.');
+        throw new Exception('This migration cannot be rolled back. Please restore from backup if needed.');
     }
 };

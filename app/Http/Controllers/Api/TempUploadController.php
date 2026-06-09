@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Actions\TempUpload as TempUploadActions;
 use App\Http\Controllers\Controller;
+use App\Models\File;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -23,7 +25,7 @@ class TempUploadController extends Controller
             $result = (new TempUploadActions\UploadFile)->execute($request);
 
             // Add presigned URLs to files
-            $files = \App\Models\File::where('related_type', 'metadata')
+            $files = File::where('related_type', 'metadata')
                 ->where('related_id', $result->id)
                 ->get();
 
@@ -58,7 +60,7 @@ class TempUploadController extends Controller
                 'success' => false,
                 'error' => [
                     'code' => 'UPLOAD_FAILED',
-                    'message' => 'Failed to upload files: ' . $e->getMessage(),
+                    'message' => 'Failed to upload files: '.$e->getMessage(),
                 ],
             ], 500);
         }
@@ -120,7 +122,7 @@ class TempUploadController extends Controller
                     'expires_at' => $result['expires_at'] ?? null,
                 ]),
             ]);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
                 'error' => [

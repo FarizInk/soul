@@ -9,10 +9,11 @@ use App\Models\File;
 use App\Models\Note;
 use App\Models\Transaction;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function __invoke(): \Inertia\Response
+    public function __invoke(): Response
     {
         $financeSummary = (new GetSummary)->execute();
 

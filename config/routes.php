@@ -1,5 +1,27 @@
 <?php
 
+use App\Http\Routes\ApiAuthRoute;
+use App\Http\Routes\ApiDrawingRoute;
+use App\Http\Routes\ApiFileRoute;
+use App\Http\Routes\ApiFinanceRoute;
+use App\Http\Routes\ApiHealthRoute;
+use App\Http\Routes\ApiNoteRoute;
+use App\Http\Routes\ApiSpotifyRoute;
+use App\Http\Routes\ApiTagRoute;
+use App\Http\Routes\ApiTempUploadRoute;
+use App\Http\Routes\WebBackupRoute;
+use App\Http\Routes\WebDashboardRoute;
+use App\Http\Routes\WebDrawingRoute;
+use App\Http\Routes\WebFileShareRoute;
+use App\Http\Routes\WebFinanceRoute;
+use App\Http\Routes\WebHomeRoute;
+use App\Http\Routes\WebNoteRoute;
+use App\Http\Routes\WebSettingsRoute;
+use App\Http\Routes\WebSpotifyRoute;
+use App\Http\Routes\WebSummarizerRoute;
+use App\Http\Routes\WebTagRoute;
+use App\Http\Routes\WebTempUploadRoute;
+
 return [
 
     /*
@@ -52,29 +74,29 @@ return [
     */
 
     'web' => [
-        \App\Http\Routes\WebHomeRoute::class,
-        \App\Http\Routes\WebFileShareRoute::class,
-        \App\Http\Routes\WebDashboardRoute::class,
-        \App\Http\Routes\WebNoteRoute::class,
-        \App\Http\Routes\WebTagRoute::class,
-        \App\Http\Routes\WebBackupRoute::class,
-        \App\Http\Routes\WebSpotifyRoute::class,
-        \App\Http\Routes\WebSummarizerRoute::class,
-        \App\Http\Routes\WebFinanceRoute::class,
-        \App\Http\Routes\WebTempUploadRoute::class,
-        \App\Http\Routes\WebSettingsRoute::class,
-        \App\Http\Routes\WebDrawingRoute::class,
-        \App\Http\Routes\ApiDrawingRoute::class,
+        WebHomeRoute::class,
+        WebFileShareRoute::class,
+        WebDashboardRoute::class,
+        WebNoteRoute::class,
+        WebTagRoute::class,
+        WebBackupRoute::class,
+        WebSpotifyRoute::class,
+        WebSummarizerRoute::class,
+        WebFinanceRoute::class,
+        WebTempUploadRoute::class,
+        WebSettingsRoute::class,
+        WebDrawingRoute::class,
+        ApiDrawingRoute::class,
     ],
 
     'api' => [
-        \App\Http\Routes\ApiHealthRoute::class,
-        \App\Http\Routes\ApiAuthRoute::class,
-        \App\Http\Routes\ApiSpotifyRoute::class,
-        \App\Http\Routes\ApiTempUploadRoute::class,
-        \App\Http\Routes\ApiNoteRoute::class,
-        \App\Http\Routes\ApiFinanceRoute::class,
-        \App\Http\Routes\ApiTagRoute::class,
-        \App\Http\Routes\ApiFileRoute::class,
+        ApiHealthRoute::class,
+        ApiAuthRoute::class,
+        ApiSpotifyRoute::class,
+        ApiTempUploadRoute::class,
+        ApiNoteRoute::class,
+        ApiFinanceRoute::class,
+        ApiTagRoute::class,
+        ApiFileRoute::class,
     ],
 ];

@@ -2,10 +2,12 @@
 
 namespace App\Actions\Note;
 
+use App\Jobs\SummarizeLinkJob;
 use App\Models\File;
 use App\Models\Note;
 use App\Models\TaggableRelation;
-use App\Jobs\SummarizeLinkJob;
+use Aws\Command;
+use Aws\S3\S3Client;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -122,7 +124,7 @@ class CreateNote
         // Try to get S3 metadata using AWS SDK directly
         try {
             $s3Config = config('filesystems.disks.s3');
-            $s3Client = new \Aws\S3\S3Client([
+            $s3Client = new S3Client([
                 'region' => $s3Config['region'] ?? 'us-east-1',
                 'credentials' => [
                     'key' => $s3Config['key'] ?? '',
@@ -131,7 +133,7 @@ class CreateNote
                 'version' => 'latest',
             ]);
 
-            $headObject = $s3Client->execute(new \Aws\Command('HeadObject', [
+            $headObject = $s3Client->execute(new Command('HeadObject', [
                 'Bucket' => $s3Bucket,
                 'Key' => $s3Key,
             ]));

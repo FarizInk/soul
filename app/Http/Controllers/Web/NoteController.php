@@ -10,10 +10,11 @@ use App\Models\TaggableRelation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class NoteController extends Controller
 {
-    public function index(Request $request): \Inertia\Response
+    public function index(Request $request): Response
     {
         $query = Note::query()
             ->with(['tags']);
@@ -68,7 +69,7 @@ class NoteController extends Controller
         ]);
     }
 
-    public function create(): \Inertia\Response
+    public function create(): Response
     {
         return Inertia::render('notes/create', [
             'allTags' => Tag::select(['id', 'tag', 'name', 'color'])->get(),
@@ -114,7 +115,7 @@ class NoteController extends Controller
         return redirect()->route('notes.index')->with('success', 'Note created successfully.');
     }
 
-    public function show(Note $note): \Inertia\Response
+    public function show(Note $note): Response
     {
         $note->load(['tags', 'files']);
         FileHelper::attachPresignedUrls($note->files);
@@ -124,7 +125,7 @@ class NoteController extends Controller
         ]);
     }
 
-    public function edit(Note $note): \Inertia\Response
+    public function edit(Note $note): Response
     {
         $note->load(['tags', 'files']);
         FileHelper::attachPresignedUrls($note->files);

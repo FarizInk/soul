@@ -1,7 +1,11 @@
 <?php
 
+use App\Providers\AdminPanelProvider;
+use App\Providers\AppServiceProvider;
+use App\Providers\FortifyServiceProvider;
+
 return [
-    App\Providers\AppServiceProvider::class,
-    App\Providers\FortifyServiceProvider::class,
-    App\Providers\AdminPanelProvider::class,
+    AppServiceProvider::class,
+    FortifyServiceProvider::class,
+    AdminPanelProvider::class,
 ];

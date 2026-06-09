@@ -2,8 +2,8 @@
 
 namespace App\Http\Routes;
 
-use App\Http\Middleware\IsAdmin;
 use App\Http\Controllers\Web\TempUploadController;
+use App\Http\Middleware\IsAdmin;
 use Dentro\Yalr\BaseRoute;
 
 class WebTempUploadRoute extends BaseRoute
