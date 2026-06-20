@@ -8,6 +8,7 @@ use App\Actions\Backup\DeleteBackup;
 use App\Actions\Backup\ListBackups;
 use App\Actions\Backup\RestoreBackup;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -17,18 +18,27 @@ class BackupController extends Controller
 {
     public function index(): Response
     {
-        $backups = (new ListBackups)->execute();
         $backupDisk = config('backup.disk', env('BACKUP_DISK', 'local'));
         $autoBackupSetting = new AutoBackupSetting;
 
         return Inertia::render('backups/index', [
-            'backups' => $backups,
             'disk' => $backupDisk,
             'settings' => $autoBackupSetting->get(),
             'server_time' => now()->format('Y-m-d H:i:s T'),
             'auto_backup_disabled_reason' => app()->environment('local')
                 ? 'Auto backup is disabled in local development environment to prevent unnecessary disk usage.'
                 : null,
+        ]);
+    }
+
+    /**
+     * Backup list as JSON — loaded client-side (axios) so the page renders
+     * immediately without waiting on the (potentially slow) external disk read.
+     */
+    public function list(): JsonResponse
+    {
+        return response()->json([
+            'backups' => (new ListBackups)->execute(),
         ]);
     }
 

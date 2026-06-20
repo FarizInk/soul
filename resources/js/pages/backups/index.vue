@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
+import axios from 'axios';
 import {
     Database,
     HardDrive,
@@ -12,10 +13,9 @@ import {
     Clock,
     Settings,
     Sparkles,
-    X,
     AlertTriangle,
 } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -57,7 +57,6 @@ interface AutoBackupSettings {
 }
 
 interface Props {
-    backups: Backup[];
     disk: string;
     settings: AutoBackupSettings;
     server_time: string;
@@ -72,6 +71,28 @@ const restoring = ref<string | null>(null);
 const deleting = ref<string | null>(null);
 const savingSettings = ref(false);
 const showSettings = ref(false);
+
+// Backup list — loaded client-side via axios so the page renders immediately
+// without waiting on the (potentially slow) external disk read.
+const backups = ref<Backup[]>([]);
+const loadingBackups = ref(true);
+const backupsError = ref<string | null>(null);
+
+const fetchBackups = async () => {
+    loadingBackups.value = true;
+    backupsError.value = null;
+    try {
+        const { data } = await axios.get<{ backups: Backup[] }>(backupsRoute.list().url);
+        backups.value = data.backups;
+    } catch {
+        backups.value = [];
+        backupsError.value = 'Failed to load backups. Please try again.';
+    } finally {
+        loadingBackups.value = false;
+    }
+};
+
+onMounted(fetchBackups);
 
 // Server time
 const serverTime = ref(props.server_time);
@@ -100,6 +121,7 @@ const createBackup = () => {
         {
             onFinish: () => {
                 creating.value = false;
+                fetchBackups();
             },
         },
     );
@@ -113,6 +135,7 @@ const restoreBackup = (backupName: string) => {
         {
             onFinish: () => {
                 restoring.value = null;
+                fetchBackups();
             },
         },
     );
@@ -126,6 +149,7 @@ const deleteBackup = (backupName: string) => {
         {
             onFinish: () => {
                 deleting.value = null;
+                fetchBackups();
             },
         },
     );
@@ -228,7 +252,7 @@ const formatDate = (dateString: string) => {
                         <Button
                             :disabled="creating"
                             @click="createBackup"
-                            class="gap-2 bg-primary text-white hover:opacity-90"
+                            class="gap-2"
                         >
                             <RefreshCw :size="18" :class="{ 'animate-spin': creating }" />
                             {{ creating ? 'Creating...' : 'Create Backup' }}
@@ -307,12 +331,11 @@ const formatDate = (dateString: string) => {
 
                         <DialogFooter>
                             <DialogClose as-child>
-                                <Button variant="outline" class="border-themed">Cancel</Button>
+                                <Button variant="outline">Cancel</Button>
                             </DialogClose>
                             <Button
                                 @click="saveSettings"
                                 :disabled="savingSettings"
-                                class="bg-primary text-white hover:opacity-90"
                             >
                                 <RefreshCw v-if="savingSettings" :size="16" class="mr-1 animate-spin" />
                                 {{ savingSettings ? 'Saving...' : 'Save Settings' }}
@@ -381,7 +404,32 @@ const formatDate = (dateString: string) => {
 
                 <!-- Backups List -->
                 <div class="animate-fade-in space-y-4" style="--delay: 0.2s">
-                    <template v-if="backups.length === 0">
+                    <!-- Loading -->
+                    <div
+                        v-if="loadingBackups"
+                        class="card-themed flex flex-col items-center justify-center gap-3 rounded-xl p-16"
+                    >
+                        <RefreshCw :size="24" class="text-themed-quaternary animate-spin" />
+                        <p class="text-themed-tertiary text-sm">Loading backups...</p>
+                    </div>
+
+                    <!-- Error -->
+                    <div
+                        v-else-if="backupsError"
+                        class="card-themed flex flex-col items-center justify-center rounded-xl p-16"
+                    >
+                        <div class="bg-themed-input border-themed mb-4 flex h-16 w-16 items-center justify-center rounded-xl border">
+                            <AlertTriangle :size="28" class="text-amber-500" />
+                        </div>
+                        <h3 class="text-themed-primary mb-2 text-lg font-bold">Couldn't load backups</h3>
+                        <p class="text-themed-tertiary mb-6 text-sm">{{ backupsError }}</p>
+                        <Button variant="outline" class="gap-1" @click="fetchBackups">
+                            <RefreshCw :size="16" />
+                            Retry
+                        </Button>
+                    </div>
+
+                    <template v-else-if="backups.length === 0">
                         <div class="card-themed flex flex-col items-center justify-center rounded-xl p-16">
                             <div class="bg-themed-input border-themed mb-4 flex h-16 w-16 items-center justify-center rounded-xl border">
                                 <Database :size="32" class="text-themed-quaternary" />
@@ -391,7 +439,7 @@ const formatDate = (dateString: string) => {
                             <Button
                                 :disabled="creating"
                                 @click="createBackup"
-                                class="gap-2 bg-primary text-white hover:opacity-90"
+                                class="gap-2"
                             >
                                 <RefreshCw :size="18" :class="{ 'animate-spin': creating }" />
                                 {{ creating ? 'Creating...' : 'Create Backup' }}
@@ -479,13 +527,12 @@ const formatDate = (dateString: string) => {
                                             </DialogHeader>
                                             <DialogFooter>
                                                 <DialogClose as-child>
-                                                    <Button variant="outline" class="border-themed">Cancel</Button>
+                                                    <Button variant="outline">Cancel</Button>
                                                 </DialogClose>
                                                 <DialogClose as-child>
                                                     <Button
                                                         @click="restoreBackup(backup.name)"
                                                         :disabled="restoring === backup.name"
-                                                        class="bg-primary text-white hover:opacity-90"
                                                     >
                                                         <RefreshCw v-if="restoring === backup.name" :size="14" class="mr-1 animate-spin" />
                                                         {{ restoring === backup.name ? 'Restoring...' : 'Restore' }}
@@ -516,7 +563,7 @@ const formatDate = (dateString: string) => {
                                             </DialogHeader>
                                             <DialogFooter>
                                                 <DialogClose as-child>
-                                                    <Button variant="outline" class="border-themed">Cancel</Button>
+                                                    <Button variant="outline">Cancel</Button>
                                                 </DialogClose>
                                                 <DialogClose as-child>
                                                     <Button

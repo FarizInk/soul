@@ -11,6 +11,7 @@ class WebBackupRoute extends BaseRoute
     {
         $this->router->middleware('auth')->prefix('backups')->group(function (): void {
             $this->router->get('/', [BackupController::class, 'index'])->name('backups.index');
+            $this->router->get('/list', [BackupController::class, 'list'])->name('backups.list');
             $this->router->post('/', [BackupController::class, 'store'])->name('backups.store');
             $this->router->post('/settings', [BackupController::class, 'settings'])->name('backups.settings');
             $this->router->get('/{backup}/download', [BackupController::class, 'download'])->name('backups.download');
