@@ -82,6 +82,17 @@
     ::file-selector-button {
         border-color: var(--color-gray-200, currentColor);
     }
+
+    /* Native <button> defaults to the arrow cursor; make clickable controls
+       show a pointer so users can tell they're interactive. */
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
+
+    button:disabled {
+        cursor: not-allowed;
+    }
 }
 
 @layer utilities {
@@ -128,7 +139,7 @@
     --sidebar-foreground: hsl(260 38% 11%);
     --sidebar-primary: hsl(260 44% 7%);
     --sidebar-primary-foreground: hsl(0 0% 100%);
-    --sidebar-accent: hsl(0 0% 95%);
+    --sidebar-accent: hsl(260 30% 90%);
     --sidebar-accent-foreground: hsl(260 38% 11%);
     --sidebar-border: hsl(240 5% 90%);
     --sidebar-ring: hsl(260 44% 7%);
@@ -137,11 +148,11 @@
 
 /* Dark Mode Override (.dark class on <html>) */
 .dark {
-    --background: hsl(260 40% 9%); /* #1f1633 surface-canvas-dark */
+    --background: hsl(260 40% 14%); /* matches page theme-bg #1f1633 (was 9%, mismatched) */
     --foreground: hsl(0 0% 100%);
-    --card: hsl(260 38% 11%); /* ink-deep #1f1633 */
+    --card: hsl(260 42% 9%); /* one step darker than page (#1f1633 @14%), lighter than button (@7%) */
     --card-foreground: hsl(0 0% 100%);
-    --popover: hsl(260 38% 11%);
+    --popover: hsl(260 42% 9%); /* keep popover in sync with card */
     --popover-foreground: hsl(0 0% 100%);
     --primary: hsl(260 44% 7%); /* #150f23 */
     --primary-foreground: hsl(0 0% 100%);
@@ -265,14 +276,9 @@
    ============================================ */
 
 .card-themed {
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
+    background: var(--card);
+    border: 1px solid var(--border);
     border-radius: 12px;
-}
-
-.dark .card-themed {
-    background: #1f1633;
-    border-color: #362d59;
 }
 
 /* Dark feature card */

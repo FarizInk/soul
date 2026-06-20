@@ -179,7 +179,7 @@ const colorPresets = [
                             <p class="text-themed-secondary text-sm">{{ tags?.length ?? 0 }} tag{{ (tags?.length ?? 0) !== 1 ? 's' : '' }}</p>
                         </div>
                     </div>
-                    <Button @click="openCreateModal" class="border-0 bg-primary text-white">
+                    <Button @click="openCreateModal">
                         <Plus class="mr-2 size-4" />
                         New Tag
                     </Button>
@@ -258,7 +258,7 @@ const colorPresets = [
                     </div>
                     <h3 class="text-themed-primary mb-2 text-xl font-bold">No tags yet</h3>
                     <p class="text-themed-tertiary mb-6">Create tags to organize your notes</p>
-                    <Button @click="openCreateModal" class="border-0 bg-primary text-white">
+                    <Button @click="openCreateModal">
                         <Plus class="mr-2 size-4" />
                         Create Tag
                     </Button>
@@ -322,10 +322,10 @@ const colorPresets = [
                         </div>
 
                         <DialogFooter class="gap-2">
-                            <Button type="button" variant="outline" @click="isCreateModalOpen = false" class="bg-themed-input border-themed text-themed-secondary hover:bg-themed-hover">
+                            <Button type="button" variant="outline" @click="isCreateModalOpen = false">
                                 <X :size="14" class="mr-1.5" />Cancel
                             </Button>
-                            <Button type="button" :disabled="createForm.processing" @click="createTag" class="border-0 bg-primary text-white">
+                            <Button type="button" :disabled="createForm.processing" @click="createTag">
                                 <Loader2 v-if="createForm.processing" :size="14" class="mr-1.5 animate-spin" />
                                 <Save v-else :size="14" class="mr-1.5" />
                                 {{ createForm.processing ? 'Creating...' : 'Create' }}
@@ -384,10 +384,10 @@ const colorPresets = [
                         </div>
 
                         <DialogFooter class="gap-2">
-                            <Button type="button" variant="outline" @click="isEditModalOpen = false" class="bg-themed-input border-themed text-themed-secondary hover:bg-themed-hover">
+                            <Button type="button" variant="outline" @click="isEditModalOpen = false">
                                 <X :size="14" class="mr-1.5" />Cancel
                             </Button>
-                            <Button type="button" :disabled="editForm.processing" @click="updateTag" class="border-0 bg-primary text-white">
+                            <Button type="button" :disabled="editForm.processing" @click="updateTag">
                                 <Loader2 v-if="editForm.processing" :size="14" class="mr-1.5 animate-spin" />
                                 <Save v-else :size="14" class="mr-1.5" />
                                 {{ editForm.processing ? 'Saving...' : 'Save' }}

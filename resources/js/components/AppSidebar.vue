@@ -240,7 +240,7 @@ const logout = () => {
                             class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors"
                             :class="[
                                 isActive(item.href)
-                                    ? 'bg-s-lime/15 text-s-lime'
+                                    ? 'bg-s-lime/25 text-themed-primary dark:text-s-lime'
                                     : 'text-themed-secondary hover:text-themed-primary hover:bg-themed-hover',
                             ]"
                         >
@@ -274,7 +274,7 @@ const logout = () => {
                             class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors"
                             :class="[
                                 isActive(item.href)
-                                    ? 'bg-s-lime/15 text-s-lime'
+                                    ? 'bg-s-lime/25 text-themed-primary dark:text-s-lime'
                                     : 'text-themed-secondary hover:text-themed-primary hover:bg-themed-hover',
                             ]"
                         >
@@ -299,7 +299,7 @@ const logout = () => {
                         class="flex items-center justify-center rounded-lg p-2.5 transition-colors"
                         :class="[
                             isActive(item.href)
-                                ? 'bg-s-lime/15 text-s-lime'
+                                ? 'bg-s-lime/25 text-themed-primary dark:text-s-lime'
                                 : 'text-themed-secondary hover:text-themed-primary hover:bg-themed-hover',
                         ]"
                         :title="item.title"

@@ -81,7 +81,7 @@ const code = ref<string>('');
                         </div>
                         <InputError :message="errors.code" />
                     </div>
-                    <Button type="submit" class="w-full bg-primary text-white hover:opacity-90 rounded-lg" :disabled="processing"
+                    <Button type="submit" size="lg" class="w-full" :disabled="processing"
                         >Continue</Button
                     >
                     <div class="text-center text-sm text-s-muted">
@@ -112,7 +112,7 @@ const code = ref<string>('');
                         required
                     />
                     <InputError :message="errors.recovery_code" />
-                    <Button type="submit" class="w-full bg-primary text-white hover:opacity-90 rounded-lg" :disabled="processing"
+                    <Button type="submit" size="lg" class="w-full" :disabled="processing"
                         >Continue</Button
                     >
 

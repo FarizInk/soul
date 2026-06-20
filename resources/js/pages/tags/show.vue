@@ -98,7 +98,7 @@ const formatDate = (date: string) => {
                     </div>
                     <div class="flex items-center gap-2">
                         <Link :href="tagsRoute.edit(pageProps.tag.tag).url">
-                            <Button variant="outline" size="sm" class="card-themed border-themed text-themed-primary/80 hover:bg-themed-hover hover:text-themed-primary">
+                            <Button variant="outline" size="sm">
                                 <Edit :size="14" class="mr-1.5" /> Edit
                             </Button>
                         </Link>

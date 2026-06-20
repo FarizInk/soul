@@ -82,7 +82,8 @@ defineProps<{
 
                 <Button
                     type="submit"
-                    class="mt-2 w-full bg-primary text-white hover:opacity-90 rounded-lg"
+                    size="lg"
+                    class="mt-2 w-full"
                     :tabindex="4"
                     :disabled="processing"
                 >

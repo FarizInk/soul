@@ -164,7 +164,7 @@ const formatDate = (date: string) => {
                         </div>
                     </div>
                     <Link :href="notesRoute.create().url">
-                        <Button class="border-0 bg-primary text-white">
+                        <Button>
                             <Plus class="mr-2 size-4" />
                             New Note
                         </Button>
@@ -340,7 +340,7 @@ const formatDate = (date: string) => {
                             Clear Filters
                         </button>
                         <Link v-if="!hasActiveFilters" :href="notesRoute.create().url">
-                            <Button class="border-0 bg-primary text-white">
+                            <Button>
                                 <Plus class="mr-2 size-4" />
                                 Create Note
                             </Button>

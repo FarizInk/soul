@@ -32,7 +32,7 @@ defineProps<{
             class="space-y-6 text-center"
             v-slot="{ processing }"
         >
-            <Button :disabled="processing" class="w-full bg-primary text-white hover:opacity-90 rounded-lg">
+            <Button :disabled="processing" size="lg" class="w-full">
                 <Spinner v-if="processing" />
                 Resend verification email
             </Button>
