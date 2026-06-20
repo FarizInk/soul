@@ -2,9 +2,16 @@
 import { Form, Head, Link, usePage } from '@inertiajs/vue3';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import DeleteUser from '@/components/DeleteUser.vue';
-import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardFooter,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -38,74 +45,79 @@ const user = page.props.auth.user;
         <h1 class="sr-only">Profile Settings</h1>
 
         <SettingsLayout>
-            <div class="flex flex-col space-y-6">
-                <Heading
-                    variant="small"
-                    title="Profile information"
-                    description="Update your name and email address"
-                />
+            <Card>
+                <CardHeader>
+                    <CardTitle>Profile information</CardTitle>
+                    <CardDescription>
+                        Update your name and email address
+                    </CardDescription>
+                </CardHeader>
 
                 <Form
                     v-bind="ProfileController.update.form()"
-                    class="space-y-6"
                     v-slot="{ errors, processing, recentlySuccessful }"
                 >
-                    <div class="grid gap-2">
-                        <Label for="name">Name</Label>
-                        <Input
-                            id="name"
-                            class="mt-1 block w-full"
-                            name="name"
-                            :default-value="user.name"
-                            required
-                            autocomplete="name"
-                            placeholder="Full name"
-                        />
-                        <InputError class="mt-2" :message="errors.name" />
-                    </div>
+                    <CardContent class="space-y-6 pb-6">
+                        <div class="grid gap-2">
+                            <Label for="name">Name</Label>
+                            <Input
+                                id="name"
+                                name="name"
+                                :default-value="user.name"
+                                required
+                                autocomplete="name"
+                                placeholder="Full name"
+                            />
+                            <InputError :message="errors.name" />
+                        </div>
 
-                    <div class="grid gap-2">
-                        <Label for="email">Email address</Label>
-                        <Input
-                            id="email"
-                            type="email"
-                            class="mt-1 block w-full"
-                            name="email"
-                            :default-value="user.email"
-                            required
-                            autocomplete="username"
-                            placeholder="Email address"
-                        />
-                        <InputError class="mt-2" :message="errors.email" />
-                    </div>
-
-                    <div v-if="mustVerifyEmail && !user.email_verified_at">
-                        <p class="text-themed-secondary -mt-4 text-sm">
-                            Your email address is unverified.
-                            <Link
-                                :href="send()"
-                                as="button"
-                                class="text-themed-primary decoration-themed-tertiary hover:decoration-themed-primary underline underline-offset-4 transition-colors duration-300 ease-out"
-                            >
-                                Click here to resend the verification email.
-                            </Link>
-                        </p>
+                        <div class="grid gap-2">
+                            <Label for="email">Email address</Label>
+                            <Input
+                                id="email"
+                                type="email"
+                                name="email"
+                                :default-value="user.email"
+                                required
+                                autocomplete="username"
+                                placeholder="Email address"
+                            />
+                            <InputError :message="errors.email" />
+                        </div>
 
                         <div
-                            v-if="status === 'verification-link-sent'"
-                            class="text-themed-success mt-2 text-sm font-medium"
+                            v-if="mustVerifyEmail && !user.email_verified_at"
+                            class="space-y-2"
                         >
-                            A new verification link has been sent to your email
-                            address.
-                        </div>
-                    </div>
+                            <p class="text-muted-foreground text-sm">
+                                Your email address is unverified.
+                                <Link
+                                    :href="send()"
+                                    as="button"
+                                    class="text-themed-primary underline underline-offset-4 transition-colors hover:text-themed-secondary"
+                                >
+                                    Click here to resend the verification
+                                    email.
+                                </Link>
+                            </p>
 
-                    <div class="flex items-center gap-4">
+                            <div
+                                v-if="status === 'verification-link-sent'"
+                                class="text-sm font-medium text-emerald-600 dark:text-emerald-400"
+                            >
+                                A new verification link has been sent to your
+                                email address.
+                            </div>
+                        </div>
+                    </CardContent>
+
+                    <CardFooter class="gap-4 border-t pt-6">
                         <Button
                             :disabled="processing"
                             data-test="update-profile-button"
-                            >Save</Button
                         >
+                            Save
+                        </Button>
 
                         <Transition
                             enter-active-class="transition ease-in-out"
@@ -115,14 +127,14 @@ const user = page.props.auth.user;
                         >
                             <p
                                 v-show="recentlySuccessful"
-                                class="text-themed-secondary text-sm"
+                                class="text-muted-foreground text-sm"
                             >
                                 Saved.
                             </p>
                         </Transition>
-                    </div>
+                    </CardFooter>
                 </Form>
-            </div>
+            </Card>
 
             <DeleteUser />
         </SettingsLayout>

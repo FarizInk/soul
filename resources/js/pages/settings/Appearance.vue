@@ -1,8 +1,15 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import AppearanceTabs from '@/components/AppearanceTabs.vue';
-import Heading from '@/components/Heading.vue';
 import PerformanceModeToggle from '@/components/PerformanceModeToggle.vue';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { edit } from '@/routes/appearance';
@@ -23,15 +30,26 @@ const breadcrumbItems: BreadcrumbItem[] = [
         <h1 class="sr-only">Appearance Settings</h1>
 
         <SettingsLayout>
-            <div class="space-y-6">
-                <Heading
-                    variant="small"
-                    title="Appearance settings"
-                    description="Update your account's appearance settings"
-                />
-                <AppearanceTabs />
-                <PerformanceModeToggle />
-            </div>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Appearance settings</CardTitle>
+                    <CardDescription>
+                        Update your account's appearance settings
+                    </CardDescription>
+                </CardHeader>
+
+                <CardContent class="space-y-6">
+                    <div class="space-y-2">
+                        <Label>Theme</Label>
+                        <p class="text-muted-foreground text-sm">
+                            Select how the application looks on this device.
+                        </p>
+                        <AppearanceTabs />
+                    </div>
+
+                    <PerformanceModeToggle />
+                </CardContent>
+            </Card>
         </SettingsLayout>
     </AppLayout>
 </template>
