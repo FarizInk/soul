@@ -81,7 +81,7 @@ class NoteController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'link' => ['nullable', 'url', 'max:2048'],
-            'description' => ['nullable', 'string', 'max:1000'],
+            'description' => ['nullable', 'string', 'max:10000'],
             'is_public' => ['boolean'],
             'is_favorite' => ['boolean'],
             'tag_ids' => ['array', 'array'],
@@ -141,7 +141,7 @@ class NoteController extends Controller
         $validated = $request->validate([
             'name' => ['string', 'max:255'],
             'link' => ['nullable', 'url', 'max:2048'],
-            'description' => ['nullable', 'string', 'max:1000'],
+            'description' => ['nullable', 'string', 'max:10000'],
             'is_public' => ['boolean'],
             'is_favorite' => ['boolean'],
             'tag_ids' => ['array', 'array'],
