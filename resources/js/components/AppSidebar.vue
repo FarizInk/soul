@@ -21,6 +21,7 @@ import {
     Key,
 } from 'lucide-vue-next';
 import { ref, computed, watch, provide } from 'vue';
+import { useLenis } from '@/composables/useLenis';
 import { dashboard, home, spotify } from '@/routes';
 import apiKeys from '@/routes/api-keys';
 import backups from '@/routes/backups';
@@ -31,7 +32,6 @@ import summarizer from '@/routes/summarizer';
 import tags from '@/routes/tags';
 import tempUpload from '@/routes/temp-upload';
 import userPassword from '@/routes/user-password';
-import { useLenis } from '@/composables/useLenis';
 
 useLenis();
 

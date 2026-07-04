@@ -1,6 +1,6 @@
-import { onMounted, onUnmounted } from 'vue';
-import Lenis from 'lenis';
 import { router } from '@inertiajs/vue3';
+import Lenis from 'lenis';
+import { onMounted, onUnmounted } from 'vue';
 import { motionAllowed } from '@/lib/motion';
 
 let lenisInstance: Lenis | null = null;
