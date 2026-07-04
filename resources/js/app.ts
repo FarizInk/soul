@@ -39,10 +39,16 @@ createInertiaApp({
         color: '#4B5563',
     },
     defaults: {
-        visitOptions: (_href: string, options: VisitOptions) => ({
-            ...options,
-            viewTransition: motionAllowed() && !(options.only?.length),
-        }),
+        visitOptions: (_href: string, options: VisitOptions) => {
+            const isPartialReload =
+                (options.only?.length ?? 0) > 0 ||
+                (options.except?.length ?? 0) > 0 ||
+                (options.reset?.length ?? 0) > 0;
+            return {
+                ...options,
+                viewTransition: isPartialReload ? false : motionAllowed(),
+            };
+        },
     },
 });
 
