@@ -1,4 +1,5 @@
 import { createInertiaApp } from '@inertiajs/vue3';
+import type { VisitOptions } from '@inertiajs/core';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
@@ -38,9 +39,9 @@ createInertiaApp({
         color: '#4B5563',
     },
     defaults: {
-        visitOptions: (_href: string, options: any) => ({
+        visitOptions: (_href: string, options: VisitOptions) => ({
             ...options,
-            viewTransition: motionAllowed(),
+            viewTransition: motionAllowed() && !(options.only?.length),
         }),
     },
 });
