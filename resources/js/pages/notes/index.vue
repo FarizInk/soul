@@ -275,7 +275,7 @@ const formatDate = (date: string) => {
                         v-for="note in notes"
                         :key="note.id"
                         :href="notesRoute.show(note.id).url"
-                        class="group card-themed hover:bg-themed-hover hover:border-themed relative overflow-hidden rounded-xl p-5 transition-all duration-300"
+                        class="group card-themed tv-card hover:bg-themed-hover hover:border-themed relative overflow-hidden rounded-xl p-5 transition-all duration-300"
                     >
                         <!-- Top row: name + badges -->
                         <div class="mb-3 flex items-start justify-between gap-2">
