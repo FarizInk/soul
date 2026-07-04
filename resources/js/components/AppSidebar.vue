@@ -31,6 +31,9 @@ import summarizer from '@/routes/summarizer';
 import tags from '@/routes/tags';
 import tempUpload from '@/routes/temp-upload';
 import userPassword from '@/routes/user-password';
+import { useLenis } from '@/composables/useLenis';
+
+useLenis();
 
 // Provide isOpen state for child components
 provide(
@@ -513,7 +516,7 @@ const logout = () => {
         <!-- Main content -->
         <main class="relative flex flex-1 flex-col overflow-hidden">
             <!-- Page Content -->
-            <div class="flex-1 overflow-auto">
+            <div class="flex-1 overflow-auto" data-scroll-root>
                 <slot />
             </div>
         </main>

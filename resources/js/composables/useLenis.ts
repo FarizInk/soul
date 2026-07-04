@@ -29,7 +29,6 @@ export function useLenis(): void {
 
     lenisInstance = new Lenis({
       wrapper: root,
-      content: root,
       lerp: 0.1,
       smoothWheel: true,
     });
