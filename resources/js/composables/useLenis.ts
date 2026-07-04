@@ -31,6 +31,10 @@ export function useLenis(): void {
       wrapper: root,
       lerp: 0.1,
       smoothWheel: true,
+      // Let nested scrollables inside the page (code blocks, inner panels) scroll
+      // natively instead of being hijacked. reka dialogs portal outside `root`,
+      // so they already scroll natively; this covers nested scrollables within.
+      allowNestedScroll: true,
     });
     rafId = requestAnimationFrame(raf);
   });
