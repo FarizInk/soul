@@ -3,6 +3,7 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
 import '../css/app.css';
+import '../css/motion.css';
 import FlashMessage from './components/FlashMessage.vue';
 import { initializeTheme } from './composables/useAppearance';
 import { initializePerformanceMode } from './composables/usePerformanceMode';
