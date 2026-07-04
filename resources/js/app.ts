@@ -7,6 +7,7 @@ import '../css/motion.css';
 import FlashMessage from './components/FlashMessage.vue';
 import { initializeTheme } from './composables/useAppearance';
 import { initializePerformanceMode } from './composables/usePerformanceMode';
+import { motionAllowed } from './lib/motion';
 
 // App name that can be updated at runtime
 let appName = import.meta.env.VITE_APP_NAME || 'Laravel';
@@ -35,6 +36,12 @@ createInertiaApp({
     },
     progress: {
         color: '#4B5563',
+    },
+    defaults: {
+        visitOptions: (_href: string, options: any) => ({
+            ...options,
+            viewTransition: motionAllowed(),
+        }),
     },
 });
 
