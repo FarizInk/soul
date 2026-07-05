@@ -212,7 +212,7 @@ const updateTransaction = async () => {
                             </div>
                             <span class="text-themed-secondary text-sm font-medium">Total Income</span>
                         </div>
-                        <p class="text-themed-primary text-2xl font-bold">{{ formatAmount(summary.total_income) }}</p>
+                        <p class="text-success font-mono tabular-nums text-2xl font-bold">{{ formatAmount(summary.total_income) }}</p>
                     </div>
 
                     <!-- Expense -->
@@ -223,7 +223,7 @@ const updateTransaction = async () => {
                             </div>
                             <span class="text-themed-secondary text-sm font-medium">Total Expense</span>
                         </div>
-                        <p class="text-themed-primary text-2xl font-bold">{{ formatAmount(summary.total_expense) }}</p>
+                        <p class="text-destructive font-mono tabular-nums text-2xl font-bold">{{ formatAmount(summary.total_expense) }}</p>
                     </div>
 
                     <!-- Balance -->
@@ -234,7 +234,7 @@ const updateTransaction = async () => {
                             </div>
                             <span class="text-themed-secondary text-sm font-medium">Balance</span>
                         </div>
-                        <p class="text-2xl font-bold" :class="summary.balance >= 0 ? 'text-s-lime' : 'text-s-pink'">
+                        <p class="font-mono tabular-nums text-2xl font-bold" :class="summary.balance >= 0 ? 'text-success' : 'text-destructive'">
                             {{ formatAmount(summary.balance) }}
                         </p>
                     </div>
@@ -278,8 +278,8 @@ const updateTransaction = async () => {
                         </div>
                         <div class="flex items-center gap-4">
                             <span
-                                class="text-lg font-bold"
-                                :class="transaction.type === 'income' ? 'text-s-lime' : 'text-s-pink'"
+                                class="font-mono tabular-nums text-lg font-bold"
+                                :class="transaction.type === 'income' ? 'text-success' : 'text-destructive'"
                             >
                                 {{ transaction.type === 'income' ? '+' : '-' }}{{ formatAmount(transaction.amount) }}
                             </span>

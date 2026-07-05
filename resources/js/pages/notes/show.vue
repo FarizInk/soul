@@ -140,9 +140,9 @@ const formatDate = (date: string) => {
                 </span>
                 <span
                     v-if="pageProps.note.is_favorite"
-                    class="inline-flex items-center gap-1 text-xs font-medium text-amber-400"
+                    class="inline-flex items-center gap-1 text-xs font-medium text-gold"
                 >
-                    <Star :size="12" class="fill-amber-400" />
+                    <Star :size="12" class="fill-gold" />
                     Favorite
                 </span>
             </div>
@@ -222,8 +222,7 @@ const formatDate = (date: string) => {
             <!-- AI Summary (tinted panel with lime accent edge) -->
             <section
                 v-if="pageProps.note.link_summarize"
-                class="bg-themed-input rounded-xl p-5"
-                style="border-left: 3px solid #c2ef4e"
+                class="border-l-4 border-primary bg-themed-input rounded-xl p-5"
             >
                 <div class="mb-2 flex items-center gap-1.5">
                     <Sparkles :size="13" class="text-s-lime" />

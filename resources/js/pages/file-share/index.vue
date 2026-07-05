@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { FileText, Download, Clock, AlertCircle } from 'lucide-vue-next';
-import { ref, computed } from 'vue';
+import { computed } from 'vue';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { PageHeader } from '@/components/ui/page-header';
+import { Card, CardContent } from '@/components/ui/card';
 import type { File } from '@/types/models';
 
 interface Props {
@@ -54,34 +53,43 @@ const downloadAll = () => {
 </script>
 
 <template>
-    <div class="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900">
-        <div class="container mx-auto px-4 py-8 max-w-4xl">
+    <div class="bg-background min-h-[100dvh]">
+        <div class="container mx-auto max-w-4xl px-4 py-8">
             <!-- Header -->
-            <div class="text-center mb-8">
-                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
+            <div class="mb-8 text-center">
+                <div
+                    class="bg-primary/10 mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full"
+                >
                     <FileText :size="32" class="text-primary" />
                 </div>
-                <h1 class="text-3xl font-bold text-slate-900 dark:text-slate-50 mb-2">
+                <h1 class="text-foreground mb-2 text-3xl font-bold tracking-tight">
                     Shared Files
                 </h1>
-                <p class="text-slate-600 dark:text-slate-400">
-                    {{ files.length }} file{{ files.length > 1 ? 's' : '' }} available for download
+                <p class="text-muted-foreground">
+                    {{ files.length }} file{{ files.length > 1 ? 's' : '' }} available
+                    for download
                 </p>
             </div>
 
             <!-- Expiry Notice -->
             <Card v-if="isExpired" class="mb-6 border-destructive/50 bg-destructive/5">
                 <CardContent class="pt-6">
-                    <div class="flex items-center gap-3 text-destructive">
+                    <div class="text-destructive flex items-center gap-3">
                         <AlertCircle :size="20" />
-                        <p class="font-medium">This shortlink has expired and files may no longer be available.</p>
+                        <p class="font-medium">
+                            This shortlink has expired and files may no longer be
+                            available.
+                        </p>
                     </div>
                 </CardContent>
             </Card>
 
-            <Card v-else-if="expiresAt" class="mb-6 bg-amber-50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800">
+            <Card
+                v-else-if="expiresAt"
+                class="border-warning/30 bg-warning/10 mb-6"
+            >
                 <CardContent class="pt-6">
-                    <div class="flex items-center gap-3 text-amber-700 dark:text-amber-400">
+                    <div class="text-warning flex items-center gap-3">
                         <Clock :size="18" />
                         <p class="text-sm">
                             Files available until {{ formatDate(expiresAt) }}
@@ -95,15 +103,15 @@ const downloadAll = () => {
                 <Card
                     v-for="file in files"
                     :key="file.id"
-                    class="hover:shadow-md transition-shadow"
+                    class="tv-card transition-shadow hover:shadow-md"
                 >
                     <CardContent class="p-4">
-                        <div class="flex items-center justify-between flex-wrap gap-4 gap-4">
-                            <div class="flex-1 min-w-0">
-                                <h3 class="font-medium text-slate-900 dark:text-slate-50 truncate">
+                        <div class="flex flex-wrap items-center justify-between gap-4">
+                            <div class="min-w-0 flex-1">
+                                <h3 class="text-foreground truncate font-medium">
                                     {{ file.original_name }}
                                 </h3>
-                                <p class="text-sm text-slate-500 dark:text-slate-400">
+                                <p class="text-muted-foreground text-sm font-mono">
                                     {{ formatFileSize(file.size) }} · {{ file.mime_type }}
                                 </p>
                             </div>
@@ -130,7 +138,7 @@ const downloadAll = () => {
             </div>
 
             <!-- Footer -->
-            <div class="mt-12 text-center text-sm text-slate-400">
+            <div class="text-muted-foreground mt-12 text-center text-sm">
                 <p>Powered by Soul · Temp File Sharing</p>
             </div>
         </div>

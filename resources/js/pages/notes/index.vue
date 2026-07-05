@@ -197,10 +197,10 @@ const formatDate = (date: string) => {
                             @click="toggleFilter('is_favorite', 'true')"
                             class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all duration-200"
                             :class="filters?.is_favorite === 'true'
-                                ? 'border-amber-500/30 bg-amber-500/10 text-amber-500'
+                                ? 'border-primary/30 bg-primary/15 text-primary'
                                 : 'border-themed bg-themed-input text-themed-secondary hover:bg-themed-hover'"
                         >
-                            <Star :size="12" :class="filters?.is_favorite === 'true' ? 'fill-amber-500' : ''" />
+                            <Star :size="12" :class="filters?.is_favorite === 'true' ? 'fill-primary' : ''" />
                             Favorites
                         </button>
 
@@ -281,7 +281,7 @@ const formatDate = (date: string) => {
                         <div class="mb-3 flex items-start justify-between gap-2">
                             <h3 class="text-themed-primary min-w-0 truncate text-sm font-semibold">{{ note.name }}</h3>
                             <div class="flex shrink-0 items-center gap-1">
-                                <Star v-if="note.is_favorite" :size="14" class="fill-amber-500 text-amber-500" />
+                                <Star v-if="note.is_favorite" :size="14" class="fill-gold text-gold" />
                                 <Globe v-if="note.is_public" :size="12" class="text-blue-400" />
                             </div>
                         </div>

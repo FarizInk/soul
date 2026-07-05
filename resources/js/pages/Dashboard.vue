@@ -14,7 +14,6 @@ import {
     Eye,
     EyeOff,
     ArrowUpRight,
-    ArrowDownRight,
     HardDrive,
     Key,
     Ghost,
@@ -181,25 +180,25 @@ const props = defineProps<{
                                 <Wallet :size="14" class="text-s-violet" />
                                 <span class="text-themed-tertiary text-xs font-medium uppercase tracking-wider">Balance</span>
                             </div>
-                            <p class="text-themed-primary text-xl font-bold tabular-nums">{{ displayAmount(finance.balance) }}</p>
+                            <p class="text-xl font-bold font-mono tabular-nums" :class="finance.balance >= 0 ? 'text-success' : 'text-destructive'">{{ displayAmount(finance.balance) }}</p>
                         </div>
 
                         <!-- Total Income -->
                         <div class="card-themed tv-card rounded-xl p-5">
                             <div class="mb-2 flex items-center gap-2">
-                                <TrendingUp :size="14" class="text-s-lime" />
+                                <TrendingUp :size="14" class="text-success" />
                                 <span class="text-themed-tertiary text-xs font-medium uppercase tracking-wider">Income</span>
                             </div>
-                            <p class="text-s-lime text-xl font-bold tabular-nums">{{ displayAmount(finance.total_income) }}</p>
+                            <p class="text-success text-xl font-bold font-mono tabular-nums">{{ displayAmount(finance.total_income) }}</p>
                         </div>
 
                         <!-- Total Expense -->
                         <div class="card-themed tv-card rounded-xl p-5">
                             <div class="mb-2 flex items-center gap-2">
-                                <TrendingDown :size="14" class="text-s-pink" />
+                                <TrendingDown :size="14" class="text-destructive" />
                                 <span class="text-themed-tertiary text-xs font-medium uppercase tracking-wider">Expense</span>
                             </div>
-                            <p class="text-s-pink text-xl font-bold tabular-nums">{{ displayAmount(finance.total_expense) }}</p>
+                            <p class="text-destructive text-xl font-bold font-mono tabular-nums">{{ displayAmount(finance.total_expense) }}</p>
                         </div>
                     </div>
                 </div>
@@ -215,7 +214,7 @@ const props = defineProps<{
                                 </div>
                                 <h2 class="text-themed-primary text-base font-bold">This Month</h2>
                             </div>
-                            <span class="text-themed-tertiary text-xs">
+                            <span class="text-themed-tertiary text-xs font-mono tabular-nums">
                                 {{ thisMonth.transactions }} transaction{{ thisMonth.transactions !== 1 ? 's' : '' }}
                             </span>
                         </div>
@@ -226,11 +225,11 @@ const props = defineProps<{
                                 <div class="mb-1.5 flex items-center justify-between flex-wrap gap-4">
                                     <span class="text-themed-secondary text-sm">Income</span>
                                     <div class="flex items-center gap-2">
-                                        <span class="text-s-lime text-sm font-semibold tabular-nums">{{ displayAmount(thisMonth.income) }}</span>
+                                        <span class="text-success text-sm font-semibold font-mono tabular-nums">{{ displayAmount(thisMonth.income) }}</span>
                                         <span
                                             v-if="thisMonth.income_change !== null"
-                                            class="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-medium"
-                                            :class="thisMonth.income_change >= 0 ? 'bg-s-lime/10 text-s-lime' : 'bg-s-pink/10 text-s-pink'"
+                                            class="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-medium font-mono tabular-nums"
+                                            :class="thisMonth.income_change >= 0 ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive'"
                                         >
                                             <TrendingUp v-if="thisMonth.income_change >= 0" :size="10" />
                                             <TrendingDown v-else :size="10" />
@@ -240,7 +239,7 @@ const props = defineProps<{
                                 </div>
                                 <div class="h-2 overflow-hidden rounded-full bg-themed-input">
                                     <div
-                                        class="h-full rounded-full bg-gradient-to-r from-s-lime/70 to-s-lime transition-all duration-700"
+                                        class="h-full rounded-full bg-success transition-all duration-700"
                                         :style="{ width: Math.min((thisMonth.income / Math.max(thisMonth.income + thisMonth.expense, 1)) * 100, 100) + '%' }"
                                     />
                                 </div>
@@ -251,11 +250,11 @@ const props = defineProps<{
                                 <div class="mb-1.5 flex items-center justify-between flex-wrap gap-4">
                                     <span class="text-themed-secondary text-sm">Expense</span>
                                     <div class="flex items-center gap-2">
-                                        <span class="text-s-pink text-sm font-semibold tabular-nums">{{ displayAmount(thisMonth.expense) }}</span>
+                                        <span class="text-destructive text-sm font-semibold font-mono tabular-nums">{{ displayAmount(thisMonth.expense) }}</span>
                                         <span
                                             v-if="thisMonth.expense_change !== null"
-                                            class="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-medium"
-                                            :class="thisMonth.expense_change <= 0 ? 'bg-s-lime/10 text-s-lime' : 'bg-s-pink/10 text-s-pink'"
+                                            class="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-medium font-mono tabular-nums"
+                                            :class="thisMonth.expense_change <= 0 ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive'"
                                         >
                                             <TrendingDown v-if="thisMonth.expense_change <= 0" :size="10" />
                                             <TrendingUp v-else :size="10" />
@@ -265,7 +264,7 @@ const props = defineProps<{
                                 </div>
                                 <div class="h-2 overflow-hidden rounded-full bg-themed-input">
                                     <div
-                                        class="h-full rounded-full bg-gradient-to-r from-s-pink/70 to-s-pink transition-all duration-700"
+                                        class="h-full rounded-full bg-destructive transition-all duration-700"
                                         :style="{ width: Math.min((thisMonth.expense / Math.max(thisMonth.income + thisMonth.expense, 1)) * 100, 100) + '%' }"
                                     />
                                 </div>
@@ -276,8 +275,8 @@ const props = defineProps<{
                             <div class="flex items-center justify-between flex-wrap gap-4">
                                 <span class="text-themed-tertiary text-xs">Net this month</span>
                                 <span
-                                    class="text-sm font-bold"
-                                    :class="(thisMonth.income - thisMonth.expense) >= 0 ? 'text-s-lime' : 'text-s-pink'"
+                                    class="text-sm font-bold font-mono tabular-nums"
+                                    :class="(thisMonth.income - thisMonth.expense) >= 0 ? 'text-success' : 'text-destructive'"
                                 >
                                     {{ displayAmount(thisMonth.income - thisMonth.expense) }}
                                 </span>
@@ -339,28 +338,28 @@ const props = defineProps<{
                         <div class="grid grid-cols-2 gap-3">
                             <div class="rounded-xl bg-themed-input p-3">
                                 <p class="text-themed-tertiary text-xs">Total</p>
-                                <p class="text-themed-primary text-2xl font-bold">{{ notesData?.total ?? 0 }}</p>
+                                <p class="text-themed-primary text-2xl font-bold font-mono tabular-nums">{{ notesData?.total ?? 0 }}</p>
                             </div>
                             <div class="rounded-xl bg-themed-input p-3">
                                 <div class="mb-0.5 flex items-center gap-1">
-                                    <Star :size="10" class="text-s-lime" />
+                                    <Star :size="10" class="text-gold" />
                                     <p class="text-themed-tertiary text-xs">Favorites</p>
                                 </div>
-                                <p class="text-themed-primary text-2xl font-bold">{{ notesData?.favorite ?? 0 }}</p>
+                                <p class="text-gold text-2xl font-bold font-mono tabular-nums">{{ notesData?.favorite ?? 0 }}</p>
                             </div>
                             <div class="rounded-xl bg-themed-input p-3">
                                 <div class="mb-0.5 flex items-center gap-1">
                                     <Globe :size="10" class="text-s-violet" />
                                     <p class="text-themed-tertiary text-xs">Public</p>
                                 </div>
-                                <p class="text-themed-primary text-2xl font-bold">{{ notesData?.public ?? 0 }}</p>
+                                <p class="text-themed-primary text-2xl font-bold font-mono tabular-nums">{{ notesData?.public ?? 0 }}</p>
                             </div>
                             <div class="rounded-xl bg-themed-input p-3">
                                 <div class="mb-0.5 flex items-center gap-1">
                                     <Trash2 :size="10" class="text-s-pink" />
                                     <p class="text-themed-tertiary text-xs">Trashed</p>
                                 </div>
-                                <p class="text-themed-primary text-2xl font-bold">{{ notesData?.deleted ?? 0 }}</p>
+                                <p class="text-themed-primary text-2xl font-bold font-mono tabular-nums">{{ notesData?.deleted ?? 0 }}</p>
                             </div>
                         </div>
 
@@ -386,11 +385,11 @@ const props = defineProps<{
                             <div class="grid grid-cols-2 gap-3">
                                 <div class="rounded-xl bg-themed-input p-3">
                                     <p class="text-themed-tertiary text-xs">Files</p>
-                                    <p class="text-themed-primary text-xl font-bold">{{ storage.files }}</p>
+                                    <p class="text-themed-primary text-xl font-bold font-mono tabular-nums">{{ storage.files }}</p>
                                 </div>
                                 <div class="rounded-xl bg-themed-input p-3">
                                     <p class="text-themed-tertiary text-xs">Used</p>
-                                    <p class="text-themed-primary text-xl font-bold">{{ formatBytes(storage.bytes) }}</p>
+                                    <p class="text-themed-primary text-xl font-bold font-mono tabular-nums">{{ formatBytes(storage.bytes) }}</p>
                                 </div>
                             </div>
                         </div>
@@ -406,11 +405,11 @@ const props = defineProps<{
                             <div class="grid grid-cols-2 gap-3">
                                 <div class="rounded-xl bg-themed-input p-3">
                                     <p class="text-themed-tertiary text-xs">Active</p>
-                                    <p class="text-s-lime text-xl font-bold">{{ apiKeys.active }}</p>
+                                    <p class="text-success text-xl font-bold font-mono tabular-nums">{{ apiKeys.active }}</p>
                                 </div>
                                 <div class="rounded-xl bg-themed-input p-3">
                                     <p class="text-themed-tertiary text-xs">Revoked</p>
-                                    <p class="text-s-pink text-xl font-bold">{{ apiKeys.revoked }}</p>
+                                    <p class="text-destructive text-xl font-bold font-mono tabular-nums">{{ apiKeys.revoked }}</p>
                                 </div>
                             </div>
                         </div>
@@ -431,7 +430,7 @@ const props = defineProps<{
                             :key="link.title"
                             :href="link.href"
                             target="_blank"
-                            class="card-themed group flex items-center gap-4 rounded-xl p-4 transition-all duration-200"
+                            class="card-themed tv-card group flex items-center gap-4 rounded-xl p-4 transition-all duration-200"
                         >
                             <div
                                 class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br"
