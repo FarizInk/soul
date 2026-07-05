@@ -173,9 +173,9 @@ const logout = () => {
                     :class="{ 'w-full justify-center': isCompact || !isOpen }"
                 >
                     <div
-                        class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-s-lime transition-opacity duration-200 group-hover:opacity-90"
+                        class="bg-primary flex size-10 shrink-0 items-center justify-center rounded-lg transition-opacity duration-200 group-hover:opacity-90"
                     >
-                        <Ghost :size="22" class="text-s-ink" />
+                        <Ghost :size="22" class="text-primary-foreground" />
                     </div>
                     <transition
                         enter="transition ease-out duration-200"
@@ -194,7 +194,7 @@ const logout = () => {
                                 >Soul</span
                             >
                             <span
-                                class="text-themed-quaternary dark:text-themed-tertiary text-[10px] font-medium"
+                                class="text-muted-foreground text-[10px] font-medium"
                                 >Personal CMS</span
                             >
                         </div>
@@ -230,7 +230,7 @@ const logout = () => {
                         class="text-themed-tertiary flex items-center gap-2 px-3 py-2 text-[11px] font-bold tracking-wider uppercase"
                     >
                         <span
-                            class="h-1 w-1 rounded-full bg-s-lime"
+                            class="bg-muted-foreground/60 h-1 w-1 rounded-full"
                         />
                         {{ navSections.main.label }}
                     </div>
@@ -243,8 +243,8 @@ const logout = () => {
                             class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors"
                             :class="[
                                 isActive(item.href)
-                                    ? 'bg-s-lime/25 text-themed-primary dark:text-s-lime'
-                                    : 'text-themed-secondary hover:text-themed-primary hover:bg-themed-hover',
+                                    ? 'bg-primary/15 text-primary'
+                                    : 'text-muted-foreground hover:text-foreground hover:bg-muted',
                             ]"
                         >
                             <component
@@ -264,7 +264,7 @@ const logout = () => {
                         class="text-themed-tertiary flex items-center gap-2 px-3 py-2 text-[11px] font-bold tracking-wider uppercase"
                     >
                         <span
-                            class="h-1 w-1 rounded-full bg-blue-500"
+                            class="bg-muted-foreground/60 h-1 w-1 rounded-full"
                         />
                         {{ navSections.tools.label }}
                     </div>
@@ -277,8 +277,8 @@ const logout = () => {
                             class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors"
                             :class="[
                                 isActive(item.href)
-                                    ? 'bg-s-lime/25 text-themed-primary dark:text-s-lime'
-                                    : 'text-themed-secondary hover:text-themed-primary hover:bg-themed-hover',
+                                    ? 'bg-primary/15 text-primary'
+                                    : 'text-muted-foreground hover:text-foreground hover:bg-muted',
                             ]"
                         >
                             <component
@@ -302,8 +302,8 @@ const logout = () => {
                         class="flex items-center justify-center rounded-lg p-2.5 transition-colors"
                         :class="[
                             isActive(item.href)
-                                ? 'bg-s-lime/25 text-themed-primary dark:text-s-lime'
-                                : 'text-themed-secondary hover:text-themed-primary hover:bg-themed-hover',
+                                ? 'bg-primary/15 text-primary'
+                                : 'text-muted-foreground hover:text-foreground hover:bg-muted',
                         ]"
                         :title="item.title"
                     >
@@ -327,7 +327,7 @@ const logout = () => {
                             class="bg-themed-input/50 border-themed hover:bg-themed-input group flex w-full cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 transition-all"
                         >
                             <div
-                                class="flex size-8 shrink-0 items-center justify-center rounded-full bg-s-lime text-s-ink text-sm font-semibold text-white"
+                                class="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold"
                             >
                                 {{ user?.name?.charAt(0).toUpperCase() || 'U' }}
                             </div>
@@ -407,8 +407,8 @@ const logout = () => {
                                             class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors"
                                             :class="
                                                 isItemActive
-                                                    ? 'bg-red-500/10 text-red-400'
-                                                    : 'text-red-500'
+                                                    ? 'bg-destructive/10 text-destructive'
+                                                    : 'text-destructive'
                                             "
                                         >
                                             <LogOut :size="16" />
@@ -426,7 +426,7 @@ const logout = () => {
                     <Menu as="div" class="relative">
                         <MenuButton
                             @click="isUserMenuOpen = !isUserMenuOpen"
-                            class="flex size-8 cursor-pointer items-center justify-center rounded-full bg-s-lime text-s-ink text-sm font-semibold text-white transition-transform hover:scale-105"
+                            class="bg-primary text-primary-foreground flex size-8 cursor-pointer items-center justify-center rounded-full text-sm font-semibold transition-transform hover:scale-105"
                             :title="user?.name"
                         >
                             {{ user?.name?.charAt(0).toUpperCase() || 'U' }}
@@ -497,8 +497,8 @@ const logout = () => {
                                             class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors"
                                             :class="
                                                 isItemActive
-                                                    ? 'bg-red-500/10 text-red-400'
-                                                    : 'text-red-500'
+                                                    ? 'bg-destructive/10 text-destructive'
+                                                    : 'text-destructive'
                                             "
                                         >
                                             <LogOut :size="16" />

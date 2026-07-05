@@ -51,9 +51,9 @@ const iconMap = {
 };
 
 const colorClasses = {
-    success: 'bg-green-500/10 border-green-500/50 text-green-400',
-    error: 'bg-red-500/10 border-red-500/50 text-red-400',
-    info: 'bg-blue-500/10 border-blue-500/50 text-blue-400',
+    success: 'bg-success/10 border-success/50 text-success',
+    error: 'bg-destructive/10 border-destructive/50 text-destructive',
+    info: 'bg-primary/10 border-primary/50 text-primary',
 };
 </script>
 
@@ -70,7 +70,7 @@ const colorClasses = {
             v-if="show && message"
             :class="
                 cn(
-                    'fixed top-4 right-4 z-50 flex max-w-md items-start gap-3 rounded-xl border px-4 py-3 shadow-lg backdrop-blur-sm',
+                    'fixed top-4 right-4 z-50 flex max-w-md items-start gap-3 rounded-lg border px-4 py-3 shadow-lg backdrop-blur-sm',
                     colorClasses[type],
                 )
             "
