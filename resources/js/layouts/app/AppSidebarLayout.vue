@@ -14,7 +14,7 @@ withDefaults(defineProps<Props>(), {
 
 <template>
     <AppSidebar :breadcrumbs="breadcrumbs">
-        <div class="theme-bg relative min-h-[calc(100vh-4rem)]">
+        <div class="bg-background relative min-h-[calc(100vh-4rem)]">
             <AppSidebarHeader :breadcrumbs="breadcrumbs" />
             <div class="tv-page mx-auto max-w-6xl p-6 sm:p-8">
                 <slot />

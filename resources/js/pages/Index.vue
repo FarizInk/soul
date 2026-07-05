@@ -109,7 +109,7 @@ onUnmounted(() => {
             <section v-if="stats" class="border-border border-t px-6 py-12">
                 <div class="mx-auto max-w-4xl">
                     <div class="grid gap-4 sm:grid-cols-2">
-                        <div class="card-themed p-6">
+                        <div class="bg-card border border-border rounded-lg p-6">
                             <div class="flex items-center gap-3">
                                 <div class="bg-primary/10 flex h-10 w-10 items-center justify-center rounded-lg">
                                     <BookOpen :size="18" class="text-primary" />
@@ -120,7 +120,7 @@ onUnmounted(() => {
                                 </div>
                             </div>
                         </div>
-                        <div class="card-themed p-6">
+                        <div class="bg-card border border-border rounded-lg p-6">
                             <div class="flex items-center gap-3">
                                 <div class="bg-primary/10 flex h-10 w-10 items-center justify-center rounded-lg">
                                     <Folder :size="18" class="text-primary" />
@@ -136,7 +136,7 @@ onUnmounted(() => {
                     <div v-if="stats.recentNotes && stats.recentNotes.length > 0" class="mt-6">
                         <h2 class="text-foreground mb-4 text-base font-bold">Recent Notes</h2>
                         <div class="grid gap-3 sm:grid-cols-2">
-                            <div v-for="note in stats.recentNotes.slice(0, 4)" :key="note.id" class="card-themed p-4">
+                            <div v-for="note in stats.recentNotes.slice(0, 4)" :key="note.id" class="bg-card border border-border rounded-lg p-4">
                                 <h3 class="text-foreground mb-1 text-sm font-semibold">{{ note.name }}</h3>
                                 <p class="text-muted-foreground mb-2 line-clamp-2 text-xs">
                                     {{ note.description || 'No description' }}

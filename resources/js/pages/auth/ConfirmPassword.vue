@@ -23,7 +23,7 @@ import { store } from '@/routes/password/confirm';
         >
             <div class="space-y-6">
                 <div class="grid gap-2">
-                    <Label for="password" class="text-s-on-primary">Password</Label>
+                    <Label for="password" class="text-primary-foreground">Password</Label>
                     <Input
                         id="password"
                         type="password"

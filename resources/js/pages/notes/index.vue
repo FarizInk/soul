@@ -153,12 +153,12 @@ const formatDate = (date: string) => {
     <AppLayout :breadcrumbs="breadcrumbs">                <!-- Header -->
                 <header class="animate-fade-in mb-6 flex items-center justify-between flex-wrap gap-4 py-6">
                     <div class="flex items-center gap-4">
-                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-s-lime">
-                            <BookOpen :size="22" class="text-s-ink" />
+                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary">
+                            <BookOpen :size="22" class="text-primary-foreground" />
                         </div>
                         <div>
-                            <h1 class="text-themed-primary text-2xl font-black tracking-tight sm:text-3xl">Notes</h1>
-                            <p class="text-themed-secondary text-sm">
+                            <h1 class="text-foreground text-2xl font-black tracking-tight sm:text-3xl">Notes</h1>
+                            <p class="text-muted-foreground text-sm">
                                 {{ pagination?.total ?? 0 }} note{{ (pagination?.total ?? 0) !== 1 ? 's' : '' }}
                             </p>
                         </div>
@@ -175,17 +175,17 @@ const formatDate = (date: string) => {
                 <div class="animate-fade-in mb-6 space-y-3" style="--delay: 0.05s">
                     <!-- Search Bar -->
                     <div class="relative">
-                        <Search :size="18" class="text-themed-quaternary absolute left-4 top-1/2 -translate-y-1/2" />
+                        <Search :size="18" class="text-muted-foreground/70 absolute left-4 top-1/2 -translate-y-1/2" />
                         <input
                             v-model="searchQuery"
                             type="text"
                             placeholder="Search notes..."
-                            class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary w-full rounded-xl border py-3 pl-11 pr-10 transition-all focus:border-s-lime/30 focus:ring-2 focus:ring-s-lime/10 focus:outline-none"
+                            class="bg-popover border-border text-foreground placeholder:text-muted-foreground/70 w-full rounded-xl border py-3 pl-11 pr-10 transition-all focus:border-primary/30 focus:ring-2 focus:ring-primary/10 focus:outline-none"
                         />
                         <button
                             v-if="searchQuery"
                             @click="searchQuery = ''; applyFilters({ search: null })"
-                            class="text-themed-quaternary hover:text-themed-secondary absolute right-3 top-1/2 -translate-y-1/2 transition-colors"
+                            class="text-muted-foreground/70 hover:text-muted-foreground absolute right-3 top-1/2 -translate-y-1/2 transition-colors"
                         >
                             <X :size="16" />
                         </button>
@@ -198,7 +198,7 @@ const formatDate = (date: string) => {
                             class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all duration-200"
                             :class="filters?.is_favorite === 'true'
                                 ? 'border-primary/30 bg-primary/15 text-primary'
-                                : 'border-themed bg-themed-input text-themed-secondary hover:bg-themed-hover'"
+                                : 'border-border bg-popover text-muted-foreground hover:bg-muted'"
                         >
                             <Star :size="12" :class="filters?.is_favorite === 'true' ? 'fill-primary' : ''" />
                             Favorites
@@ -209,7 +209,7 @@ const formatDate = (date: string) => {
                             class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all duration-200"
                             :class="filters?.is_public === 'true'
                                 ? 'border-blue-500/30 bg-blue-500/10 text-blue-500'
-                                : 'border-themed bg-themed-input text-themed-secondary hover:bg-themed-hover'"
+                                : 'border-border bg-popover text-muted-foreground hover:bg-muted'"
                         >
                             <Globe :size="12" />
                             Public
@@ -219,8 +219,8 @@ const formatDate = (date: string) => {
                             @click="toggleFilter('is_public', 'false')"
                             class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all duration-200"
                             :class="filters?.is_public === 'false'
-                                ? 'border-s-lime/30 bg-s-lime/10 text-s-lime'
-                                : 'border-themed bg-themed-input text-themed-secondary hover:bg-themed-hover'"
+                                ? 'border-primary/30 bg-primary/10 text-primary'
+                                : 'border-border bg-popover text-muted-foreground hover:bg-muted'"
                         >
                             <Lock :size="12" />
                             Private
@@ -228,7 +228,7 @@ const formatDate = (date: string) => {
 
                         <!-- Tag Filters -->
                         <template v-if="allTags && allTags.length > 0">
-                            <div class="border-themed mx-1 h-4 w-px bg-current opacity-30" />
+                            <div class="border-border mx-1 h-4 w-px bg-current opacity-30" />
                             <button
                                 v-for="tag in allTags"
                                 :key="tag.id"
@@ -236,7 +236,7 @@ const formatDate = (date: string) => {
                                 class="inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-medium transition-all duration-200"
                                 :class="filters?.tag === tag.id
                                     ? 'border-transparent'
-                                    : 'border-themed bg-themed-input hover:bg-themed-hover'"
+                                    : 'border-border bg-popover hover:bg-muted'"
                                 :style="filters?.tag === tag.id ? { backgroundColor: tag.color + '20', color: tag.color, borderColor: tag.color + '40' } : {}"
                             >
                                 <TagIcon :size="10" />
@@ -248,7 +248,7 @@ const formatDate = (date: string) => {
                         <div class="ml-auto flex items-center gap-2">
                             <button
                                 @click="toggleSort"
-                                class="inline-flex items-center gap-1.5 rounded-full border border-themed bg-themed-input px-3 py-1.5 text-xs font-medium text-themed-secondary transition-all duration-200 hover:bg-themed-hover"
+                                class="inline-flex items-center gap-1.5 rounded-full border border-border bg-popover px-3 py-1.5 text-xs font-medium text-muted-foreground transition-all duration-200 hover:bg-muted"
                             >
                                 <ArrowUpDown :size="12" />
                                 {{ (filters?.sort_order ?? 'desc') === 'desc' ? 'Newest' : 'Oldest' }}
@@ -275,11 +275,11 @@ const formatDate = (date: string) => {
                         v-for="note in notes"
                         :key="note.id"
                         :href="notesRoute.show(note.id).url"
-                        class="group card-themed tv-card hover:bg-themed-hover hover:border-themed relative overflow-hidden rounded-xl p-5 transition-all duration-300"
+                        class="group bg-card border border-border rounded-lg tv-card hover:bg-muted hover:border-border relative overflow-hidden p-5 transition-all duration-300"
                     >
                         <!-- Top row: name + badges -->
                         <div class="mb-3 flex items-start justify-between gap-2">
-                            <h3 class="text-themed-primary min-w-0 truncate text-sm font-semibold">{{ note.name }}</h3>
+                            <h3 class="text-foreground min-w-0 truncate text-sm font-semibold">{{ note.name }}</h3>
                             <div class="flex shrink-0 items-center gap-1">
                                 <Star v-if="note.is_favorite" :size="14" class="fill-gold text-gold" />
                                 <Globe v-if="note.is_public" :size="12" class="text-blue-400" />
@@ -287,7 +287,7 @@ const formatDate = (date: string) => {
                         </div>
 
                         <!-- Description preview -->
-                        <p class="text-themed-tertiary mb-3 line-clamp-3 whitespace-pre-line text-xs leading-relaxed">
+                        <p class="text-muted-foreground/70 mb-3 line-clamp-3 whitespace-pre-line text-xs leading-relaxed">
                             {{ stripHtml(note.description) || 'No description' }}
                         </p>
 
@@ -301,19 +301,19 @@ const formatDate = (date: string) => {
                             >
                                 {{ tag.name }}
                             </span>
-                            <span v-if="note.tags.length > 3" class="text-themed-quaternary text-[10px]">
+                            <span v-if="note.tags.length > 3" class="text-muted-foreground/70 text-[10px]">
                                 +{{ note.tags.length - 3 }}
                             </span>
                         </div>
 
                         <!-- Bottom row: link + date -->
                         <div class="flex items-center justify-between flex-wrap gap-4">
-                            <div v-if="note.link" class="text-themed-quaternary flex items-center gap-1 text-[10px]">
+                            <div v-if="note.link" class="text-muted-foreground/70 flex items-center gap-1 text-[10px]">
                                 <ExternalLink :size="10" />
                                 <span class="max-w-[120px] truncate">{{ note.link }}</span>
                             </div>
                             <span v-else class="text-[10px]">&nbsp;</span>
-                            <span class="text-themed-quaternary text-[10px]">{{ formatDate(note.updated_at) }}</span>
+                            <span class="text-muted-foreground/70 text-[10px]">{{ formatDate(note.updated_at) }}</span>
                         </div>
                     </Link>
                 </div>
@@ -321,21 +321,21 @@ const formatDate = (date: string) => {
                 <!-- Empty State -->
                 <div
                     v-else
-                    class="card-themed animate-fade-in flex flex-col items-center justify-center rounded-xl p-12"
+                    class="bg-card border border-border rounded-lg animate-fade-in flex flex-col items-center justify-center p-12"
                     style="--delay: 0.1s"
                 >
-                    <div class="bg-themed-input border-themed mb-4 flex h-16 w-16 items-center justify-center rounded-xl border">
-                        <BookOpen :size="32" class="text-themed-quaternary" />
+                    <div class="bg-popover border-border mb-4 flex h-16 w-16 items-center justify-center rounded-xl border">
+                        <BookOpen :size="32" class="text-muted-foreground/70" />
                     </div>
-                    <h3 class="text-themed-primary mb-2 text-xl font-bold">No notes found</h3>
-                    <p class="text-themed-tertiary mb-6">
+                    <h3 class="text-foreground mb-2 text-xl font-bold">No notes found</h3>
+                    <p class="text-muted-foreground/70 mb-6">
                         {{ hasActiveFilters ? 'Try adjusting your filters' : 'Get started by creating your first note' }}
                     </p>
                     <div class="flex items-center gap-3">
                         <button
                             v-if="hasActiveFilters"
                             @click="clearFilters"
-                            class="rounded-xl border border-themed bg-themed-input px-4 py-2 text-sm text-themed-secondary transition-colors hover:bg-themed-hover"
+                            class="rounded-xl border border-border bg-popover px-4 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted"
                         >
                             Clear Filters
                         </button>
@@ -361,7 +361,7 @@ const formatDate = (date: string) => {
                         class="flex h-10 w-10 items-center justify-center rounded-xl text-sm font-medium transition-all duration-200"
                         :class="pagination.page === page
                             ? 'bg-primary text-white'
-                            : 'card-themed border-themed border text-themed-secondary hover:bg-themed-hover'"
+                            : 'bg-card border border-border rounded-lg border-border border text-muted-foreground hover:bg-muted'"
                     >
                         {{ page }}
                     </Link>

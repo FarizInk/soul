@@ -94,7 +94,7 @@ const user = page.props.auth.user;
                                 <Link
                                     :href="send()"
                                     as="button"
-                                    class="text-themed-primary underline underline-offset-4 transition-colors hover:text-themed-secondary"
+                                    class="text-foreground underline underline-offset-4 transition-colors hover:text-muted-foreground"
                                 >
                                     Click here to resend the verification
                                     email.

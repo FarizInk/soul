@@ -202,16 +202,16 @@ const allRecentFiles = computed(() => {
                     class="animate-fade-in mb-8 flex items-center justify-between flex-wrap gap-4 py-6"
                 >
                     <div class="flex items-center gap-4">
-                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-s-lime">
-                                <Upload :size="22" class="text-s-ink" />
+                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary">
+                                <Upload :size="22" class="text-primary-foreground" />
                         </div>
                         <div>
                             <h1
-                                class="text-themed-primary text-2xl font-black tracking-tight sm:text-3xl"
+                                class="text-foreground text-2xl font-black tracking-tight sm:text-3xl"
                             >
                                 Temp Upload
                             </h1>
-                            <p class="text-themed-secondary">
+                            <p class="text-muted-foreground">
                                 Share files with auto-expiry (24 hours)
                             </p>
                         </div>
@@ -221,20 +221,20 @@ const allRecentFiles = computed(() => {
                 <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
                     <!-- Upload Section -->
                     <div
-                        class="card-themed animate-fade-in rounded-xl p-6"
+                        class="bg-card border border-border rounded-lg animate-fade-in p-6"
                         style="--delay: 0.1s"
                     >
                         <h2
-                            class="text-themed-primary mb-4 flex items-center gap-2 text-xl font-bold"
+                            class="text-foreground mb-4 flex items-center gap-2 text-xl font-bold"
                         >
-                            <Upload :size="20" class="text-s-lime" />
+                            <Upload :size="20" class="text-primary" />
                             Upload Files
                         </h2>
 
                         <form @submit.prevent="uploadFiles" class="space-y-4">
                             <div>
                                 <label
-                                    class="text-themed-primary mb-2 block text-sm font-medium"
+                                    class="text-foreground mb-2 block text-sm font-medium"
                                 >
                                     Select files (max 100MB each)
                                 </label>
@@ -243,12 +243,12 @@ const allRecentFiles = computed(() => {
                                     type="file"
                                     multiple
                                     accept="*/*"
-                                    class="bg-themed-input border-themed text-themed-primary w-full cursor-pointer rounded-xl border px-4 py-3 file:mr-4 file:rounded-lg file:border-0 file:bg-s-lime/20 file:px-4 file:py-2 file:text-s-lime hover:file:bg-s-lime/30"
+                                    class="bg-popover border-border text-foreground w-full cursor-pointer rounded-xl border px-4 py-3 file:mr-4 file:rounded-lg file:border-0 file:bg-primary/20 file:px-4 file:py-2 file:text-primary hover:file:bg-primary/30"
                                     @change="handleFileSelect"
                                 />
                                 <p
                                     v-if="selectedFiles.length > 0"
-                                    class="text-themed-secondary mt-2 text-sm"
+                                    class="text-muted-foreground mt-2 text-sm"
                                 >
                                     {{ selectedFiles.length }} file{{
                                         selectedFiles.length !== 1 ? 's' : ''
@@ -288,14 +288,14 @@ const allRecentFiles = computed(() => {
                         </div>
 
                         <div
-                            class="bg-themed-input border-themed mt-4 rounded-xl border p-4"
+                            class="bg-popover border-border mt-4 rounded-xl border p-4"
                         >
                             <h3
-                                class="text-themed-primary mb-2 text-sm font-semibold"
+                                class="text-foreground mb-2 text-sm font-semibold"
                             >
                                 Info
                             </h3>
-                            <ul class="text-themed-secondary space-y-1 text-sm">
+                            <ul class="text-muted-foreground space-y-1 text-sm">
                                 <li>• Files auto-delete after 24 hours</li>
                                 <li>• Max 10 files per upload</li>
                                 <li>• Max 100MB per file</li>
@@ -306,18 +306,18 @@ const allRecentFiles = computed(() => {
 
                     <!-- Create Shortlink Section -->
                     <div
-                        class="card-themed animate-fade-in rounded-xl p-6"
+                        class="bg-card border border-border rounded-lg animate-fade-in p-6"
                         style="--delay: 0.2s"
                     >
                         <h2
-                            class="text-themed-primary mb-4 flex items-center gap-2 text-xl font-bold"
+                            class="text-foreground mb-4 flex items-center gap-2 text-xl font-bold"
                         >
-                            <LinkIcon :size="20" class="text-s-lime" />
+                            <LinkIcon :size="20" class="text-primary" />
                             Create Shortlink
                         </h2>
 
                         <div v-if="allRecentFiles.length > 0" class="space-y-4">
-                            <p class="text-themed-secondary text-sm">
+                            <p class="text-muted-foreground text-sm">
                                 Select files to create a shareable shortlink:
                             </p>
 
@@ -331,17 +331,17 @@ const allRecentFiles = computed(() => {
                                     class="flex cursor-pointer items-center gap-3 rounded-xl p-3 transition-all"
                                     :class="
                                         selectedFileIds.includes(file.id)
-                                            ? 'border border-s-lime/50 bg-s-lime/20'
-                                            : 'bg-themed-input border-themed hover:border-themed-hover border'
+                                            ? 'border border-primary/50 bg-primary/20'
+                                            : 'bg-popover border-border hover:border-primary/50 border'
                                     "
                                 >
                                     <div class="min-w-0 flex-1">
                                         <p
-                                            class="text-themed-primary truncate text-sm font-medium"
+                                            class="text-foreground truncate text-sm font-medium"
                                         >
                                             {{ file.name }}
                                         </p>
-                                        <p class="text-themed-tertiary text-xs">
+                                        <p class="text-muted-foreground/70 text-xs">
                                             {{ formatFileSize(file.size) }}
                                         </p>
                                     </div>
@@ -353,7 +353,7 @@ const allRecentFiles = computed(() => {
                                         >
                                         <span
                                             v-else
-                                            class="text-themed-tertiary flex items-center gap-1 text-xs"
+                                            class="text-muted-foreground/70 flex items-center gap-1 text-xs"
                                         >
                                             <Clock :size="10" />
                                             {{ formatExpiry(file.expires_at) }}
@@ -365,8 +365,8 @@ const allRecentFiles = computed(() => {
                                                 selectedFileIds.includes(
                                                     file.id,
                                                 )
-                                                    ? 'bg-s-lime'
-                                                    : 'border-themed border'
+                                                    ? 'bg-primary'
+                                                    : 'border-border border'
                                             "
                                         >
                                             <Check
@@ -407,19 +407,19 @@ const allRecentFiles = computed(() => {
 
                         <div v-else class="py-8 text-center">
                             <div
-                                class="bg-themed-input border-themed mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl border"
+                                class="bg-popover border-border mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl border"
                             >
                                 <Upload
                                     :size="24"
-                                    class="text-themed-quaternary"
+                                    class="text-muted-foreground/70"
                                 />
                             </div>
                             <h3
-                                class="text-themed-primary mb-2 text-base font-semibold"
+                                class="text-foreground mb-2 text-base font-semibold"
                             >
                                 No files yet
                             </h3>
-                            <p class="text-themed-tertiary text-sm">
+                            <p class="text-muted-foreground/70 text-sm">
                                 Upload files first to create shortlinks
                             </p>
                         </div>
@@ -433,9 +433,9 @@ const allRecentFiles = computed(() => {
                     style="--delay: 0.3s"
                 >
                     <h2
-                        class="text-themed-primary mb-4 flex items-center gap-2 text-xl font-bold"
+                        class="text-foreground mb-4 flex items-center gap-2 text-xl font-bold"
                     >
-                        <LinkIcon :size="20" class="text-s-lime" />
+                        <LinkIcon :size="20" class="text-primary" />
                         Recent Shortlinks
                     </h2>
 
@@ -443,7 +443,7 @@ const allRecentFiles = computed(() => {
                         <div
                             v-for="shortlink in recentShortlinks"
                             :key="shortlink.id"
-                            class="card-themed border-themed rounded-xl border p-4"
+                            class="bg-card border border-border rounded-lg border-border border p-4"
                         >
                             <div
                                 class="flex items-center justify-between flex-wrap gap-4 gap-4"
@@ -452,18 +452,18 @@ const allRecentFiles = computed(() => {
                                     <div class="flex items-center gap-2">
                                         <ExternalLink
                                             :size="16"
-                                            class="shrink-0 text-s-lime"
+                                            class="shrink-0 text-primary"
                                         />
                                         <a
                                             :href="shortlink.shortlink_url"
                                             target="_blank"
-                                            class="truncate text-sm font-medium text-s-lime hover:underline"
+                                            class="truncate text-sm font-medium text-primary hover:underline"
                                         >
                                             {{ shortlink.shortlink_code }}
                                         </a>
                                     </div>
                                     <p
-                                        class="text-themed-tertiary mt-1 flex items-center gap-3 text-xs"
+                                        class="text-muted-foreground/70 mt-1 flex items-center gap-3 text-xs"
                                     >
                                         <span
                                             >{{
@@ -493,7 +493,7 @@ const allRecentFiles = computed(() => {
                                             shortlink.shortlink_url,
                                         )
                                     "
-                                    class="hover:bg-themed-hover shrink-0 rounded-lg p-2 transition-colors"
+                                    class="hover:bg-muted shrink-0 rounded-lg p-2 transition-colors"
                                     title="Copy link"
                                 >
                                     <Check
@@ -504,7 +504,7 @@ const allRecentFiles = computed(() => {
                                     <Copy
                                         v-else
                                         :size="16"
-                                        class="text-themed-secondary"
+                                        class="text-muted-foreground"
                                     />
                                 </button>
                             </div>
@@ -518,18 +518,18 @@ const allRecentFiles = computed(() => {
                         recentShortlinks.length === 0 &&
                         allRecentFiles.length === 0
                     "
-                    class="card-themed border-themed animate-fade-in mt-8 rounded-xl border p-8 text-center"
+                    class="bg-card border border-border rounded-lg border-border animate-fade-in mt-8 border p-8 text-center"
                     style="--delay: 0.3s"
                 >
                     <div
-                        class="bg-themed-input border-themed mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-xl border"
+                        class="bg-popover border-border mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-xl border"
                     >
-                        <Upload :size="32" class="text-themed-quaternary" />
+                        <Upload :size="32" class="text-muted-foreground/70" />
                     </div>
-                    <h3 class="text-themed-primary mb-2 text-xl font-bold">
+                    <h3 class="text-foreground mb-2 text-xl font-bold">
                         No uploads yet
                     </h3>
-                    <p class="text-themed-tertiary">
+                    <p class="text-muted-foreground/70">
                         Upload files to get started with temp sharing
                     </p>
                 </div>

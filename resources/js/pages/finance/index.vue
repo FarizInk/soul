@@ -188,12 +188,12 @@ const updateTransaction = async () => {
                 <!-- Header -->
                 <header class="animate-fade-in mb-6 flex items-center justify-between flex-wrap gap-4 py-6">
                     <div class="flex items-center gap-4">
-                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-s-lime">
-                            <Wallet :size="22" class="text-s-ink" />
+                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary">
+                            <Wallet :size="22" class="text-primary-foreground" />
                         </div>
                         <div>
-                            <h1 class="text-themed-primary text-2xl font-black tracking-tight sm:text-3xl">Finance</h1>
-                            <p class="text-themed-secondary">Track your income and expenses</p>
+                            <h1 class="text-foreground text-2xl font-black tracking-tight sm:text-3xl">Finance</h1>
+                            <p class="text-muted-foreground">Track your income and expenses</p>
                         </div>
                     </div>
                     <Button @click="openCreateModal">
@@ -205,34 +205,34 @@ const updateTransaction = async () => {
                 <!-- Summary Cards -->
                 <div v-if="summary" class="animate-fade-in mb-8 grid gap-4 sm:grid-cols-3" style="--delay: 0.05s">
                     <!-- Income -->
-                    <div class="card-themed tv-card rounded-xl p-6">
+                    <div class="bg-card border border-border rounded-lg tv-card p-6">
                         <div class="flex items-center gap-3 mb-3">
-                            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-s-lime/10">
-                                <ArrowUpRight :size="20" class="text-s-lime" />
+                            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+                                <ArrowUpRight :size="20" class="text-primary" />
                             </div>
-                            <span class="text-themed-secondary text-sm font-medium">Total Income</span>
+                            <span class="text-muted-foreground text-sm font-medium">Total Income</span>
                         </div>
                         <p class="text-success font-mono tabular-nums text-2xl font-bold">{{ formatAmount(summary.total_income) }}</p>
                     </div>
 
                     <!-- Expense -->
-                    <div class="card-themed tv-card rounded-xl p-6">
+                    <div class="bg-card border border-border rounded-lg tv-card p-6">
                         <div class="flex items-center gap-3 mb-3">
                             <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-red-500/10">
-                                <ArrowDownRight :size="20" class="text-s-pink" />
+                                <ArrowDownRight :size="20" class="text-gold" />
                             </div>
-                            <span class="text-themed-secondary text-sm font-medium">Total Expense</span>
+                            <span class="text-muted-foreground text-sm font-medium">Total Expense</span>
                         </div>
                         <p class="text-destructive font-mono tabular-nums text-2xl font-bold">{{ formatAmount(summary.total_expense) }}</p>
                     </div>
 
                     <!-- Balance -->
-                    <div class="card-themed tv-card rounded-xl p-6">
+                    <div class="bg-card border border-border rounded-lg tv-card p-6">
                         <div class="flex items-center gap-3 mb-3">
-                            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-s-lime/10">
-                                <DollarSign :size="20" class="text-s-lime" />
+                            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+                                <DollarSign :size="20" class="text-primary" />
                             </div>
-                            <span class="text-themed-secondary text-sm font-medium">Balance</span>
+                            <span class="text-muted-foreground text-sm font-medium">Balance</span>
                         </div>
                         <p class="font-mono tabular-nums text-2xl font-bold" :class="summary.balance >= 0 ? 'text-success' : 'text-destructive'">
                             {{ formatAmount(summary.balance) }}
@@ -245,22 +245,22 @@ const updateTransaction = async () => {
                     <div
                         v-for="transaction in transactions"
                         :key="transaction.id"
-                        class="card-themed tv-card group flex items-center justify-between flex-wrap gap-4 rounded-xl p-5 transition-all duration-300 hover:bg-themed-hover"
+                        class="bg-card border border-border rounded-lg tv-card group flex items-center justify-between flex-wrap gap-4 p-5 transition-all duration-300 hover:bg-muted"
                     >
                         <div class="flex items-center gap-4">
                             <div
                                 class="flex h-12 w-12 items-center justify-center rounded-xl"
-                                :class="transaction.type === 'income' ? 'bg-s-lime/10' : 'bg-red-500/10'"
+                                :class="transaction.type === 'income' ? 'bg-primary/10' : 'bg-red-500/10'"
                             >
-                                <ArrowUpRight v-if="transaction.type === 'income'" :size="22" class="text-s-lime" />
-                                <ArrowDownRight v-else :size="22" class="text-s-pink" />
+                                <ArrowUpRight v-if="transaction.type === 'income'" :size="22" class="text-primary" />
+                                <ArrowDownRight v-else :size="22" class="text-gold" />
                             </div>
                             <div>
-                                <p class="text-themed-primary font-semibold">
+                                <p class="text-foreground font-semibold">
                                     {{ transaction.description || 'No description' }}
                                 </p>
                                 <div class="flex items-center gap-3 mt-1">
-                                    <span class="text-themed-tertiary flex items-center gap-1 text-xs">
+                                    <span class="text-muted-foreground/70 flex items-center gap-1 text-xs">
                                         <Calendar :size="12" />
                                         {{ formatDate(transaction.transaction_date) }}
                                     </span>
@@ -286,9 +286,9 @@ const updateTransaction = async () => {
                             <div class="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
                                 <button
                                     @click="openEditModal(transaction)"
-                                    class="hover:bg-themed-hover flex h-8 w-8 items-center justify-center rounded-lg transition-colors"
+                                    class="hover:bg-muted flex h-8 w-8 items-center justify-center rounded-lg transition-colors"
                                 >
-                                    <Pencil :size="14" class="text-themed-secondary" />
+                                    <Pencil :size="14" class="text-muted-foreground" />
                                 </button>
                             </div>
                         </div>
@@ -296,12 +296,12 @@ const updateTransaction = async () => {
                 </div>
 
                 <!-- Empty State -->
-                <div v-else class="card-themed animate-fade-in flex flex-col items-center justify-center rounded-xl p-12" style="--delay: 0.1s">
-                    <div class="bg-themed-input border-themed mb-4 flex h-16 w-16 items-center justify-center rounded-xl border">
-                        <Wallet :size="32" class="text-themed-quaternary" />
+                <div v-else class="bg-card border border-border rounded-lg animate-fade-in flex flex-col items-center justify-center p-12" style="--delay: 0.1s">
+                    <div class="bg-popover border-border mb-4 flex h-16 w-16 items-center justify-center rounded-xl border">
+                        <Wallet :size="32" class="text-muted-foreground/70" />
                     </div>
-                    <h3 class="text-themed-primary mb-2 text-xl font-bold">No transactions yet</h3>
-                    <p class="text-themed-tertiary mb-6">Start tracking your finances</p>
+                    <h3 class="text-foreground mb-2 text-xl font-bold">No transactions yet</h3>
+                    <p class="text-muted-foreground/70 mb-6">Start tracking your finances</p>
                     <Button @click="openCreateModal">
                         <Plus class="mr-2 size-4" />
                         Add Transaction
@@ -317,7 +317,7 @@ const updateTransaction = async () => {
                         class="flex h-10 w-10 items-center justify-center rounded-xl text-sm font-medium transition-all duration-200"
                         :class="pagination.page === page
                             ? 'text-white bg-primary'
-                            : 'card-themed border-themed border text-themed-secondary hover:bg-themed-hover'"
+                            : 'bg-card border border-border rounded-lg border-border border text-muted-foreground hover:bg-muted'"
                     >
                         {{ page }}
                     </Link>
@@ -325,24 +325,24 @@ const updateTransaction = async () => {
 
                 <!-- Create Transaction Modal -->
                 <Dialog :open="isCreateModalOpen" @update:open="isCreateModalOpen = $event">
-                    <DialogContent class="card-themed border-themed max-w-md">
+                    <DialogContent class="bg-card border border-border rounded-lg border-border max-w-md">
                         <DialogHeader>
-                            <DialogTitle class="text-themed-primary">Add Transaction</DialogTitle>
-                            <DialogDescription class="text-themed-secondary">Record a new income or expense</DialogDescription>
+                            <DialogTitle class="text-foreground">Add Transaction</DialogTitle>
+                            <DialogDescription class="text-muted-foreground">Record a new income or expense</DialogDescription>
                         </DialogHeader>
 
                         <div class="space-y-5 py-2">
                             <!-- Type -->
                             <div class="space-y-2">
-                                <label class="text-themed-primary text-sm font-medium block mb-1.5">Type *</label>
+                                <label class="text-foreground text-sm font-medium block mb-1.5">Type *</label>
                                 <div class="flex gap-3">
                                     <button
                                         type="button"
                                         @click="createForm.type = 'income'"
                                         class="flex flex-1 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 transition-all duration-200"
                                         :class="createForm.type === 'income'
-                                            ? 'border-s-lime/30 bg-s-lime/10 text-s-lime'
-                                            : 'bg-themed-input border-themed text-themed-secondary hover:bg-themed-hover'"
+                                            ? 'border-primary/30 bg-primary/10 text-primary'
+                                            : 'bg-popover border-border text-muted-foreground hover:bg-muted'"
                                     >
                                         <ArrowUpRight :size="16" />
                                         <span class="text-sm font-medium">Income</span>
@@ -352,8 +352,8 @@ const updateTransaction = async () => {
                                         @click="createForm.type = 'expense'"
                                         class="flex flex-1 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 transition-all duration-200"
                                         :class="createForm.type === 'expense'
-                                            ? 'border-red-500/30 bg-red-500/10 text-s-pink'
-                                            : 'bg-themed-input border-themed text-themed-secondary hover:bg-themed-hover'"
+                                            ? 'border-red-500/30 bg-red-500/10 text-gold'
+                                            : 'bg-popover border-border text-muted-foreground hover:bg-muted'"
                                     >
                                         <ArrowDownRight :size="16" />
                                         <span class="text-sm font-medium">Expense</span>
@@ -363,13 +363,13 @@ const updateTransaction = async () => {
 
                             <!-- Amount -->
                             <div class="space-y-2">
-                                <label class="text-themed-primary text-sm font-medium block mb-1.5">Amount (IDR) *</label>
+                                <label class="text-foreground text-sm font-medium block mb-1.5">Amount (IDR) *</label>
                                 <input
                                     v-model="createForm.amount"
                                     type="number"
                                     min="1"
                                     placeholder="e.g. 50000"
-                                    class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary w-full rounded-xl border px-4 py-2.5 transition-all focus:border-s-lime/30 focus:ring-2 focus:ring-s-lime/10 focus:outline-none"
+                                    class="bg-popover border-border text-foreground placeholder:text-muted-foreground/70 w-full rounded-xl border px-4 py-2.5 transition-all focus:border-primary/30 focus:ring-2 focus:ring-primary/10 focus:outline-none"
                                     :class="{ 'border-red-500/50': createForm.errors.amount }"
                                 />
                                 <p v-if="createForm.errors.amount" class="text-xs text-red-400">{{ createForm.errors.amount }}</p>
@@ -377,12 +377,12 @@ const updateTransaction = async () => {
 
                             <!-- Description -->
                             <div class="space-y-2">
-                                <label class="text-themed-primary text-sm font-medium block mb-1.5">Description</label>
+                                <label class="text-foreground text-sm font-medium block mb-1.5">Description</label>
                                 <input
                                     v-model="createForm.description"
                                     type="text"
                                     placeholder="e.g. Makan siang"
-                                    class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary w-full rounded-xl border px-4 py-2.5 transition-all focus:border-s-lime/30 focus:ring-2 focus:ring-s-lime/10 focus:outline-none"
+                                    class="bg-popover border-border text-foreground placeholder:text-muted-foreground/70 w-full rounded-xl border px-4 py-2.5 transition-all focus:border-primary/30 focus:ring-2 focus:ring-primary/10 focus:outline-none"
                                     :class="{ 'border-red-500/50': createForm.errors.description }"
                                 />
                                 <p v-if="createForm.errors.description" class="text-xs text-red-400">{{ createForm.errors.description }}</p>
@@ -390,11 +390,11 @@ const updateTransaction = async () => {
 
                             <!-- Date -->
                             <div class="space-y-2">
-                                <label class="text-themed-primary text-sm font-medium block mb-1.5">Date</label>
+                                <label class="text-foreground text-sm font-medium block mb-1.5">Date</label>
                                 <input
                                     v-model="createForm.transaction_date"
                                     type="datetime-local"
-                                    class="bg-themed-input border-themed text-themed-primary w-full rounded-xl border px-4 py-2.5 transition-all focus:border-s-lime/30 focus:ring-2 focus:ring-s-lime/10 focus:outline-none"
+                                    class="bg-popover border-border text-foreground w-full rounded-xl border px-4 py-2.5 transition-all focus:border-primary/30 focus:ring-2 focus:ring-primary/10 focus:outline-none"
                                 />
                             </div>
                         </div>
@@ -414,24 +414,24 @@ const updateTransaction = async () => {
 
                 <!-- Edit Transaction Modal -->
                 <Dialog :open="isEditModalOpen" @update:open="isEditModalOpen = $event">
-                    <DialogContent class="card-themed border-themed max-w-md">
+                    <DialogContent class="bg-card border border-border rounded-lg border-border max-w-md">
                         <DialogHeader>
-                            <DialogTitle class="text-themed-primary">Edit Transaction</DialogTitle>
-                            <DialogDescription class="text-themed-secondary">Update transaction details</DialogDescription>
+                            <DialogTitle class="text-foreground">Edit Transaction</DialogTitle>
+                            <DialogDescription class="text-muted-foreground">Update transaction details</DialogDescription>
                         </DialogHeader>
 
                         <div class="space-y-5 py-2">
                             <!-- Type -->
                             <div class="space-y-2">
-                                <label class="text-themed-primary text-sm font-medium block mb-1.5">Type *</label>
+                                <label class="text-foreground text-sm font-medium block mb-1.5">Type *</label>
                                 <div class="flex gap-3">
                                     <button
                                         type="button"
                                         @click="editForm.type = 'income'"
                                         class="flex flex-1 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 transition-all duration-200"
                                         :class="editForm.type === 'income'
-                                            ? 'border-s-lime/30 bg-s-lime/10 text-s-lime'
-                                            : 'bg-themed-input border-themed text-themed-secondary hover:bg-themed-hover'"
+                                            ? 'border-primary/30 bg-primary/10 text-primary'
+                                            : 'bg-popover border-border text-muted-foreground hover:bg-muted'"
                                     >
                                         <ArrowUpRight :size="16" />
                                         <span class="text-sm font-medium">Income</span>
@@ -441,8 +441,8 @@ const updateTransaction = async () => {
                                         @click="editForm.type = 'expense'"
                                         class="flex flex-1 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 transition-all duration-200"
                                         :class="editForm.type === 'expense'
-                                            ? 'border-red-500/30 bg-red-500/10 text-s-pink'
-                                            : 'bg-themed-input border-themed text-themed-secondary hover:bg-themed-hover'"
+                                            ? 'border-red-500/30 bg-red-500/10 text-gold'
+                                            : 'bg-popover border-border text-muted-foreground hover:bg-muted'"
                                     >
                                         <ArrowDownRight :size="16" />
                                         <span class="text-sm font-medium">Expense</span>
@@ -452,12 +452,12 @@ const updateTransaction = async () => {
 
                             <!-- Amount -->
                             <div class="space-y-2">
-                                <label class="text-themed-primary text-sm font-medium block mb-1.5">Amount (IDR) *</label>
+                                <label class="text-foreground text-sm font-medium block mb-1.5">Amount (IDR) *</label>
                                 <input
                                     v-model="editForm.amount"
                                     type="number"
                                     min="1"
-                                    class="bg-themed-input border-themed text-themed-primary w-full rounded-xl border px-4 py-2.5 transition-all focus:border-s-lime/30 focus:ring-2 focus:ring-s-lime/10 focus:outline-none"
+                                    class="bg-popover border-border text-foreground w-full rounded-xl border px-4 py-2.5 transition-all focus:border-primary/30 focus:ring-2 focus:ring-primary/10 focus:outline-none"
                                     :class="{ 'border-red-500/50': editForm.errors.amount }"
                                 />
                                 <p v-if="editForm.errors.amount" class="text-xs text-red-400">{{ editForm.errors.amount }}</p>
@@ -465,11 +465,11 @@ const updateTransaction = async () => {
 
                             <!-- Description -->
                             <div class="space-y-2">
-                                <label class="text-themed-primary text-sm font-medium block mb-1.5">Description</label>
+                                <label class="text-foreground text-sm font-medium block mb-1.5">Description</label>
                                 <input
                                     v-model="editForm.description"
                                     type="text"
-                                    class="bg-themed-input border-themed text-themed-primary w-full rounded-xl border px-4 py-2.5 transition-all focus:border-s-lime/30 focus:ring-2 focus:ring-s-lime/10 focus:outline-none"
+                                    class="bg-popover border-border text-foreground w-full rounded-xl border px-4 py-2.5 transition-all focus:border-primary/30 focus:ring-2 focus:ring-primary/10 focus:outline-none"
                                     :class="{ 'border-red-500/50': editForm.errors.description }"
                                 />
                                 <p v-if="editForm.errors.description" class="text-xs text-red-400">{{ editForm.errors.description }}</p>
@@ -477,11 +477,11 @@ const updateTransaction = async () => {
 
                             <!-- Date -->
                             <div class="space-y-2">
-                                <label class="text-themed-primary text-sm font-medium block mb-1.5">Date</label>
+                                <label class="text-foreground text-sm font-medium block mb-1.5">Date</label>
                                 <input
                                     v-model="editForm.transaction_date"
                                     type="datetime-local"
-                                    class="bg-themed-input border-themed text-themed-primary w-full rounded-xl border px-4 py-2.5 transition-all focus:border-s-lime/30 focus:ring-2 focus:ring-s-lime/10 focus:outline-none"
+                                    class="bg-popover border-border text-foreground w-full rounded-xl border px-4 py-2.5 transition-all focus:border-primary/30 focus:ring-2 focus:ring-primary/10 focus:outline-none"
                                 />
                             </div>
                         </div>

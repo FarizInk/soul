@@ -92,25 +92,25 @@ const formatFileSize = (bytes: number): string => {
                 class="shrink-0"
             >
                 <div
-                    class="bg-themed-input border-themed hover:bg-themed-hover flex h-10 w-10 items-center justify-center rounded-xl border transition-colors"
+                    class="bg-popover border-border hover:bg-muted flex h-10 w-10 items-center justify-center rounded-xl border transition-colors"
                 >
-                    <ArrowLeft :size="18" class="text-themed-secondary" />
+                    <ArrowLeft :size="18" class="text-muted-foreground" />
                 </div>
             </Link>
             <div class="flex items-center gap-3">
                 <div
-                    class="flex h-12 w-12 items-center justify-center rounded-xl bg-s-lime"
+                    class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary"
                 >
-                    <BookOpen :size="22" class="text-s-ink" />
+                    <BookOpen :size="22" class="text-primary-foreground" />
                 </div>
                 <div>
                     <h1
-                        class="text-themed-primary text-2xl font-black tracking-tight sm:text-3xl"
+                        class="text-foreground text-2xl font-black tracking-tight sm:text-3xl"
                     >
                         Edit Note
                     </h1>
                     <p
-                        class="text-themed-secondary max-w-[200px] truncate text-sm sm:max-w-none"
+                        class="text-muted-foreground max-w-[200px] truncate text-sm sm:max-w-none"
                     >
                         {{ pageProps.note.name }}
                     </p>
@@ -121,21 +121,21 @@ const formatFileSize = (bytes: number): string => {
         <!-- Form -->
         <form
             @submit.prevent="submit"
-            class="card-themed animate-fade-in rounded-xl p-6"
+            class="bg-card border border-border rounded-lg animate-fade-in p-6"
             style="--delay: 0.1s"
         >
             <div class="space-y-5">
                 <!-- Name -->
                 <div class="space-y-2">
                     <label
-                        class="text-themed-primary mb-1.5 block text-sm font-medium"
+                        class="text-foreground mb-1.5 block text-sm font-medium"
                         >Name *</label
                     >
                     <input
                         v-model="form.name"
                         type="text"
                         placeholder="Enter note name"
-                        class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary w-full rounded-xl border px-4 py-3 transition-all focus:border-s-lime/30 focus:ring-2 focus:ring-s-lime/10 focus:outline-none"
+                        class="bg-popover border-border text-foreground placeholder:text-muted-foreground/70 w-full rounded-xl border px-4 py-3 transition-all focus:border-primary/30 focus:ring-2 focus:ring-primary/10 focus:outline-none"
                         :class="{
                             'border-red-500/50 focus:border-red-500/50 focus:ring-red-500/20':
                                 form.errors.name,
@@ -149,14 +149,14 @@ const formatFileSize = (bytes: number): string => {
                 <!-- Link -->
                 <div class="space-y-2">
                     <label
-                        class="text-themed-primary mb-1.5 block text-sm font-medium"
+                        class="text-foreground mb-1.5 block text-sm font-medium"
                         >Link (URL)</label
                     >
                     <input
                         v-model="form.link"
                         type="url"
                         placeholder="https://example.com"
-                        class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary w-full rounded-xl border px-4 py-3 transition-all focus:border-s-lime/30 focus:ring-2 focus:ring-s-lime/10 focus:outline-none"
+                        class="bg-popover border-border text-foreground placeholder:text-muted-foreground/70 w-full rounded-xl border px-4 py-3 transition-all focus:border-primary/30 focus:ring-2 focus:ring-primary/10 focus:outline-none"
                         :class="{
                             'border-red-500/50 focus:border-red-500/50 focus:ring-red-500/20':
                                 form.errors.link,
@@ -170,7 +170,7 @@ const formatFileSize = (bytes: number): string => {
                 <!-- Description -->
                 <div class="space-y-2">
                     <label
-                        class="text-themed-primary mb-1.5 block text-sm font-medium"
+                        class="text-foreground mb-1.5 block text-sm font-medium"
                         >Description</label
                     >
                     <TiptapEditor
@@ -186,7 +186,7 @@ const formatFileSize = (bytes: number): string => {
                     >
                         {{ form.errors.description }}
                     </p>
-                    <p class="text-themed-quaternary text-xs">
+                    <p class="text-muted-foreground/70 text-xs">
                         Formatting supported — bold, headings, lists, links
                     </p>
                 </div>
@@ -194,7 +194,7 @@ const formatFileSize = (bytes: number): string => {
                 <!-- Tags -->
                 <div v-if="allTags && allTags.length > 0" class="space-y-2">
                     <label
-                        class="text-themed-primary mb-1.5 block text-sm font-medium"
+                        class="text-foreground mb-1.5 block text-sm font-medium"
                         >Tags</label
                     >
                     <div class="flex flex-wrap gap-2">
@@ -207,7 +207,7 @@ const formatFileSize = (bytes: number): string => {
                             :class="
                                 isTagSelected(tag.id)
                                     ? 'ring-1 ring-offset-0'
-                                    : 'border-themed bg-themed-input hover:bg-themed-hover'
+                                    : 'border-border bg-popover hover:bg-muted'
                             "
                             :style="
                                 isTagSelected(tag.id)
@@ -235,29 +235,29 @@ const formatFileSize = (bytes: number): string => {
                     class="space-y-2"
                 >
                     <label
-                        class="text-themed-primary mb-1.5 block text-sm font-medium"
+                        class="text-foreground mb-1.5 block text-sm font-medium"
                         >Attached Files</label
                     >
                     <div class="space-y-2">
                         <div
                             v-for="file in pageProps.note.files"
                             :key="file.id"
-                            class="bg-themed-input border-themed flex flex-wrap items-center justify-between gap-4 rounded-xl border p-3"
+                            class="bg-popover border-border flex flex-wrap items-center justify-between gap-4 rounded-xl border p-3"
                         >
                             <div class="flex items-center gap-3">
                                 <div
-                                    class="flex h-8 w-8 items-center justify-center rounded-xl bg-s-lime/10"
+                                    class="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10"
                                 >
-                                    <File :size="14" class="text-s-lime" />
+                                    <File :size="14" class="text-primary" />
                                 </div>
                                 <div>
                                     <p
-                                        class="text-themed-primary text-xs font-medium"
+                                        class="text-foreground text-xs font-medium"
                                     >
                                         {{ file.original_name }}
                                     </p>
                                     <p
-                                        class="text-themed-quaternary text-[10px]"
+                                        class="text-muted-foreground/70 text-[10px]"
                                     >
                                         {{ formatFileSize(file.size) }}
                                     </p>
@@ -267,7 +267,7 @@ const formatFileSize = (bytes: number): string => {
                                 v-if="file.presigned_url"
                                 :href="file.presigned_url"
                                 target="_blank"
-                                class="text-themed-quaternary hover:text-themed-secondary transition-colors"
+                                class="text-muted-foreground/70 hover:text-muted-foreground transition-colors"
                             >
                                 <ExternalLink :size="14" />
                             </a>
@@ -283,8 +283,8 @@ const formatFileSize = (bytes: number): string => {
                         class="flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm transition-all duration-200"
                         :class="
                             form.is_public
-                                ? 'border-s-lime/30 bg-s-lime/10 text-s-lime'
-                                : 'bg-themed-input border-themed text-themed-secondary hover:bg-themed-hover'
+                                ? 'border-primary/30 bg-primary/10 text-primary'
+                                : 'bg-popover border-border text-muted-foreground hover:bg-muted'
                         "
                     >
                         <Globe v-if="form.is_public" :size="16" />
@@ -299,7 +299,7 @@ const formatFileSize = (bytes: number): string => {
                         :class="
                             form.is_favorite
                                 ? 'border-amber-500/30 bg-amber-500/10 text-amber-500'
-                                : 'bg-themed-input border-themed text-themed-secondary hover:bg-themed-hover'
+                                : 'bg-popover border-border text-muted-foreground hover:bg-muted'
                         "
                     >
                         <Star
@@ -312,12 +312,12 @@ const formatFileSize = (bytes: number): string => {
 
                 <!-- Actions -->
                 <div
-                    class="border-themed flex items-center justify-end gap-3 border-t pt-4"
+                    class="border-border flex items-center justify-end gap-3 border-t pt-4"
                 >
                     <Link :href="notesRoute.show(pageProps.note.id).url">
                         <button
                             type="button"
-                            class="bg-themed-input border-themed text-themed-secondary hover:bg-themed-hover hover:text-themed-primary flex items-center gap-2 rounded-xl border px-5 py-2.5 transition-all"
+                            class="bg-popover border-border text-muted-foreground hover:bg-muted hover:text-foreground flex items-center gap-2 rounded-xl border px-5 py-2.5 transition-all"
                         >
                             <X :size="16" />
                             Cancel

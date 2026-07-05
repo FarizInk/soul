@@ -82,17 +82,17 @@ const formatDate = (date: string) => {
                 <header class="animate-fade-in mb-6 flex items-center justify-between flex-wrap gap-4 py-6">
                     <div class="flex items-center gap-3">
                         <Link :href="tagsRoute.index().url" class="shrink-0">
-                            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-themed-input border border-themed transition-colors hover:bg-themed-hover">
-                                <ArrowLeft :size="18" class="text-themed-secondary" />
+                            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-popover border border-border transition-colors hover:bg-muted">
+                                <ArrowLeft :size="18" class="text-muted-foreground" />
                             </div>
                         </Link>
                         <div class="flex items-center gap-3">
-                            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-s-lime">
-                                <TagIcon :size="22" class="text-s-ink" />
+                            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary">
+                                <TagIcon :size="22" class="text-primary-foreground" />
                             </div>
                             <div>
-                                <h1 class="text-themed-primary text-2xl font-black tracking-tight sm:text-3xl">{{ pageProps.tag.name }}</h1>
-                                <p class="text-themed-secondary font-mono text-xs">@{{ pageProps.tag.tag }}</p>
+                                <h1 class="text-foreground text-2xl font-black tracking-tight sm:text-3xl">{{ pageProps.tag.name }}</h1>
+                                <p class="text-muted-foreground font-mono text-xs">@{{ pageProps.tag.tag }}</p>
                             </div>
                         </div>
                     </div>
@@ -112,12 +112,12 @@ const formatDate = (date: string) => {
                     <!-- Left: Notes -->
                     <div class="space-y-4 lg:col-span-2">
                         <!-- Notes Grid -->
-                        <div class="card-themed rounded-xl p-5">
+                        <div class="bg-card border border-border rounded-lg p-5">
                             <div class="mb-4 flex items-center gap-2">
                                 <div class="flex h-7 w-7 items-center justify-center rounded-lg" :style="{ backgroundColor: pageProps.tag.color + '15' }">
                                     <BookOpen :size="14" :style="{ color: pageProps.tag.color }" />
                                 </div>
-                                <h2 class="text-themed-primary text-sm font-semibold">
+                                <h2 class="text-foreground text-sm font-semibold">
                                     Notes ({{ pageProps.tag.notes?.length ?? 0 }})
                                 </h2>
                             </div>
@@ -127,13 +127,13 @@ const formatDate = (date: string) => {
                                     v-for="note in pageProps.tag.notes"
                                     :key="note.id"
                                     :href="notesRoute.show(note.id).url"
-                                    class="bg-themed-input border-themed hover:bg-themed-hover hover:border-themed group rounded-xl border p-4 transition-all duration-200"
+                                    class="bg-popover border-border hover:bg-muted hover:border-border group rounded-xl border p-4 transition-all duration-200"
                                 >
                                     <div class="mb-2 flex items-start justify-between gap-2">
-                                        <span class="text-themed-primary truncate text-sm font-semibold">{{ note.name }}</span>
+                                        <span class="text-foreground truncate text-sm font-semibold">{{ note.name }}</span>
                                         <Star v-if="note.is_favorite" :size="12" class="shrink-0 fill-amber-500 text-amber-500" />
                                     </div>
-                                    <p class="text-themed-tertiary mb-2 line-clamp-3 whitespace-pre-line text-xs">
+                                    <p class="text-muted-foreground/70 mb-2 line-clamp-3 whitespace-pre-line text-xs">
                                         {{ stripHtml(note.description) || 'No description' }}
                                     </p>
                                     <div class="flex items-center gap-2">
@@ -141,21 +141,21 @@ const formatDate = (date: string) => {
                                             class="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-medium"
                                             :class="note.is_public
                                                 ? 'bg-blue-500/10 text-blue-500'
-                                                : 'bg-themed-hover text-themed-tertiary'"
+                                                : 'bg-muted text-muted-foreground/70'"
                                         >
                                             <Globe v-if="note.is_public" :size="8" />
                                             <Lock v-else :size="8" />
                                         </span>
-                                        <span class="text-themed-quaternary ml-auto text-[10px]">{{ formatDate(note.updated_at) }}</span>
+                                        <span class="text-muted-foreground/70 ml-auto text-[10px]">{{ formatDate(note.updated_at) }}</span>
                                     </div>
                                 </Link>
                             </div>
 
                             <!-- Empty -->
                             <div v-else class="py-8 text-center">
-                                <p class="text-themed-tertiary text-sm">No notes with this tag</p>
+                                <p class="text-muted-foreground/70 text-sm">No notes with this tag</p>
                                 <Link :href="notesRoute.create().url" class="mt-2 inline-block">
-                                    <span class="text-xs font-medium text-s-lime hover:text-s-lime">Create a note →</span>
+                                    <span class="text-xs font-medium text-primary hover:text-primary">Create a note →</span>
                                 </Link>
                             </div>
                         </div>
@@ -164,30 +164,30 @@ const formatDate = (date: string) => {
                     <!-- Right: Info -->
                     <div class="space-y-4">
                         <!-- Tag Info -->
-                        <div class="card-themed rounded-xl p-5">
+                        <div class="bg-card border border-border rounded-lg p-5">
                             <div class="mb-3 flex items-center gap-2">
                                 <div class="flex h-7 w-7 items-center justify-center rounded-lg border border-orange-500/20 bg-orange-500/10">
                                     <Palette :size="14" class="text-orange-400" />
                                 </div>
-                                <h2 class="text-themed-primary text-sm font-semibold">Details</h2>
+                                <h2 class="text-foreground text-sm font-semibold">Details</h2>
                             </div>
 
                             <div class="space-y-3">
                                 <div class="flex items-center justify-between flex-wrap gap-4 text-xs">
-                                    <span class="text-themed-tertiary">Color</span>
+                                    <span class="text-muted-foreground/70">Color</span>
                                     <div class="flex items-center gap-2">
                                         <div class="h-4 w-4 rounded-md" :style="{ backgroundColor: pageProps.tag.color }" />
-                                        <span class="text-themed-secondary font-mono">{{ pageProps.tag.color }}</span>
+                                        <span class="text-muted-foreground font-mono">{{ pageProps.tag.color }}</span>
                                     </div>
                                 </div>
                                 <div class="flex items-center justify-between flex-wrap gap-4 text-xs">
-                                    <span class="text-themed-tertiary">Slug</span>
-                                    <span class="text-themed-secondary font-mono">@{{ pageProps.tag.tag }}</span>
+                                    <span class="text-muted-foreground/70">Slug</span>
+                                    <span class="text-muted-foreground font-mono">@{{ pageProps.tag.tag }}</span>
                                 </div>
                                 <div class="flex items-center justify-between flex-wrap gap-4 text-xs">
-                                    <Calendar :size="10" class="text-themed-quaternary" />
-                                    <span class="text-themed-tertiary">Created</span>
-                                    <span class="text-themed-primary font-medium">{{ formatDate(pageProps.tag.created_at) }}</span>
+                                    <Calendar :size="10" class="text-muted-foreground/70" />
+                                    <span class="text-muted-foreground/70">Created</span>
+                                    <span class="text-foreground font-medium">{{ formatDate(pageProps.tag.created_at) }}</span>
                                 </div>
                             </div>
                         </div>

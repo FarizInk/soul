@@ -98,7 +98,7 @@ const formatDate = (date: string) => {
         <div class="flex items-center justify-between gap-4 py-6">
             <Link
                 :href="notesRoute.index().url"
-                class="text-themed-secondary hover:text-themed-primary inline-flex items-center gap-1.5 text-sm font-medium transition-colors"
+                class="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-sm font-medium transition-colors"
             >
                 <ArrowLeft :size="15" />
                 Notes
@@ -124,14 +124,14 @@ const formatDate = (date: string) => {
         </div>
 
         <!-- Hero -->
-        <header class="animate-fade-in border-themed border-b pb-6">
+        <header class="animate-fade-in border-border border-b pb-6">
             <div class="mb-3 flex flex-wrap items-center gap-2">
                 <span
                     class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase"
                     :class="
                         pageProps.note.is_public
-                            ? 'bg-s-lime/10 text-s-lime'
-                            : 'border-themed bg-themed-input text-themed-tertiary border'
+                            ? 'bg-primary/10 text-primary'
+                            : 'border-border bg-popover text-muted-foreground/70 border'
                     "
                 >
                     <Globe v-if="pageProps.note.is_public" :size="10" />
@@ -148,7 +148,7 @@ const formatDate = (date: string) => {
             </div>
 
             <h1
-                class="text-themed-primary text-3xl font-bold tracking-tight sm:text-4xl"
+                class="text-foreground text-3xl font-bold tracking-tight sm:text-4xl"
             >
                 {{ pageProps.note.name }}
             </h1>
@@ -172,7 +172,7 @@ const formatDate = (date: string) => {
                     </span>
                 </div>
                 <span
-                    class="text-themed-quaternary ml-auto inline-flex items-center gap-1 text-xs"
+                    class="text-muted-foreground/70 ml-auto inline-flex items-center gap-1 text-xs"
                 >
                     <Clock :size="11" />
                     Updated {{ formatDate(pageProps.note.updated_at) }}
@@ -188,33 +188,33 @@ const formatDate = (date: string) => {
                 :href="pageProps.note.link"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="card-themed group hover:bg-themed-hover flex items-center gap-3 rounded-xl p-4 transition-colors"
+                class="bg-card border border-border rounded-lg group hover:bg-muted flex items-center gap-3 p-4 transition-colors"
             >
                 <div
-                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-s-lime/10"
+                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10"
                 >
-                    <ExternalLink :size="16" class="text-s-lime" />
+                    <ExternalLink :size="16" class="text-primary" />
                 </div>
                 <div class="min-w-0 flex-1">
                     <p
-                        class="text-themed-quaternary text-[10px] font-semibold tracking-wide uppercase"
+                        class="text-muted-foreground/70 text-[10px] font-semibold tracking-wide uppercase"
                     >
                         Source
                     </p>
-                    <p class="text-themed-primary truncate text-sm font-medium">
+                    <p class="text-foreground truncate text-sm font-medium">
                         {{ pageProps.note.link }}
                     </p>
                 </div>
                 <ExternalLink
                     :size="15"
-                    class="text-themed-quaternary shrink-0 transition-transform group-hover:translate-x-0.5"
+                    class="text-muted-foreground/70 shrink-0 transition-transform group-hover:translate-x-0.5"
                 />
             </a>
 
             <!-- Description (reading prose, no box) -->
             <section v-if="pageProps.note.description">
                 <div
-                    class="prose prose-invert text-themed-primary/80 max-w-none"
+                    class="prose prose-invert text-foreground/80 max-w-none"
                     v-html="pageProps.note.description"
                 ></div>
             </section>
@@ -222,17 +222,17 @@ const formatDate = (date: string) => {
             <!-- AI Summary (tinted panel with lime accent edge) -->
             <section
                 v-if="pageProps.note.link_summarize"
-                class="border-l-4 border-primary bg-themed-input rounded-xl p-5"
+                class="border-l-4 border-primary bg-popover rounded-xl p-5"
             >
                 <div class="mb-2 flex items-center gap-1.5">
-                    <Sparkles :size="13" class="text-s-lime" />
+                    <Sparkles :size="13" class="text-primary" />
                     <span
-                        class="text-[11px] font-semibold tracking-wide text-s-lime uppercase"
+                        class="text-[11px] font-semibold tracking-wide text-primary uppercase"
                         >AI Summary</span
                     >
                 </div>
                 <div
-                    class="prose prose-invert prose-sm text-themed-primary/70 max-w-none"
+                    class="prose prose-invert prose-sm text-foreground/70 max-w-none"
                     v-html="pageProps.note.link_summarize"
                 ></div>
             </section>
@@ -242,11 +242,11 @@ const formatDate = (date: string) => {
                 v-if="pageProps.note.files && pageProps.note.files.length > 0"
             >
                 <h3
-                    class="text-themed-primary mb-3 flex items-center gap-2 text-sm font-semibold"
+                    class="text-foreground mb-3 flex items-center gap-2 text-sm font-semibold"
                 >
-                    <Paperclip :size="14" class="text-themed-quaternary" />
+                    <Paperclip :size="14" class="text-muted-foreground/70" />
                     Attachments
-                    <span class="text-themed-quaternary font-normal"
+                    <span class="text-muted-foreground/70 font-normal"
                         >({{ pageProps.note.files.length }})</span
                     >
                 </h3>
@@ -254,25 +254,25 @@ const formatDate = (date: string) => {
                     <div
                         v-for="file in pageProps.note.files"
                         :key="file.id"
-                        class="border-themed bg-themed-input flex items-center justify-between gap-3 rounded-lg border p-3"
+                        class="border-border bg-popover flex items-center justify-between gap-3 rounded-lg border p-3"
                     >
                         <div class="flex min-w-0 items-center gap-3">
                             <div
-                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-s-lime/10"
+                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10"
                             >
                                 <component
                                     :is="getFileIcon(file.mime_type)"
                                     :size="16"
-                                    class="text-s-lime"
+                                    class="text-primary"
                                 />
                             </div>
                             <div class="min-w-0">
                                 <p
-                                    class="text-themed-primary truncate text-sm font-medium"
+                                    class="text-foreground truncate text-sm font-medium"
                                 >
                                     {{ file.original_name }}
                                 </p>
-                                <p class="text-themed-quaternary text-xs">
+                                <p class="text-muted-foreground/70 text-xs">
                                     {{ formatFileSize(file.size) }}
                                 </p>
                             </div>
@@ -282,7 +282,7 @@ const formatDate = (date: string) => {
                             :href="file.presigned_url"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="inline-flex shrink-0 items-center gap-1 rounded-lg p-2 text-s-lime transition-colors hover:bg-s-lime/10"
+                            class="inline-flex shrink-0 items-center gap-1 rounded-lg p-2 text-primary transition-colors hover:bg-primary/10"
                         >
                             <ExternalLink :size="14" />
                         </a>
@@ -299,19 +299,19 @@ const formatDate = (date: string) => {
                         pageProps.note.files.length === 0) &&
                     !pageProps.note.link
                 "
-                class="border-themed rounded-xl border border-dashed py-14 text-center"
+                class="border-border rounded-xl border border-dashed py-14 text-center"
             >
                 <div
-                    class="bg-themed-input mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl"
+                    class="bg-popover mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl"
                 >
-                    <BookOpen :size="22" class="text-themed-quaternary" />
+                    <BookOpen :size="22" class="text-muted-foreground/70" />
                 </div>
-                <p class="text-themed-tertiary text-sm">
+                <p class="text-muted-foreground/70 text-sm">
                     No additional details for this note
                 </p>
                 <Link
                     :href="notesRoute.edit(pageProps.note.id).url"
-                    class="mt-2 inline-block text-xs font-medium text-s-lime hover:underline"
+                    class="mt-2 inline-block text-xs font-medium text-primary hover:underline"
                 >
                     Add details →
                 </Link>
@@ -320,7 +320,7 @@ const formatDate = (date: string) => {
 
         <!-- Footer meta -->
         <footer
-            class="border-themed text-themed-quaternary flex flex-wrap gap-x-6 gap-y-1 border-t py-6 text-xs"
+            class="border-border text-muted-foreground/70 flex flex-wrap gap-x-6 gap-y-1 border-t py-6 text-xs"
         >
             <span class="inline-flex items-center gap-1.5">
                 <Calendar :size="12" />

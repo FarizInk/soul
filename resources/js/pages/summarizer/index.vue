@@ -61,20 +61,20 @@ const copyToClipboard = () => {
                     class="animate-fade-in mb-6 flex flex-col gap-4 py-6 sm:flex-row sm:items-center"
                 >
                     <div class="flex items-center gap-4">
-                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-s-lime">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary">
                                 <Sparkles
                                     :size="22"
-                                    class="text-s-ink"
+                                    class="text-primary-foreground"
                                 />
                         </div>
                         <div>
                             <h1
-                                class="text-themed-primary text-2xl font-black tracking-tight sm:text-3xl"
+                                class="text-foreground text-2xl font-black tracking-tight sm:text-3xl"
                             >
                                 Summarize Link
                             </h1>
                             <p
-                                class="text-themed-secondary text-sm sm:text-base"
+                                class="text-muted-foreground text-sm sm:text-base"
                             >
                                 Extract and summarize content from any URL
                             </p>
@@ -84,7 +84,7 @@ const copyToClipboard = () => {
 
                 <!-- Main Card -->
                 <div
-                    class="card-themed animate-fade-in rounded-xl p-4 sm:p-6"
+                    class="bg-card border border-border rounded-lg animate-fade-in p-4 sm:p-6"
                     style="--delay: 0.1s"
                 >
                     <div class="space-y-6">
@@ -94,7 +94,7 @@ const copyToClipboard = () => {
                             class="space-y-2 sm:space-y-3"
                         >
                             <label
-                                class="text-themed-primary text-sm font-medium"
+                                class="text-foreground text-sm font-medium"
                                 >URL to Summarize *</label
                             >
                             <div
@@ -104,7 +104,7 @@ const copyToClipboard = () => {
                                     v-model="form.url"
                                     type="url"
                                     placeholder="https://example.com/article"
-                                    class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary w-full flex-1 rounded-xl border px-4 py-3 text-sm transition-all focus:border-s-lime/30 focus:ring-2 focus:ring-s-lime/10 focus:outline-none sm:w-auto"
+                                    class="bg-popover border-border text-foreground placeholder:text-muted-foreground/70 w-full flex-1 rounded-xl border px-4 py-3 text-sm transition-all focus:border-primary/30 focus:ring-2 focus:ring-primary/10 focus:outline-none sm:w-auto"
                                     :disabled="form.processing"
                                 />
                                 <button
@@ -139,22 +139,22 @@ const copyToClipboard = () => {
                         <div v-if="result && result.summary" class="space-y-4">
                             <!-- Result Header -->
                             <div
-                                class="bg-themed-input border-themed flex flex-col justify-between gap-3 rounded-xl border p-3 sm:flex-row sm:items-center sm:p-4"
+                                class="bg-popover border-border flex flex-col justify-between gap-3 rounded-xl border p-3 sm:flex-row sm:items-center sm:p-4"
                             >
                                 <div
                                     class="flex min-w-0 flex-1 items-center gap-3"
                                 >
                                     <ExternalLink
                                         :size="16"
-                                        class="shrink-0 text-s-lime"
+                                        class="shrink-0 text-primary"
                                     />
                                     <div class="min-w-0 flex-1">
                                         <p
-                                            class="text-themed-primary truncate text-xs font-medium sm:text-sm"
+                                            class="text-foreground truncate text-xs font-medium sm:text-sm"
                                         >
                                             {{ result.url }}
                                         </p>
-                                        <p class="text-themed-tertiary text-xs">
+                                        <p class="text-muted-foreground/70 text-xs">
                                             {{
                                                 result.content_length?.toLocaleString()
                                             }}
@@ -164,7 +164,7 @@ const copyToClipboard = () => {
                                 </div>
                                 <button
                                     @click="copyToClipboard"
-                                    class="hover:bg-themed-hover shrink-0 rounded-lg p-2 transition-colors"
+                                    class="hover:bg-muted shrink-0 rounded-lg p-2 transition-colors"
                                     title="Copy to clipboard"
                                 >
                                     <Check
@@ -175,17 +175,17 @@ const copyToClipboard = () => {
                                     <Copy
                                         v-else
                                         :size="16"
-                                        class="text-themed-secondary"
+                                        class="text-muted-foreground"
                                     />
                                 </button>
                             </div>
 
                             <!-- Summary Content -->
                             <div
-                                class="bg-themed-input border-themed rounded-xl border p-4 sm:p-5"
+                                class="bg-popover border-border rounded-xl border p-4 sm:p-5"
                             >
                                 <div
-                                    class="prose prose-invert text-themed-primary max-w-none text-sm"
+                                    class="prose prose-invert text-foreground max-w-none text-sm"
                                 >
                                     <div class="whitespace-pre-wrap">
                                         {{ result.summary }}
@@ -200,24 +200,24 @@ const copyToClipboard = () => {
                             class="py-8 text-center sm:py-12"
                         >
                             <div
-                                class="bg-themed-input border-themed mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl border sm:h-16 sm:w-16"
+                                class="bg-popover border-border mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl border sm:h-16 sm:w-16"
                             >
                                 <Sparkles
                                     :size="24"
-                                    class="text-themed-quaternary sm:hidden"
+                                    class="text-muted-foreground/70 sm:hidden"
                                 />
                                 <Sparkles
                                     :size="32"
-                                    class="text-themed-quaternary hidden sm:block"
+                                    class="text-muted-foreground/70 hidden sm:block"
                                 />
                             </div>
                             <h3
-                                class="text-themed-primary mb-2 text-base font-semibold sm:text-lg"
+                                class="text-foreground mb-2 text-base font-semibold sm:text-lg"
                             >
                                 Ready to Summarize
                             </h3>
                             <p
-                                class="text-themed-tertiary mx-auto max-w-md text-sm"
+                                class="text-muted-foreground/70 mx-auto max-w-md text-sm"
                             >
                                 Enter a URL above and click "Summarize" to
                                 extract and summarize the content using AI.
@@ -228,13 +228,13 @@ const copyToClipboard = () => {
 
                 <!-- Info Card -->
                 <div
-                    class="card-themed border-themed mt-6 rounded-xl border p-4"
+                    class="bg-card border border-border rounded-lg border-border mt-6 border p-4"
                 >
-                    <h3 class="text-themed-primary mb-3 text-sm font-semibold">
+                    <h3 class="text-foreground mb-3 text-sm font-semibold">
                         How it works
                     </h3>
                     <ol
-                        class="text-themed-secondary list-inside list-decimal space-y-2 text-sm"
+                        class="text-muted-foreground list-inside list-decimal space-y-2 text-sm"
                     >
                         <li>Enter a URL to any webpage or article</li>
                         <li>Content is extracted using r.jina.ai</li>

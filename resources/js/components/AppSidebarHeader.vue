@@ -29,7 +29,7 @@ const openSidebar = () => {
         <!-- Mobile: Hamburger menu | Desktop: Spacer -->
         <button
             @click="openSidebar"
-            class="text-themed-secondary hover:text-themed-primary hover:bg-themed-hover shrink-0 rounded-lg p-1.5 transition-colors lg:hidden"
+            class="text-muted-foreground hover:text-foreground hover:bg-muted shrink-0 rounded-lg p-1.5 transition-colors lg:hidden"
         >
             <MenuIcon :size="20" />
         </button>
@@ -43,7 +43,7 @@ const openSidebar = () => {
             <template v-else>
                 <Link
                     :href="home().url"
-                    class="text-themed-secondary hover:text-themed-primary text-sm transition-colors"
+                    class="text-muted-foreground hover:text-foreground text-sm transition-colors"
                 >
                     Home
                 </Link>

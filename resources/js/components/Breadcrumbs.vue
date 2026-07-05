@@ -25,14 +25,14 @@ defineProps<Props>();
                 <BreadcrumbItem>
                     <template v-if="index === breadcrumbs.length - 1">
                         <BreadcrumbPage
-                            class="text-themed-primary font-medium"
+                            class="text-foreground font-medium"
                             >{{ item.title }}</BreadcrumbPage
                         >
                     </template>
                     <template v-else>
                         <BreadcrumbLink
                             as-child
-                            class="text-themed-secondary hover:text-themed-primary hover:bg-themed-hover rounded-lg px-2 py-1 transition-colors"
+                            class="text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg px-2 py-1 transition-colors"
                         >
                             <Link :href="item.href ?? '#'">{{
                                 item.title
@@ -41,7 +41,7 @@ defineProps<Props>();
                     </template>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator v-if="index !== breadcrumbs.length - 1">
-                    <ChevronRight :size="14" class="text-themed-tertiary" />
+                    <ChevronRight :size="14" class="text-muted-foreground/70" />
                 </BreadcrumbSeparator>
             </template>
         </BreadcrumbList>

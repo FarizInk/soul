@@ -60,24 +60,24 @@ const submit = () => {
         <header class="animate-fade-in mb-6 flex items-center gap-4 py-6">
             <Link :href="notesRoute.index().url" class="shrink-0">
                 <div
-                    class="bg-themed-input border-themed hover:bg-themed-hover flex h-10 w-10 items-center justify-center rounded-xl border transition-colors"
+                    class="bg-popover border-border hover:bg-muted flex h-10 w-10 items-center justify-center rounded-xl border transition-colors"
                 >
-                    <ArrowLeft :size="18" class="text-themed-secondary" />
+                    <ArrowLeft :size="18" class="text-muted-foreground" />
                 </div>
             </Link>
             <div class="flex items-center gap-3">
                 <div
-                    class="flex h-12 w-12 items-center justify-center rounded-xl bg-s-lime"
+                    class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary"
                 >
-                    <BookOpen :size="22" class="text-s-ink" />
+                    <BookOpen :size="22" class="text-primary-foreground" />
                 </div>
                 <div>
                     <h1
-                        class="text-themed-primary text-2xl font-black tracking-tight sm:text-3xl"
+                        class="text-foreground text-2xl font-black tracking-tight sm:text-3xl"
                     >
                         Create Note
                     </h1>
-                    <p class="text-themed-secondary text-sm">
+                    <p class="text-muted-foreground text-sm">
                         Add a new note to your collection
                     </p>
                 </div>
@@ -87,21 +87,21 @@ const submit = () => {
         <!-- Form -->
         <form
             @submit.prevent="submit"
-            class="card-themed animate-fade-in rounded-xl p-6"
+            class="bg-card border border-border rounded-lg animate-fade-in p-6"
             style="--delay: 0.1s"
         >
             <div class="space-y-5">
                 <!-- Name -->
                 <div class="space-y-2">
                     <label
-                        class="text-themed-primary mb-1.5 block text-sm font-medium"
+                        class="text-foreground mb-1.5 block text-sm font-medium"
                         >Name *</label
                     >
                     <input
                         v-model="form.name"
                         type="text"
                         placeholder="Enter note name"
-                        class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary w-full rounded-xl border px-4 py-3 transition-all focus:border-s-lime/30 focus:ring-2 focus:ring-s-lime/10 focus:outline-none"
+                        class="bg-popover border-border text-foreground placeholder:text-muted-foreground/70 w-full rounded-xl border px-4 py-3 transition-all focus:border-primary/30 focus:ring-2 focus:ring-primary/10 focus:outline-none"
                         :class="{
                             'border-red-500/50 focus:border-red-500/50 focus:ring-red-500/20':
                                 form.errors.name,
@@ -115,14 +115,14 @@ const submit = () => {
                 <!-- Link -->
                 <div class="space-y-2">
                     <label
-                        class="text-themed-primary mb-1.5 block text-sm font-medium"
+                        class="text-foreground mb-1.5 block text-sm font-medium"
                         >Link (URL)</label
                     >
                     <input
                         v-model="form.link"
                         type="url"
                         placeholder="https://example.com"
-                        class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary w-full rounded-xl border px-4 py-3 transition-all focus:border-s-lime/30 focus:ring-2 focus:ring-s-lime/10 focus:outline-none"
+                        class="bg-popover border-border text-foreground placeholder:text-muted-foreground/70 w-full rounded-xl border px-4 py-3 transition-all focus:border-primary/30 focus:ring-2 focus:ring-primary/10 focus:outline-none"
                         :class="{
                             'border-red-500/50 focus:border-red-500/50 focus:ring-red-500/20':
                                 form.errors.link,
@@ -136,7 +136,7 @@ const submit = () => {
                 <!-- Description -->
                 <div class="space-y-2">
                     <label
-                        class="text-themed-primary mb-1.5 block text-sm font-medium"
+                        class="text-foreground mb-1.5 block text-sm font-medium"
                         >Description</label
                     >
                     <TiptapEditor
@@ -152,7 +152,7 @@ const submit = () => {
                     >
                         {{ form.errors.description }}
                     </p>
-                    <p class="text-themed-quaternary text-xs">
+                    <p class="text-muted-foreground/70 text-xs">
                         Formatting supported — bold, headings, lists, links
                     </p>
                 </div>
@@ -160,7 +160,7 @@ const submit = () => {
                 <!-- Tags -->
                 <div v-if="allTags && allTags.length > 0" class="space-y-2">
                     <label
-                        class="text-themed-primary mb-1.5 block text-sm font-medium"
+                        class="text-foreground mb-1.5 block text-sm font-medium"
                         >Tags</label
                     >
                     <div class="flex flex-wrap gap-2">
@@ -173,7 +173,7 @@ const submit = () => {
                             :class="
                                 isTagSelected(tag.id)
                                     ? 'ring-1 ring-offset-0'
-                                    : 'border-themed bg-themed-input hover:bg-themed-hover'
+                                    : 'border-border bg-popover hover:bg-muted'
                             "
                             :style="
                                 isTagSelected(tag.id)
@@ -201,8 +201,8 @@ const submit = () => {
                         class="flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm transition-all duration-200"
                         :class="
                             form.is_public
-                                ? 'border-s-lime/30 bg-s-lime/10 text-s-lime'
-                                : 'bg-themed-input border-themed text-themed-secondary hover:bg-themed-hover'
+                                ? 'border-primary/30 bg-primary/10 text-primary'
+                                : 'bg-popover border-border text-muted-foreground hover:bg-muted'
                         "
                     >
                         <Globe v-if="form.is_public" :size="16" />
@@ -217,7 +217,7 @@ const submit = () => {
                         :class="
                             form.is_favorite
                                 ? 'border-amber-500/30 bg-amber-500/10 text-amber-500'
-                                : 'bg-themed-input border-themed text-themed-secondary hover:bg-themed-hover'
+                                : 'bg-popover border-border text-muted-foreground hover:bg-muted'
                         "
                     >
                         <Star
@@ -230,12 +230,12 @@ const submit = () => {
 
                 <!-- Actions -->
                 <div
-                    class="border-themed flex items-center justify-end gap-3 border-t pt-4"
+                    class="border-border flex items-center justify-end gap-3 border-t pt-4"
                 >
                     <Link :href="notesRoute.index().url">
                         <button
                             type="button"
-                            class="bg-themed-input border-themed text-themed-secondary hover:bg-themed-hover hover:text-themed-primary flex items-center gap-2 rounded-xl border px-5 py-2.5 transition-all"
+                            class="bg-popover border-border text-muted-foreground hover:bg-muted hover:text-foreground flex items-center gap-2 rounded-xl border px-5 py-2.5 transition-all"
                         >
                             <X :size="16" />
                             Cancel

@@ -190,7 +190,7 @@ const logout = () => {
                             class="flex flex-col items-start gap-0.5"
                         >
                             <span
-                                class="text-themed-primary text-sm font-bold tracking-tight"
+                                class="text-foreground text-sm font-bold tracking-tight"
                                 >Soul</span
                             >
                             <span
@@ -204,7 +204,7 @@ const logout = () => {
                 <!-- Collapse button (desktop) -->
                 <button
                     @click="toggleSidebar"
-                    class="border-themed bg-sidebar text-themed-tertiary hover:text-themed-primary hover:bg-themed-hover absolute top-1/2 -right-3 z-50 hidden size-6 -translate-y-1/2 items-center justify-center rounded-full border transition-all lg:flex"
+                    class="border-border bg-sidebar text-muted-foreground/70 hover:text-foreground hover:bg-muted absolute top-1/2 -right-3 z-50 hidden size-6 -translate-y-1/2 items-center justify-center rounded-full border transition-all lg:flex"
                     :title="isCompact ? 'Expand' : 'Collapse'"
                 >
                     <ChevronLeft v-if="!isCompact" :size="12" />
@@ -214,7 +214,7 @@ const logout = () => {
                 <!-- Close button (mobile) -->
                 <button
                     @click="closeSidebar"
-                    class="text-themed-tertiary hover:text-themed-primary hover:bg-themed-hover rounded-lg p-1.5 transition-colors lg:hidden"
+                    class="text-muted-foreground/70 hover:text-foreground hover:bg-muted rounded-lg p-1.5 transition-colors lg:hidden"
                 >
                     <X :size="20" />
                 </button>
@@ -227,7 +227,7 @@ const logout = () => {
                 <!-- Main Section -->
                 <div v-if="!isCompact && isOpen">
                     <div
-                        class="text-themed-tertiary flex items-center gap-2 px-3 py-2 text-[11px] font-bold tracking-wider uppercase"
+                        class="text-muted-foreground/70 flex items-center gap-2 px-3 py-2 text-[11px] font-bold tracking-wider uppercase"
                     >
                         <span
                             class="bg-muted-foreground/60 h-1 w-1 rounded-full"
@@ -261,7 +261,7 @@ const logout = () => {
                     v-if="!isCompact && isOpen"
                 >
                     <div
-                        class="text-themed-tertiary flex items-center gap-2 px-3 py-2 text-[11px] font-bold tracking-wider uppercase"
+                        class="text-muted-foreground/70 flex items-center gap-2 px-3 py-2 text-[11px] font-bold tracking-wider uppercase"
                     >
                         <span
                             class="bg-muted-foreground/60 h-1 w-1 rounded-full"
@@ -324,7 +324,7 @@ const logout = () => {
                     <Menu as="div" class="relative">
                         <MenuButton
                             @click="isUserMenuOpen = !isUserMenuOpen"
-                            class="bg-themed-input/50 border-themed hover:bg-themed-input group flex w-full cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 transition-all"
+                            class="bg-popover/50 border-border hover:bg-popover group flex w-full cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 transition-all"
                         >
                             <div
                                 class="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold"
@@ -333,19 +333,19 @@ const logout = () => {
                             </div>
                             <div class="min-w-0 flex-1 text-left">
                                 <p
-                                    class="text-themed-primary truncate text-sm font-medium"
+                                    class="text-foreground truncate text-sm font-medium"
                                 >
                                     {{ user?.name }}
                                 </p>
                                 <p
-                                    class="text-themed-quaternary truncate text-xs"
+                                    class="text-muted-foreground/70 truncate text-xs"
                                 >
                                     {{ user?.email }}
                                 </p>
                             </div>
                             <ChevronUp
                                 :size="14"
-                                class="text-themed-quaternary shrink-0 transition-transform duration-200"
+                                class="text-muted-foreground/70 shrink-0 transition-transform duration-200"
                                 :class="{ 'rotate-180': isUserMenuOpen }"
                             />
                         </MenuButton>
@@ -361,7 +361,7 @@ const logout = () => {
                             <MenuItems
                                 v-show="isUserMenuOpen"
                                 static
-                                class="bg-themed-popover border-themed shadow-themed/10 absolute right-0 bottom-full left-0 mb-2 overflow-hidden rounded-lg border shadow-lg"
+                                class="bg-popover border-border shadow-themed/10 absolute right-0 bottom-full left-0 mb-2 overflow-hidden rounded-lg border shadow-lg"
                             >
                                 <div class="p-1">
                                     <MenuItem v-slot="{ active: isItemActive }">
@@ -374,8 +374,8 @@ const logout = () => {
                                             class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors"
                                             :class="
                                                 isItemActive
-                                                    ? 'bg-themed-hover text-themed-primary'
-                                                    : 'text-themed-secondary'
+                                                    ? 'bg-muted text-foreground'
+                                                    : 'text-muted-foreground'
                                             "
                                         >
                                             <User :size="16" />
@@ -392,15 +392,15 @@ const logout = () => {
                                             class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors"
                                             :class="
                                                 isItemActive
-                                                    ? 'bg-themed-hover text-themed-primary'
-                                                    : 'text-themed-secondary'
+                                                    ? 'bg-muted text-foreground'
+                                                    : 'text-muted-foreground'
                                             "
                                         >
                                             <Settings :size="16" />
                                             <span>Password</span>
                                         </Link>
                                     </MenuItem>
-                                    <div class="border-themed my-1 border-t" />
+                                    <div class="border-border my-1 border-t" />
                                     <MenuItem v-slot="{ active: isItemActive }">
                                         <button
                                             @click="logout"
@@ -443,19 +443,19 @@ const logout = () => {
                             <MenuItems
                                 v-show="isUserMenuOpen"
                                 static
-                                class="bg-themed-popover border-themed shadow-themed/10 absolute bottom-full left-0 z-50 mb-2 w-48 overflow-hidden rounded-lg border shadow-lg"
+                                class="bg-popover border-border shadow-themed/10 absolute bottom-full left-0 z-50 mb-2 w-48 overflow-hidden rounded-lg border shadow-lg"
                             >
                                 <div class="p-2">
                                     <div
-                                        class="border-themed mb-1 border-b px-3 py-2"
+                                        class="border-border mb-1 border-b px-3 py-2"
                                     >
                                         <p
-                                            class="text-themed-primary truncate text-sm font-medium"
+                                            class="text-foreground truncate text-sm font-medium"
                                         >
                                             {{ user?.name }}
                                         </p>
                                         <p
-                                            class="text-themed-quaternary truncate text-xs"
+                                            class="text-muted-foreground/70 truncate text-xs"
                                         >
                                             {{ user?.email }}
                                         </p>
@@ -467,8 +467,8 @@ const logout = () => {
                                             class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors"
                                             :class="
                                                 isItemActive
-                                                    ? 'bg-themed-hover text-themed-primary'
-                                                    : 'text-themed-secondary'
+                                                    ? 'bg-muted text-foreground'
+                                                    : 'text-muted-foreground'
                                             "
                                         >
                                             <User :size="16" />
@@ -482,15 +482,15 @@ const logout = () => {
                                             class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors"
                                             :class="
                                                 isItemActive
-                                                    ? 'bg-themed-hover text-themed-primary'
-                                                    : 'text-themed-secondary'
+                                                    ? 'bg-muted text-foreground'
+                                                    : 'text-muted-foreground'
                                             "
                                         >
                                             <Settings :size="16" />
                                             <span>Password</span>
                                         </Link>
                                     </MenuItem>
-                                    <div class="border-themed my-1 border-t" />
+                                    <div class="border-border my-1 border-t" />
                                     <MenuItem v-slot="{ active: isItemActive }">
                                         <button
                                             @click="logout"

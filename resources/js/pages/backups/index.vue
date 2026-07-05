@@ -216,7 +216,7 @@ const formatDate = (dateString: string) => {
                 <AlertTriangle :size="20" class="mt-0.5 shrink-0 text-amber-500" />
                 <div>
                     <p class="text-sm font-semibold text-amber-500">Auto Backup Disabled</p>
-                    <p class="text-themed-tertiary mt-0.5 text-xs">{{ auto_backup_disabled_reason }}</p>
+                    <p class="text-muted-foreground/70 mt-0.5 text-xs">{{ auto_backup_disabled_reason }}</p>
                 </div>
             </div>
 
@@ -225,16 +225,16 @@ const formatDate = (dateString: string) => {
                     class="animate-fade-in mb-6 flex items-center justify-between flex-wrap gap-4 py-6"
                 >
                     <div class="flex items-center gap-4">
-                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-s-lime">
-                            <Database :size="22" class="text-s-ink" />
+                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary">
+                            <Database :size="22" class="text-primary-foreground" />
                         </div>
                         <div>
-                            <h1 class="text-themed-primary text-2xl font-black tracking-tight sm:text-3xl">
+                            <h1 class="text-foreground text-2xl font-black tracking-tight sm:text-3xl">
                                 Backup & Restore
                             </h1>
                             <div class="mt-0.5 flex items-center gap-2">
-                                <Clock :size="14" class="text-themed-secondary" />
-                                <p class="text-themed-secondary text-sm">{{ serverTime }}</p>
+                                <Clock :size="14" class="text-muted-foreground" />
+                                <p class="text-muted-foreground text-sm">{{ serverTime }}</p>
                             </div>
                         </div>
                     </div>
@@ -244,7 +244,7 @@ const formatDate = (dateString: string) => {
                             variant="outline"
                             size="sm"
                             @click="showSettings = true"
-                            class="border-themed hover:bg-themed-hover gap-1"
+                            class="border-border hover:bg-muted gap-1"
                         >
                             <Settings :size="16" />
                             Settings
@@ -262,13 +262,13 @@ const formatDate = (dateString: string) => {
 
                 <!-- Auto Backup Settings Dialog -->
                 <Dialog :open="showSettings" @update:open="showSettings = $event">
-                    <DialogContent class="card-themed border-themed max-w-md">
+                    <DialogContent class="bg-card border border-border rounded-lg border-border max-w-md">
                         <DialogHeader>
-                            <DialogTitle class="text-themed-primary flex items-center gap-2">
-                                <Sparkles :size="20" class="text-s-lime" />
+                            <DialogTitle class="text-foreground flex items-center gap-2">
+                                <Sparkles :size="20" class="text-primary" />
                                 Auto Backup Settings
                             </DialogTitle>
-                            <DialogDescription class="text-themed-secondary">
+                            <DialogDescription class="text-muted-foreground">
                                 Configure automatic database backups
                             </DialogDescription>
                         </DialogHeader>
@@ -277,15 +277,15 @@ const formatDate = (dateString: string) => {
                             <!-- Enable/Disable -->
                             <div class="flex items-center justify-between flex-wrap gap-4">
                                 <div class="space-y-0.5">
-                                    <Label for="enabled" class="text-themed-primary">Enable Auto Backup</Label>
-                                    <p class="text-themed-tertiary text-sm">Automatically backup your database</p>
+                                    <Label for="enabled" class="text-foreground">Enable Auto Backup</Label>
+                                    <p class="text-muted-foreground/70 text-sm">Automatically backup your database</p>
                                 </div>
                                 <Switch id="enabled" v-model="settingsForm.enabled" />
                             </div>
 
                             <!-- Schedule -->
                             <div class="space-y-2">
-                                <Label for="schedule" class="text-themed-primary">Schedule</Label>
+                                <Label for="schedule" class="text-foreground">Schedule</Label>
                                 <Select v-model="settingsForm.schedule">
                                     <SelectItem value="daily">Daily</SelectItem>
                                     <SelectItem value="weekly">Weekly</SelectItem>
@@ -295,35 +295,35 @@ const formatDate = (dateString: string) => {
 
                             <!-- Schedule Time -->
                             <div class="space-y-2">
-                                <Label for="schedule_time" class="text-themed-primary">Time</Label>
+                                <Label for="schedule_time" class="text-foreground">Time</Label>
                                 <input
                                     id="schedule_time"
                                     v-model="settingsForm.schedule_time"
                                     type="time"
-                                    class="bg-themed-input border-themed text-themed-primary w-full rounded-xl border px-3 py-2 focus:ring-2 focus:ring-s-lime/10 focus:outline-none"
+                                    class="bg-popover border-border text-foreground w-full rounded-xl border px-3 py-2 focus:ring-2 focus:ring-primary/10 focus:outline-none"
                                 />
                             </div>
 
                             <!-- Max Backups -->
                             <div class="space-y-2">
-                                <Label for="max_backups" class="text-themed-primary">Max Auto Backups</Label>
-                                <p class="text-themed-tertiary text-sm">Number of auto backups to keep (oldest will be deleted)</p>
+                                <Label for="max_backups" class="text-foreground">Max Auto Backups</Label>
+                                <p class="text-muted-foreground/70 text-sm">Number of auto backups to keep (oldest will be deleted)</p>
                                 <input
                                     id="max_backups"
                                     v-model.number="settingsForm.max_backups"
                                     type="number"
                                     min="1"
                                     max="50"
-                                    class="bg-themed-input border-themed text-themed-primary w-full rounded-xl border px-3 py-2 focus:ring-2 focus:ring-s-lime/10 focus:outline-none"
+                                    class="bg-popover border-border text-foreground w-full rounded-xl border px-3 py-2 focus:ring-2 focus:ring-primary/10 focus:outline-none"
                                 />
                             </div>
 
                             <!-- Info -->
-                            <div class="rounded-xl border border-s-lime/30 bg-s-lime/10 p-3">
-                                <p class="text-themed-secondary text-sm">
+                            <div class="rounded-xl border border-primary/30 bg-primary/10 p-3">
+                                <p class="text-muted-foreground text-sm">
                                     <span class="font-semibold">Info:</span>
                                     Auto backups are named with
-                                    <code class="bg-themed-input rounded px-1">auto-</code>
+                                    <code class="bg-popover rounded px-1">auto-</code>
                                     prefix
                                 </p>
                             </div>
@@ -350,7 +350,7 @@ const formatDate = (dateString: string) => {
                     style="--delay: 0.1s"
                 >
                     <!-- Storage Location -->
-                    <div class="card-themed rounded-xl p-5">
+                    <div class="bg-card border border-border rounded-lg p-5">
                         <div class="flex items-start gap-4">
                             <div
                                 class="flex size-12 items-center justify-center rounded-xl"
@@ -360,11 +360,11 @@ const formatDate = (dateString: string) => {
                                 <HardDriveIcon v-else :size="24" class="text-blue-500" />
                             </div>
                             <div class="min-w-0 flex-1">
-                                <p class="text-themed-tertiary mb-1 text-xs font-medium uppercase tracking-wider">Storage</p>
-                                <p class="text-themed-primary font-bold" :class="disk === 's3' ? 'text-orange-500' : 'text-blue-500'">
+                                <p class="text-muted-foreground/70 mb-1 text-xs font-medium uppercase tracking-wider">Storage</p>
+                                <p class="text-foreground font-bold" :class="disk === 's3' ? 'text-orange-500' : 'text-blue-500'">
                                     {{ disk === 's3' ? 'Amazon S3' : 'Local Storage' }}
                                 </p>
-                                <p class="text-themed-tertiary mt-1 text-xs">
+                                <p class="text-muted-foreground/70 mt-1 text-xs">
                                     {{ disk === 's3' ? 'Cloud storage service' : 'Server filesystem' }}
                                 </p>
                             </div>
@@ -372,18 +372,18 @@ const formatDate = (dateString: string) => {
                     </div>
 
                     <!-- Auto Backup Status -->
-                    <div class="card-themed rounded-xl p-5">
+                    <div class="bg-card border border-border rounded-lg p-5">
                         <div class="flex items-start gap-4">
                             <div
                                 class="flex size-12 items-center justify-center rounded-xl"
-                                :class="settings.enabled ? 'bg-emerald-500/10' : 'bg-themed-input'"
+                                :class="settings.enabled ? 'bg-emerald-500/10' : 'bg-popover'"
                             >
-                                <Sparkles :size="24" :class="settings.enabled ? 'text-emerald-500' : 'text-themed-quaternary'" />
+                                <Sparkles :size="24" :class="settings.enabled ? 'text-emerald-500' : 'text-muted-foreground/70'" />
                             </div>
                             <div class="min-w-0 flex-1">
-                                <p class="text-themed-tertiary mb-1 text-xs font-medium uppercase tracking-wider">Auto Backup</p>
+                                <p class="text-muted-foreground/70 mb-1 text-xs font-medium uppercase tracking-wider">Auto Backup</p>
                                 <div class="flex items-center gap-2">
-                                    <span class="font-bold" :class="settings.enabled ? 'text-emerald-500' : 'text-themed-tertiary'">
+                                    <span class="font-bold" :class="settings.enabled ? 'text-emerald-500' : 'text-muted-foreground/70'">
                                         {{ settings.enabled ? 'Enabled' : 'Disabled' }}
                                     </span>
                                     <div
@@ -394,7 +394,7 @@ const formatDate = (dateString: string) => {
                                         <span class="text-xs text-emerald-500">{{ settings.schedule }}</span>
                                     </div>
                                 </div>
-                                <p class="text-themed-tertiary mt-1 text-xs">
+                                <p class="text-muted-foreground/70 mt-1 text-xs">
                                     {{ settings.enabled ? `Runs at ${settings.schedule_time}` : 'Configure in settings' }}
                                 </p>
                             </div>
@@ -407,22 +407,22 @@ const formatDate = (dateString: string) => {
                     <!-- Loading -->
                     <div
                         v-if="loadingBackups"
-                        class="card-themed flex flex-col items-center justify-center gap-3 rounded-xl p-16"
+                        class="bg-card border border-border rounded-lg flex flex-col items-center justify-center gap-3 p-16"
                     >
-                        <RefreshCw :size="24" class="text-themed-quaternary animate-spin" />
-                        <p class="text-themed-tertiary text-sm">Loading backups...</p>
+                        <RefreshCw :size="24" class="text-muted-foreground/70 animate-spin" />
+                        <p class="text-muted-foreground/70 text-sm">Loading backups...</p>
                     </div>
 
                     <!-- Error -->
                     <div
                         v-else-if="backupsError"
-                        class="card-themed flex flex-col items-center justify-center rounded-xl p-16"
+                        class="bg-card border border-border rounded-lg flex flex-col items-center justify-center p-16"
                     >
-                        <div class="bg-themed-input border-themed mb-4 flex h-16 w-16 items-center justify-center rounded-xl border">
+                        <div class="bg-popover border-border mb-4 flex h-16 w-16 items-center justify-center rounded-xl border">
                             <AlertTriangle :size="28" class="text-amber-500" />
                         </div>
-                        <h3 class="text-themed-primary mb-2 text-lg font-bold">Couldn't load backups</h3>
-                        <p class="text-themed-tertiary mb-6 text-sm">{{ backupsError }}</p>
+                        <h3 class="text-foreground mb-2 text-lg font-bold">Couldn't load backups</h3>
+                        <p class="text-muted-foreground/70 mb-6 text-sm">{{ backupsError }}</p>
                         <Button variant="outline" class="gap-1" @click="fetchBackups">
                             <RefreshCw :size="16" />
                             Retry
@@ -430,12 +430,12 @@ const formatDate = (dateString: string) => {
                     </div>
 
                     <template v-else-if="backups.length === 0">
-                        <div class="card-themed flex flex-col items-center justify-center rounded-xl p-16">
-                            <div class="bg-themed-input border-themed mb-4 flex h-16 w-16 items-center justify-center rounded-xl border">
-                                <Database :size="32" class="text-themed-quaternary" />
+                        <div class="bg-card border border-border rounded-lg flex flex-col items-center justify-center p-16">
+                            <div class="bg-popover border-border mb-4 flex h-16 w-16 items-center justify-center rounded-xl border">
+                                <Database :size="32" class="text-muted-foreground/70" />
                             </div>
-                            <h3 class="text-themed-primary mb-2 text-xl font-bold">No backups found</h3>
-                            <p class="text-themed-tertiary mb-6">Create your first backup to get started</p>
+                            <h3 class="text-foreground mb-2 text-xl font-bold">No backups found</h3>
+                            <p class="text-muted-foreground/70 mb-6">Create your first backup to get started</p>
                             <Button
                                 :disabled="creating"
                                 @click="createBackup"
@@ -455,30 +455,30 @@ const formatDate = (dateString: string) => {
                             :style="`--delay: ${0.1 + index * 0.05}s`"
                         >
                             <div
-                                class="card-themed group flex items-center justify-between flex-wrap gap-4 rounded-xl p-5 transition-all duration-200 hover:bg-themed-hover"
+                                class="bg-card border border-border rounded-lg group flex items-center justify-between flex-wrap gap-4 p-5 transition-all duration-200 hover:bg-muted"
                                 :class="isAutoBackup(backup.name) ? 'border-l-4 border-l-s-lime' : ''"
                             >
                                 <div class="flex items-center gap-4">
                                     <!-- Backup Icon -->
-                                    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-s-lime/10">
-                                        <FileDown :size="20" class="text-s-lime" />
+                                    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+                                        <FileDown :size="20" class="text-primary" />
                                     </div>
 
                                     <!-- Backup Info -->
                                     <div class="min-w-0 flex-1">
                                         <div class="flex items-center gap-2">
-                                            <h3 class="text-themed-primary truncate font-semibold">
+                                            <h3 class="text-foreground truncate font-semibold">
                                                 {{ backup.name }}
                                             </h3>
                                             <span
                                                 v-if="isAutoBackup(backup.name)"
-                                                class="inline-flex items-center gap-1 rounded-full bg-s-lime/10 px-2 py-0.5 text-xs font-medium text-s-lime"
+                                                class="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"
                                             >
                                                 <Sparkles :size="10" />
                                                 Auto
                                             </span>
                                         </div>
-                                        <div class="text-themed-tertiary mt-1 flex items-center gap-3 text-sm">
+                                        <div class="text-muted-foreground/70 mt-1 flex items-center gap-3 text-sm">
                                             <span class="flex items-center gap-1">
                                                 <HardDrive :size="14" />
                                                 {{ backup.size_formatted }}
@@ -498,7 +498,7 @@ const formatDate = (dateString: string) => {
                                         variant="ghost"
                                         size="sm"
                                         @click="downloadBackup(backup.name)"
-                                        class="text-themed-secondary gap-1 hover:bg-s-lime/10 hover:text-s-lime"
+                                        class="text-muted-foreground gap-1 hover:bg-primary/10 hover:text-primary"
                                         title="Download backup"
                                     >
                                         <FileDown :size="14" />
@@ -511,16 +511,16 @@ const formatDate = (dateString: string) => {
                                                 variant="outline"
                                                 size="sm"
                                                 :disabled="restoring === backup.name"
-                                                class="border-themed hover:bg-themed-hover gap-1"
+                                                class="border-border hover:bg-muted gap-1"
                                             >
                                                 <RefreshCw :size="14" :class="{ 'animate-spin': restoring === backup.name }" />
                                                 Restore
                                             </Button>
                                         </DialogTrigger>
-                                        <DialogContent class="card-themed border-themed">
+                                        <DialogContent class="bg-card border border-border rounded-lg border-border">
                                             <DialogHeader>
-                                                <DialogTitle class="text-themed-primary">Restore Backup?</DialogTitle>
-                                                <DialogDescription class="text-themed-secondary">
+                                                <DialogTitle class="text-foreground">Restore Backup?</DialogTitle>
+                                                <DialogDescription class="text-muted-foreground">
                                                     This will replace your current database with the backup from
                                                     <strong>{{ formatDate(backup.date) }}</strong>. This action cannot be undone.
                                                 </DialogDescription>
@@ -549,15 +549,15 @@ const formatDate = (dateString: string) => {
                                                 variant="ghost"
                                                 size="sm"
                                                 :disabled="deleting === backup.name"
-                                                class="text-themed-tertiary gap-1 hover:bg-red-500/10 hover:text-red-500"
+                                                class="text-muted-foreground/70 gap-1 hover:bg-red-500/10 hover:text-red-500"
                                             >
                                                 <Trash2 :size="14" :class="{ 'animate-pulse': deleting === backup.name }" />
                                             </Button>
                                         </DialogTrigger>
-                                        <DialogContent class="card-themed border-themed">
+                                        <DialogContent class="bg-card border border-border rounded-lg border-border">
                                             <DialogHeader>
-                                                <DialogTitle class="text-themed-primary">Delete Backup?</DialogTitle>
-                                                <DialogDescription class="text-themed-secondary">
+                                                <DialogTitle class="text-foreground">Delete Backup?</DialogTitle>
+                                                <DialogDescription class="text-muted-foreground">
                                                     Are you sure you want to delete <strong>{{ backup.name }}</strong>? This action cannot be undone.
                                                 </DialogDescription>
                                             </DialogHeader>
