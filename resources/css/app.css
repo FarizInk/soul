@@ -5,17 +5,29 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/* Dark-first: the app is dark-native. We keep the `dark` custom-variant defined
+   so legacy `dark:` utilities in shadcn components remain valid (they become
+   no-ops, since :root already holds the dark tokens). No `.dark` class is ever
+   applied to <html>. */
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
     --font-sans:
-        Rubik, -apple-system, system-ui, Segoe UI, Helvetica, Arial,
-        sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+        'Inter Variable', 'Inter', -apple-system, system-ui, Segoe UI, Helvetica,
+        Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display:
+        'Inter Tight Variable', 'Inter Tight', 'Inter Variable', 'Inter',
+        -apple-system, system-ui, sans-serif;
+    --font-mono:
+        'JetBrains Mono Variable', 'JetBrains Mono', SFMono-Regular, Menlo,
+        Monaco, Consolas, monospace;
 
-    --radius-lg: var(--radius);
-    --radius-md: calc(var(--radius) - 2px);
-    --radius-sm: calc(var(--radius) - 4px);
+    /* Radius scale (Twitch): sm 4 / md 6 / lg 10 / pill 9999 */
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 10px;
+    --radius: 10px;
 
     --color-background: var(--background);
     --color-foreground: var(--foreground);
@@ -28,18 +40,25 @@
 
     --color-primary: var(--primary);
     --color-primary-foreground: var(--primary-foreground);
+    --color-primary-hover: var(--primary-hover);
+    --color-primary-pressed: var(--primary-pressed);
 
     --color-secondary: var(--secondary);
     --color-secondary-foreground: var(--secondary-foreground);
 
     --color-muted: var(--muted);
     --color-muted-foreground: var(--muted-foreground);
+    --color-subdued: var(--subdued);
 
     --color-accent: var(--accent);
     --color-accent-foreground: var(--accent-foreground);
 
     --color-destructive: var(--destructive);
     --color-destructive-foreground: var(--destructive-foreground);
+
+    --color-gold: var(--gold);
+    --color-success: var(--success);
+    --color-warning: var(--warning);
 
     --color-border: var(--border);
     --color-input: var(--input);
@@ -59,19 +78,65 @@
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
+}
 
-    /* Design system accent colors */
-    --color-s-lime: #c2ef4e;
-    --color-s-ink: #1f1633;
-    --color-s-violet: #6a5fc1;
-    --color-s-violet-deep: #422082;
-    --color-s-violet-mid: #79628c;
-    --color-s-pink: #fa7faa;
-    --color-s-on-primary: #ffffff;
-    --color-s-muted: hsl(260 10% 45%);
-    --color-s-canvas-dark: #1f1633;
-    --color-s-canvas-light: #ffffff;
-    --color-s-hairline: #362d59;
+/* ============================================
+   Twitch dark-first tokens — single layer (:root)
+   Near-black surfaces, Twitch Purple action, scoped bright accents.
+   ============================================ */
+:root {
+    /* Surfaces */
+    --background: #0e0e10;          /* canvas */
+    --foreground: #efeff1;          /* ink */
+    --card: #18181b;                /* surface-1 */
+    --card-foreground: #efeff1;
+    --popover: #1f1f23;             /* surface-2 */
+    --popover-foreground: #efeff1;
+    --secondary: #1f1f23;
+    --secondary-foreground: #efeff1;
+    --muted: #26262c;               /* surface-3 (hover/pressed) */
+    --muted-foreground: #adadb8;
+    --subdued: #7d7d88;             /* disabled / tertiary */
+
+    /* Brand action */
+    --primary: #9146ff;             /* Twitch Purple */
+    --primary-foreground: #ffffff;
+    --primary-hover: #a970ff;
+    --primary-pressed: #772ce8;
+
+    /* Accent mirrors primary (used for hover fills / toggles) */
+    --accent: #9146ff;
+    --accent-foreground: #ffffff;
+
+    /* Semantic */
+    --destructive: #eb0400;         /* live / destructive */
+    --destructive-foreground: #ffffff;
+    --gold: #ffca28;                /* channel-points: favorites, rewards */
+    --success: #00b173;
+    --warning: #ffb000;
+
+    /* Lines / focus */
+    --border: #2a2a2e;              /* hairline */
+    --input: #3a3a3d;               /* input outline */
+    --ring: #a970ff;                /* focus ring (fixes legacy blue) */
+
+    /* Charts */
+    --chart-1: #9146ff;
+    --chart-2: #ffca28;
+    --chart-3: #eb0400;
+    --chart-4: #00b173;
+    --chart-5: #a970ff;
+
+    /* Sidebar */
+    --sidebar-background: #18181b;
+    --sidebar-foreground: #efeff1;
+    --sidebar-primary: #9146ff;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #26262c;
+    --sidebar-accent-foreground: #efeff1;
+    --sidebar-border: #2a2a2e;
+    --sidebar-ring: #a970ff;
+    --sidebar: #18181b;
 }
 
 @layer base {
@@ -80,11 +145,9 @@
     ::before,
     ::backdrop,
     ::file-selector-button {
-        border-color: var(--color-gray-200, currentColor);
+        border-color: var(--color-border, currentColor);
     }
 
-    /* Native <button> defaults to the arrow cursor; make clickable controls
-       show a pointer so users can tell they're interactive. */
     button:not(:disabled),
     [role='button']:not(:disabled) {
         cursor: pointer;
@@ -93,315 +156,130 @@
     button:disabled {
         cursor: not-allowed;
     }
-}
 
-@layer utilities {
-    body,
-    html {
-        --font-sans:
-            'Rubik', -apple-system, system-ui, Segoe UI, Helvetica, Arial,
-            sans-serif;
+    * {
+        @apply border-border outline-ring/50;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+        font-family: var(--font-sans);
+        line-height: 1.5;
+    }
+
+    h1, .text-2xl, .text-3xl, .text-4xl, .text-5xl, .text-6xl, .text-7xl {
+        letter-spacing: -0.01em;
+    }
+
+    .tabular-nums {
+        font-variant-numeric: tabular-nums;
+        font-feature-settings: 'tnum' 1;
     }
 }
 
 /* ============================================
-   Sentri Design System — Dark Violet + Lime
-   ============================================ */
-
-/* Light Mode (default — :root = no .dark class) */
-:root {
-    --background: hsl(0 0% 100%);
-    --foreground: hsl(260 38% 11%); /* ink-deep */
-    --card: hsl(0 0% 98%);
-    --card-foreground: hsl(260 38% 11%);
-    --popover: hsl(0 0% 100%);
-    --popover-foreground: hsl(260 38% 11%);
-    --primary: hsl(260 44% 7%); /* #150f23 */
-    --primary-foreground: hsl(0 0% 100%);
-    --secondary: hsl(0 0% 94%);
-    --secondary-foreground: hsl(260 38% 11%);
-    --muted: hsl(0 0% 95%);
-    --muted-foreground: hsl(260 10% 45%);
-    --accent: hsl(73 78% 62%); /* lime */
-    --accent-foreground: hsl(260 44% 7%);
-    --destructive: hsl(340 80% 53%);
-    --destructive-foreground: hsl(0 0% 100%);
-    --border: hsl(240 5% 88%); /* hairline-cloud #e5e7eb */
-    --input: hsl(0 0% 95%);
-    --ring: hsl(215 79% 51%); /* ring-focus */
-    --chart-1: hsl(73 78% 62%);
-    --chart-2: hsl(340 95% 74%);
-    --chart-3: hsl(254 38% 59%);
-    --chart-4: hsl(254 55% 30%);
-    --chart-5: hsl(260 16% 72%);
-    --radius: 0.5rem;
-    --sidebar-background: hsl(0 0% 100%);
-    --sidebar-foreground: hsl(260 38% 11%);
-    --sidebar-primary: hsl(260 44% 7%);
-    --sidebar-primary-foreground: hsl(0 0% 100%);
-    --sidebar-accent: hsl(260 30% 90%);
-    --sidebar-accent-foreground: hsl(260 38% 11%);
-    --sidebar-border: hsl(240 5% 90%);
-    --sidebar-ring: hsl(260 44% 7%);
-    --sidebar: hsl(0 0% 100%);
-}
-
-/* Dark Mode Override (.dark class on <html>) */
-.dark {
-    --background: hsl(260 40% 14%); /* matches page theme-bg #1f1633 (was 9%, mismatched) */
-    --foreground: hsl(0 0% 100%);
-    --card: hsl(260 42% 9%); /* one step darker than page (#1f1633 @14%), lighter than button (@7%) */
-    --card-foreground: hsl(0 0% 100%);
-    --popover: hsl(260 42% 9%); /* keep popover in sync with card */
-    --popover-foreground: hsl(0 0% 100%);
-    --primary: hsl(260 44% 7%); /* #150f23 */
-    --primary-foreground: hsl(0 0% 100%);
-    --secondary: hsl(260 28% 20%); /* violet-mid area */
-    --secondary-foreground: hsl(0 0% 100%);
-    --muted: hsl(260 30% 16%);
-    --muted-foreground: hsl(260 10% 72%); /* on-dark-muted */
-    --accent: hsl(73 78% 62%); /* accent-lime #c2ef4e */
-    --accent-foreground: hsl(260 44% 7%); /* ink-deep */
-    --destructive: hsl(340 80% 53%); /* pink */
-    --destructive-foreground: hsl(0 0% 100%);
-    --border: hsl(260 32% 26%); /* hairline-violet #362d59 */
-    --input: hsl(260 30% 16%);
-    --ring: hsl(260 38% 11%);
-    --chart-1: hsl(73 78% 62%); /* lime */
-    --chart-2: hsl(340 95% 74%); /* pink */
-    --chart-3: hsl(254 38% 59%); /* violet */
-    --chart-4: hsl(254 55% 30%); /* violet-deep */
-    --chart-5: hsl(260 16% 72%); /* violet-mid */
-    --sidebar-background: hsl(260 44% 7%); /* surface-night */
-    --sidebar-foreground: hsl(0 0% 100%);
-    --sidebar-primary: hsl(73 78% 62%); /* lime */
-    --sidebar-primary-foreground: hsl(260 44% 7%);
-    --sidebar-accent: hsl(260 30% 16%);
-    --sidebar-accent-foreground: hsl(0 0% 100%);
-    --sidebar-border: hsl(260 32% 26%);
-    --sidebar-ring: hsl(73 78% 62%);
-    --sidebar: hsl(260 44% 7%);
-}
-
-/* ============================================
-   Theme-Aware Background Classes
+   Legacy alias layer
+   The old "Sentri" system used hand-rolled `s-*` / `themed-*` classes with
+   raw hex values, plus a `.dark` override for each. We are dark-only now, so
+   each alias is collapsed to a single rule that references a Twitch token.
+   Pages still using these classes render in the new palette automatically.
+   Plan 2 migrates pages to semantic utilities and DELETES this section.
    ============================================ */
 
 .theme-bg {
-    background: #ffffff;
+    background: var(--background);
 }
 
-.dark .theme-bg {
-    background: #1f1633;
-}
+/* Brand aliases */
+.bg-s-primary { background-color: var(--primary); }
+.text-s-primary { color: var(--foreground); }
+.border-s-primary { border-color: var(--border); }
 
-/* ============================================
-   Sentri Color Tokens as CSS Utilities
-   ============================================ */
+.bg-s-ink { background-color: var(--card); }
+.text-s-ink { color: var(--primary-foreground); }
+.border-s-ink { border-color: var(--border); }
 
-/* Primary / Midnight */
-.bg-s-primary { background-color: #150f23; }
-.text-s-primary { color: #150f23; }
-.border-s-primary { border-color: #150f23; }
+.bg-s-on-primary { background-color: var(--primary-foreground); }
+.text-s-on-primary { color: var(--primary-foreground); }
 
-/* Ink Deep */
-.bg-s-ink { background-color: #1f1633; }
-.text-s-ink { color: #1f1633; }
-.border-s-ink { border-color: #1f1633; }
+/* Lime → Twitch Purple */
+.bg-s-lime { background-color: var(--primary); }
+.text-s-lime { color: var(--primary); }
+.border-s-lime { border-color: var(--primary); }
+.bg-s-lime\/10 { background-color: rgba(145, 70, 255, 0.1); }
+.bg-s-lime\/15 { background-color: rgba(145, 70, 255, 0.15); }
+.bg-s-lime\/20 { background-color: rgba(145, 70, 255, 0.2); }
+.ring-s-lime { --tw-ring-color: var(--primary); }
+.ring-s-lime\/10 { --tw-ring-color: rgba(145, 70, 255, 0.1); }
+.ring-s-lime\/30 { --tw-ring-color: rgba(145, 70, 255, 0.3); }
 
-/* On Primary / White */
-.bg-s-on-primary { background-color: #ffffff; }
-.text-s-on-primary { color: #ffffff; }
+/* Pink → Gold */
+.bg-s-pink { background-color: var(--gold); }
+.text-s-pink { color: var(--gold); }
 
-/* Accent Lime */
-.bg-s-lime { background-color: #c2ef4e; }
-.text-s-lime { color: #c2ef4e; }
-.border-s-lime { border-color: #c2ef4e; }
-.bg-s-lime\/10 { background-color: rgba(194, 239, 78, 0.1); }
-.bg-s-lime\/20 { background-color: rgba(194, 239, 78, 0.2); }
- .bg-s-lime\/15 { background-color: rgba(194, 239, 78, 0.15); }
- .ring-s-lime { --tw-ring-color: #c2ef4e; }
- .ring-s-lime\/10 { --tw-ring-color: rgba(194, 239, 78, 0.1); }
- .ring-s-lime\/30 { --tw-ring-color: rgba(194, 239, 78, 0.3); }
+/* Violet family → Purple tints */
+.bg-s-violet { background-color: var(--primary); }
+.text-s-violet { color: var(--primary); }
+.bg-s-violet\/10 { background-color: rgba(145, 70, 255, 0.1); }
+.bg-s-violet-deep { background-color: var(--primary-pressed); }
+.text-s-violet-deep { color: var(--primary-pressed); }
+.bg-s-violet-mid { background-color: var(--muted); }
+.text-s-violet-mid { color: var(--muted-foreground); }
 
-/* Accent Pink */
-.bg-s-pink { background-color: #fa7faa; }
-.text-s-pink { color: #fa7faa; }
+.bg-s-night { background-color: var(--card); }
 
-/* Accent Violet */
-.bg-s-violet { background-color: #6a5fc1; }
-.text-s-violet { color: #6a5fc1; }
-.bg-s-violet\/10 { background-color: rgba(106, 95, 193, 0.1); }
+.border-s-hairline { border-color: var(--border); }
+.border-s-cool { border-color: var(--border); }
+.border-s-cloud { border-color: var(--border); }
 
-/* Accent Violet Deep */
-.bg-s-violet-deep { background-color: #422082; }
-.text-s-violet-deep { color: #422082; }
+.text-s-muted { color: var(--muted-foreground); }
+.bg-s-faint { background-color: var(--muted); }
+.text-s-faint { color: var(--subdued); }
+.ring-s-focus { --tw-ring-color: var(--ring); }
 
-/* Accent Violet Mid */
-.bg-s-violet-mid { background-color: #79628c; }
-.text-s-violet-mid { color: #79628c; }
+.bg-s-press { background-color: var(--muted); }
+.bg-s-press-stronger { background-color: var(--muted); }
 
-/* Surface Night */
-.bg-s-night { background-color: #150f23; }
-
-/* Hairline Violet */
-.border-s-hairline { border-color: #362d59; }
-
-/* Hairline Cool */
-.border-s-cool { border-color: #cfcfdb; }
-
-/* Hairline Cloud */
-.border-s-cloud { border-color: #e5e7eb; }
-
-/* On Dark Muted */
-.text-s-muted { color: hsl(260 10% 45%); }
-.dark .text-s-muted { color: rgba(255, 255, 255, 0.72); }
-
-/* On Dark Faint */
-.bg-s-faint { background-color: rgba(255, 255, 255, 0.18); }
-.text-s-faint { color: rgba(255, 255, 255, 0.18); }
-
-/* Ring Focus */
-.ring-s-focus { --tw-ring-color: rgba(59, 130, 246, 0.5); }
-
-/* ============================================
-   Surface Press (for hover/active states)
-   ============================================ */
-
-.bg-s-press { background-color: #f0f0f0; }
-.bg-s-press-stronger { background-color: #efefef; }
-
-/* ============================================
-   Card Utilities (Sentri)
-   ============================================ */
-
+/* Card aliases */
 .card-themed {
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
 }
-
-/* Dark feature card */
 .card-dark {
-    background: #1f1633;
-    border: 1px solid #362d59;
-    border-radius: 18px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
 }
-
-/* Spotlight violet card */
 .card-spotlight {
-    background: #422082;
-    border-radius: 18px;
+    background: var(--primary-pressed);
+    border-radius: var(--radius-lg);
 }
-
-/* Code block */
 .card-code {
-    background: #150f23;
-    border-radius: 8px;
+    background: var(--background);
+    border-radius: var(--radius-md);
 }
 
-/* ============================================
-   Background Themes
-   ============================================ */
+/* Canvas / themed backgrounds */
+.bg-s-canvas-dark { background: var(--background); }
+.bg-s-canvas-light { background: var(--background); }
 
-.bg-s-canvas-dark { background: #1f1633; }
-.bg-s-canvas-light { background: #ffffff; }
+.bg-themed-input { background: var(--popover); }
+.bg-themed-hover { background: var(--muted); }
+.bg-themed-popover { background: var(--popover); }
+.bg-themed-sidebar { background: var(--card); }
+.bg-themed-card { background: var(--card); }
 
-.bg-themed-input {
-    background: #f5f5f5;
-}
+/* Text */
+.text-themed-primary { color: var(--foreground); }
+.text-themed-secondary { color: var(--muted-foreground); }
+.text-themed-tertiary { color: var(--subdued); }
+.text-themed-quaternary { color: var(--subdued); }
+.hover\:text-themed-primary:hover { color: var(--foreground); }
 
-.dark .bg-themed-input {
-    background: rgba(255, 255, 255, 0.05);
-}
-
-.bg-themed-hover {
-    background: #f0f0f0;
-}
-
-.dark .bg-themed-hover {
-    background: rgba(255, 255, 255, 0.08);
-}
-
-.bg-themed-popover {
-    background: #ffffff;
-}
-
-.dark .bg-themed-popover {
-    background: #1f1633;
-}
-
-.bg-themed-sidebar {
-    background: #ffffff;
-}
-
-.dark .bg-themed-sidebar {
-    background: #150f23;
-}
-
-/* ============================================
-   Text Colors (Sentri)
-   ============================================ */
-
-.text-themed-primary {
-    color: #1f1633;
-}
-
-.dark .text-themed-primary {
-    color: #ffffff;
-}
-
-.text-themed-secondary {
-    color: rgba(31, 22, 51, 0.7);
-}
-
-.dark .text-themed-secondary {
-    color: rgba(255, 255, 255, 0.72);
-}
-
-.text-themed-tertiary {
-    color: rgba(31, 22, 51, 0.5);
-}
-
-.dark .text-themed-tertiary {
-    color: rgba(255, 255, 255, 0.5);
-}
-
-.text-themed-quaternary {
-    color: rgba(31, 22, 51, 0.35);
-}
-
-.dark .text-themed-quaternary {
-    color: rgba(255, 255, 255, 0.3);
-}
-
-.hover\:text-themed-primary:hover {
-    color: #1f1633;
-}
-
-.dark .hover\:text-themed-primary:hover {
-    color: #ffffff;
-}
-
-/* ============================================
-   Border Colors (Sentri)
-   ============================================ */
-
-.border-themed {
-    border-color: #e5e7eb;
-}
-
-.dark .border-themed {
-    border-color: #362d59;
-}
-
-.border-themed-input {
-    border-color: #cfcfdb;
-}
-
-.dark .border-themed-input {
-    border-color: #362d59;
-}
+/* Borders */
+.border-themed { border-color: var(--border); }
+.border-themed-input { border-color: var(--input); }
 
 /* ============================================
    Animations
@@ -422,8 +300,8 @@
 }
 
 @keyframes statusPulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(194, 239, 78, 0.4); }
-    50% { box-shadow: 0 0 0 8px rgba(194, 239, 78, 0); }
+    0%, 100% { box-shadow: 0 0 0 0 rgba(145, 70, 255, 0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(145, 70, 255, 0); }
 }
 
 @keyframes scaleIn {
@@ -450,18 +328,18 @@
 }
 
 /* ============================================
-   Text Gradients (Lime)
+   Text / background gradients (Purple)
    ============================================ */
 
 .text-primary-gradient {
-    background: linear-gradient(to right, #c2ef4e, #a8d93e, #d4f570);
+    background: linear-gradient(to right, #a970ff, #9146ff, #772ce8);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
 }
 
 .bg-primary-gradient {
-    background: linear-gradient(to bottom right, #1f1633, #150f23, #1f1633);
+    background: linear-gradient(to bottom right, #18181b, #0e0e10, #18181b);
 }
 
 /* ============================================
@@ -470,10 +348,6 @@
 
 .scrollbar-thin {
     scrollbar-width: thin;
-    scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
-}
-
-.dark .scrollbar-thin {
     scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
 }
 
@@ -482,12 +356,8 @@
 }
 
 .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: rgba(0, 0, 0, 0.15);
-    border-radius: 3px;
-}
-
-.dark .scrollbar-thin::-webkit-scrollbar-thumb {
     background: rgba(255, 255, 255, 0.15);
+    border-radius: 3px;
 }
 
 .scrollbar-thin::-webkit-scrollbar-track {
@@ -495,12 +365,12 @@
 }
 
 /* ============================================
-   Prose / Rich Text Content Styles
+   Prose / Rich Text Content Styles (dark)
    ============================================ */
 
 .prose {
     line-height: 1.7;
-    color: inherit;
+    color: var(--foreground);
 }
 
 .prose p { margin: 0 0 1em 0; line-height: 1.7; }
@@ -514,7 +384,7 @@
     margin: 1.25em 0 0.5em 0;
     font-weight: 600;
     line-height: 1.3;
-    color: inherit;
+    color: var(--foreground);
 }
 
 .prose h1 { font-size: 1.875rem; }
@@ -522,33 +392,29 @@
 .prose h3 { font-size: 1.25rem; }
 .prose h4 { font-size: 1.125rem; }
 
-.prose a { color: #c2ef4e; text-decoration: underline; }
+.prose a { color: var(--primary); text-decoration: underline; }
 .prose a:hover { text-decoration: none; }
 
 .prose blockquote {
-    border-left: 4px solid rgba(106, 95, 193, 0.4);
+    border-left: 4px solid var(--primary);
     padding-left: 1em;
     margin: 1em 0;
     font-style: italic;
-    opacity: 0.85;
+    color: var(--muted-foreground);
 }
 
 .prose code {
-    background: rgba(0, 0, 0, 0.06);
+    background: var(--muted);
     padding: 0.15em 0.4em;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     font-size: 0.875em;
-    font-family: Monaco, Menlo, Ubuntu Mono, monospace;
-}
-
-.dark .prose code {
-    background: rgba(255, 255, 255, 0.08);
+    font-family: var(--font-mono);
 }
 
 .prose pre {
-    background: #150f23;
+    background: var(--background);
     padding: 1em;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     overflow-x: auto;
     margin: 1em 0;
 }
@@ -559,45 +425,19 @@
     border-radius: 0;
 }
 
-.prose hr { border: none; border-top: 1px solid #e5e7eb; margin: 1.5em 0; }
-.dark .prose hr { border-top-color: #362d59; }
+.prose hr { border: none; border-top: 1px solid var(--border); margin: 1.5em 0; }
 
-.prose img { border-radius: 10px; margin: 1em 0; max-width: 100%; }
+.prose img { border-radius: var(--radius-lg); margin: 1em 0; max-width: 100%; }
 
 .prose table { width: 100%; border-collapse: collapse; margin: 1em 0; }
-.prose th, .prose td { border: 1px solid #e5e7eb; padding: 0.5em 0.75em; text-align: left; }
-.dark .prose th, .dark .prose td { border-color: #362d59; }
-.prose th { font-weight: 600; background: #f5f5f5; }
-.dark .prose th { background: rgba(255, 255, 255, 0.03); }
+.prose th, .prose td { border: 1px solid var(--border); padding: 0.5em 0.75em; text-align: left; }
+.prose th { font-weight: 600; background: var(--muted); }
 
 .prose-sm { font-size: 0.875rem; }
 .prose-sm h1 { font-size: 1.5rem; }
 .prose-sm h2 { font-size: 1.25rem; }
 .prose-sm h3 { font-size: 1.125rem; }
 .prose-sm h4 { font-size: 1rem; }
-
-/* ============================================
-   Base Styles
-   ============================================ */
-
-@layer base {
-    * {
-        @apply border-border outline-ring/50;
-    }
-    body {
-        @apply bg-background text-foreground;
-        font-family: 'Rubik', -apple-system, system-ui, sans-serif;
-        font-feature-settings: "ss01" 1;
-        line-height: 1.5;
-    }
-    h1, .text-2xl, .text-3xl, .text-4xl, .text-5xl, .text-6xl, .text-7xl {
-        letter-spacing: -0.01em;
-    }
-    .tabular-nums {
-        font-variant-numeric: tabular-nums;
-        font-feature-settings: "tnum" 1;
-    }
-}
 
 /* ============================================
    Performance Mode

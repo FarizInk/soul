@@ -25,7 +25,7 @@
   }
 }
 
-/* Card: snappy hover lift */
+/* Card: snappy hover lift with Twitch elevated shadow */
 .tv-card {
   transition:
     transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
@@ -35,6 +35,30 @@
 }
 .tv-card:hover {
   transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+
+/* Live indicator dot: red pulse for real-time signals (Spotify SSE, active
+   processes). Pair with the "LIVE" word/icon — never color-only. */
+.tv-live-dot {
+  position: relative;
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: var(--destructive);
+}
+.tv-live-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--destructive);
+  animation: tv-live-pulse 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes tv-live-pulse {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(2.6); opacity: 0; }
 }
 
 /* Decision A: reduced-motion users get no motion at all */
@@ -48,5 +72,10 @@
   }
   .tv-card:hover {
     transform: none;
+    box-shadow: none;
+  }
+  .tv-live-dot::after {
+    animation: none;
+    opacity: 0;
   }
 }

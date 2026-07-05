@@ -3,10 +3,12 @@ import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/inter-tight';
+import '@fontsource-variable/jetbrains-mono';
 import '../css/app.css';
 import '../css/motion.css';
 import FlashMessage from './components/FlashMessage.vue';
-import { initializeTheme } from './composables/useAppearance';
 import { initializePerformanceMode } from './composables/usePerformanceMode';
 import { motionAllowed } from './lib/motion';
 
@@ -36,7 +38,7 @@ createInertiaApp({
             .mount(el);
     },
     progress: {
-        color: '#4B5563',
+        color: '#9146ff',
     },
     defaults: {
         visitOptions: (_href: string, options: VisitOptions) => {
@@ -52,7 +54,5 @@ createInertiaApp({
     },
 });
 
-// This will set light / dark mode on page load...
-initializeTheme();
-// This will apply performance mode on page load...
+// Apply performance mode on page load...
 initializePerformanceMode();

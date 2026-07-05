@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import AppearanceTabs from '@/components/AppearanceTabs.vue';
 import PerformanceModeToggle from '@/components/PerformanceModeToggle.vue';
 import {
     Card,
@@ -42,9 +41,13 @@ const breadcrumbItems: BreadcrumbItem[] = [
                     <div class="space-y-2">
                         <Label>Theme</Label>
                         <p class="text-muted-foreground text-sm">
-                            Select how the application looks on this device.
+                            Soul runs in dark mode only.
                         </p>
-                        <AppearanceTabs />
+                        <div
+                            class="bg-muted text-muted-foreground inline-flex w-fit items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium"
+                        >
+                            Dark
+                        </div>
                     </div>
 
                     <PerformanceModeToggle />
