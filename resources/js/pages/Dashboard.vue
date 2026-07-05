@@ -176,7 +176,7 @@ const props = defineProps<{
 
                     <div class="grid gap-3 sm:grid-cols-3">
                         <!-- Balance -->
-                        <div class="card-themed rounded-xl p-5">
+                        <div class="card-themed tv-card rounded-xl p-5">
                             <div class="mb-2 flex items-center gap-2">
                                 <Wallet :size="14" class="text-s-violet" />
                                 <span class="text-themed-tertiary text-xs font-medium uppercase tracking-wider">Balance</span>
@@ -185,7 +185,7 @@ const props = defineProps<{
                         </div>
 
                         <!-- Total Income -->
-                        <div class="card-themed rounded-xl p-5">
+                        <div class="card-themed tv-card rounded-xl p-5">
                             <div class="mb-2 flex items-center gap-2">
                                 <TrendingUp :size="14" class="text-s-lime" />
                                 <span class="text-themed-tertiary text-xs font-medium uppercase tracking-wider">Income</span>
@@ -194,7 +194,7 @@ const props = defineProps<{
                         </div>
 
                         <!-- Total Expense -->
-                        <div class="card-themed rounded-xl p-5">
+                        <div class="card-themed tv-card rounded-xl p-5">
                             <div class="mb-2 flex items-center gap-2">
                                 <TrendingDown :size="14" class="text-s-pink" />
                                 <span class="text-themed-tertiary text-xs font-medium uppercase tracking-wider">Expense</span>

@@ -205,7 +205,7 @@ const updateTransaction = async () => {
                 <!-- Summary Cards -->
                 <div v-if="summary" class="animate-fade-in mb-8 grid gap-4 sm:grid-cols-3" style="--delay: 0.05s">
                     <!-- Income -->
-                    <div class="card-themed rounded-xl p-6">
+                    <div class="card-themed tv-card rounded-xl p-6">
                         <div class="flex items-center gap-3 mb-3">
                             <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-s-lime/10">
                                 <ArrowUpRight :size="20" class="text-s-lime" />
@@ -216,7 +216,7 @@ const updateTransaction = async () => {
                     </div>
 
                     <!-- Expense -->
-                    <div class="card-themed rounded-xl p-6">
+                    <div class="card-themed tv-card rounded-xl p-6">
                         <div class="flex items-center gap-3 mb-3">
                             <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-red-500/10">
                                 <ArrowDownRight :size="20" class="text-s-pink" />
@@ -227,7 +227,7 @@ const updateTransaction = async () => {
                     </div>
 
                     <!-- Balance -->
-                    <div class="card-themed rounded-xl p-6">
+                    <div class="card-themed tv-card rounded-xl p-6">
                         <div class="flex items-center gap-3 mb-3">
                             <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-s-lime/10">
                                 <DollarSign :size="20" class="text-s-lime" />
@@ -245,7 +245,7 @@ const updateTransaction = async () => {
                     <div
                         v-for="transaction in transactions"
                         :key="transaction.id"
-                        class="card-themed group flex items-center justify-between flex-wrap gap-4 rounded-xl p-5 transition-all duration-300 hover:bg-themed-hover"
+                        class="card-themed tv-card group flex items-center justify-between flex-wrap gap-4 rounded-xl p-5 transition-all duration-300 hover:bg-themed-hover"
                     >
                         <div class="flex items-center gap-4">
                             <div

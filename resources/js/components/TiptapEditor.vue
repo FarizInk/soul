@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { ref, reactive, watch, onBeforeUnmount } from 'vue';
-import { useEditor, EditorContent, type Editor } from '@tiptap/vue-3';
-import StarterKit from '@tiptap/starter-kit';
+import type { Level } from '@tiptap/extension-heading';
 import Link from '@tiptap/extension-link';
 import Placeholder from '@tiptap/extension-placeholder';
-import type { Level } from '@tiptap/extension-heading';
+import StarterKit from '@tiptap/starter-kit';
+import { useEditor, EditorContent, type Editor } from '@tiptap/vue-3';
 import {
     Bold,
     Italic,
@@ -20,6 +19,7 @@ import {
     Undo2,
     Redo2,
 } from 'lucide-vue-next';
+import { ref, reactive, watch, onBeforeUnmount } from 'vue';
 
 const props = withDefaults(
     defineProps<{

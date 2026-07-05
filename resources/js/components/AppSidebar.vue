@@ -21,6 +21,7 @@ import {
     Key,
 } from 'lucide-vue-next';
 import { ref, computed, watch, provide } from 'vue';
+import { useLenis } from '@/composables/useLenis';
 import { dashboard, home, spotify } from '@/routes';
 import apiKeys from '@/routes/api-keys';
 import backups from '@/routes/backups';
@@ -31,6 +32,8 @@ import summarizer from '@/routes/summarizer';
 import tags from '@/routes/tags';
 import tempUpload from '@/routes/temp-upload';
 import userPassword from '@/routes/user-password';
+
+useLenis();
 
 // Provide isOpen state for child components
 provide(
@@ -513,7 +516,7 @@ const logout = () => {
         <!-- Main content -->
         <main class="relative flex flex-1 flex-col overflow-hidden">
             <!-- Page Content -->
-            <div class="flex-1 overflow-auto">
+            <div class="flex-1 overflow-auto" data-scroll-root>
                 <slot />
             </div>
         </main>

@@ -1,11 +1,14 @@
+import type { VisitOptions } from '@inertiajs/core';
 import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
 import '../css/app.css';
+import '../css/motion.css';
 import FlashMessage from './components/FlashMessage.vue';
 import { initializeTheme } from './composables/useAppearance';
 import { initializePerformanceMode } from './composables/usePerformanceMode';
+import { motionAllowed } from './lib/motion';
 
 // App name that can be updated at runtime
 let appName = import.meta.env.VITE_APP_NAME || 'Laravel';
@@ -34,6 +37,18 @@ createInertiaApp({
     },
     progress: {
         color: '#4B5563',
+    },
+    defaults: {
+        visitOptions: (_href: string, options: VisitOptions) => {
+            const isPartialReload =
+                (options.only?.length ?? 0) > 0 ||
+                (options.except?.length ?? 0) > 0 ||
+                (options.reset?.length ?? 0) > 0;
+            return {
+                ...options,
+                viewTransition: isPartialReload ? false : motionAllowed(),
+            };
+        },
     },
 });
 

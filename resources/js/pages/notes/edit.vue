@@ -14,8 +14,8 @@ import {
     Trash2,
     File,
 } from 'lucide-vue-next';
-import AppLayout from '@/layouts/AppLayout.vue';
 import TiptapEditor from '@/components/TiptapEditor.vue';
+import AppLayout from '@/layouts/AppLayout.vue';
 import notesRoute from '@/routes/notes';
 import { type BreadcrumbItem } from '@/types';
 
