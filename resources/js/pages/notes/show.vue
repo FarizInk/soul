@@ -4,6 +4,8 @@ import {
     Edit,
     Trash2,
     ExternalLink,
+    Loader2,
+    RotateCcw,
     Star,
     Tag as TagIcon,
     Calendar,
@@ -18,6 +20,7 @@ import {
     Paperclip,
     Sparkles,
 } from 'lucide-vue-next';
+import { ref, onUnmounted, watch } from 'vue';
 import { Button } from '@/components/ui/button';
 import FluidAppLayout from '@/layouts/FluidAppLayout.vue';
 import notesRoute from '@/routes/notes';
@@ -48,6 +51,7 @@ const pageProps = defineProps<{
             presigned_url: string | null;
         }>;
     };
+    summarize_status: string | null;
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -87,25 +91,101 @@ const formatDate = (date: string) => {
         minute: '2-digit',
     });
 };
+
+// --- Summarize status polling ---
+let pollTimer: ReturnType<typeof setInterval> | null = null;
+const pollCount = ref(0);
+const retrying = ref(false);
+const MAX_POLLS = 180; // ~15 min at 5s
+
+const stopPolling = () => {
+    if (pollTimer !== null) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+    }
+};
+
+const startPolling = () => {
+    if (pollTimer !== null) return;
+    pollCount.value = 0;
+    pollTimer = setInterval(() => {
+        pollCount.value += 1;
+        if (pollCount.value > MAX_POLLS) {
+            stopPolling();
+            return;
+        }
+        router.reload({ only: ['note', 'summarize_status'] });
+    }, 5000);
+};
+
+watch(
+    () => [pageProps.summarize_status, pageProps.note.link_summarize] as const,
+    ([status, linkSummarize]) => {
+        if (linkSummarize) {
+            stopPolling();
+        } else if (status === 'pending') {
+            startPolling();
+        } else {
+            stopPolling();
+        }
+    },
+    { immediate: true },
+);
+
+onUnmounted(stopPolling);
+
+const retrySummarize = () => {
+    retrying.value = true;
+    router.post(notesRoute.summarize(pageProps.note.id).url, {}, {
+        onFinish: () => {
+            retrying.value = false;
+        },
+    });
+};
 </script>
 
 <template>
     <Head :title="`${pageProps.note.name} - Note`" />
 
     <FluidAppLayout :breadcrumbs="breadcrumbs">
-        <!-- Reading-quiet: wide single column, prose forward, slim chrome -->
+        <!-- Reading-quiet: single column, prose forward, borderless. Separation
+             via spacing + color, not hairlines. -->
         <article class="mx-auto max-w-3xl">
-            <!-- Slim toolbar: back + meta + actions -->
+            <!-- Slim toolbar: back + actions -->
             <div class="flex items-center justify-between gap-4 py-4">
                 <Link
                     :href="notesRoute.index().url"
                     class="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-sm transition-colors"
                 >
                     <ArrowLeft :size="14" />
-                    Back
+                    Notes
                 </Link>
 
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1">
+                    <Link :href="notesRoute.edit(pageProps.note.id).url">
+                        <Button variant="ghost" size="sm" class="hover:bg-muted h-8 px-2.5">
+                            <Edit :size="14" />
+                        </Button>
+                    </Link>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        class="text-destructive hover:bg-destructive/10 h-8 px-2.5"
+                        @click="deleteNote"
+                    >
+                        <Trash2 :size="14" />
+                    </Button>
+                </div>
+            </div>
+
+            <!-- Title block (no border) -->
+            <header class="pb-2">
+                <h1 class="text-ink text-2xl font-bold tracking-tight sm:text-3xl">
+                    {{ pageProps.note.name }}
+                </h1>
+
+                <!-- Meta row: visibility + favorite + tags + date -->
+                <div class="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-2">
                     <span
                         class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium"
                         :class="
@@ -123,65 +203,36 @@ const formatDate = (date: string) => {
                         :size="13"
                         class="fill-gold text-gold"
                     />
-
-                    <Link :href="notesRoute.edit(pageProps.note.id).url">
-                        <Button variant="ghost" size="sm" class="h-7 px-2">
-                            <Edit :size="13" />
-                        </Button>
-                    </Link>
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        class="text-destructive hover:bg-destructive/10 h-7 px-2"
-                        @click="deleteNote"
-                    >
-                        <Trash2 :size="13" />
-                    </Button>
-                </div>
-            </div>
-
-            <!-- Title -->
-            <header class="border-border border-b pb-6">
-                <h1 class="text-ink text-2xl font-bold tracking-tight sm:text-3xl">
-                    {{ pageProps.note.name }}
-                </h1>
-
-                <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-                    <div
-                        v-if="pageProps.note.tags && pageProps.note.tags.length > 0"
-                        class="flex flex-wrap items-center gap-1.5"
-                    >
+                    <template v-if="pageProps.note.tags && pageProps.note.tags.length > 0">
+                        <span class="text-ink-subdued">·</span>
                         <span
                             v-for="tag in pageProps.note.tags"
                             :key="tag.id"
                             class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium"
-                            :style="{
-                                backgroundColor: tag.color + '1a',
-                                color: tag.color,
-                            }"
+                            :style="{ backgroundColor: tag.color + '1a', color: tag.color }"
                         >
                             <TagIcon :size="9" />
                             {{ tag.name }}
                         </span>
-                    </div>
-                    <span class="text-muted-foreground/70 text-xs">
+                    </template>
+                    <span class="text-muted-foreground/60 ml-auto text-xs">
                         {{ formatDate(pageProps.note.updated_at) }}
                     </span>
                 </div>
             </header>
 
-            <!-- Body: prose-forward, no boxes -->
-            <div class="prose prose-invert prose-p:text-muted-foreground/80 max-w-none py-6">
-                <!-- Source link (minimal) -->
+            <!-- Body: prose-forward, no borders -->
+            <div class="prose prose-invert prose-p:text-muted-foreground/80 max-w-none py-8">
+                <!-- Source link as an elevated chip (no border) -->
                 <a
                     v-if="pageProps.note.link"
                     :href="pageProps.note.link"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="border-border hover:border-primary/40 text-muted-foreground/70 hover:text-foreground group mb-6 flex items-center gap-2 border-b pb-4 text-sm transition-colors"
+                    class="bg-card hover:bg-muted mb-8 flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm transition-colors"
                 >
-                    <ExternalLink :size="13" />
-                    <span class="truncate">{{ pageProps.note.link }}</span>
+                    <ExternalLink :size="14" class="text-primary shrink-0" />
+                    <span class="text-muted-foreground truncate">{{ pageProps.note.link }}</span>
                 </a>
 
                 <!-- Description (reading prose) -->
@@ -190,7 +241,7 @@ const formatDate = (date: string) => {
                     v-html="pageProps.note.description"
                 />
 
-                <!-- AI Summary (tinted panel with purple accent edge) -->
+                <!-- AI Summary (done) -->
                 <div
                     v-if="pageProps.note.link_summarize"
                     class="border-l-2 border-primary bg-muted/30 my-6 rounded-r-lg p-4"
@@ -207,43 +258,68 @@ const formatDate = (date: string) => {
                     />
                 </div>
 
-                <!-- Files (list, minimal) -->
+                <!-- Summarizing (pending) -->
+                <div
+                    v-else-if="pageProps.note.link && pageProps.summarize_status === 'pending'"
+                    class="border-l-2 border-primary/40 bg-muted/20 my-6 flex items-center gap-2 rounded-r-lg p-4"
+                >
+                    <Loader2 :size="14" class="text-primary animate-spin" />
+                    <span class="text-muted-foreground text-sm">Summarizing…</span>
+                </div>
+
+                <!-- Idle: not ready, retry -->
+                <div
+                    v-else-if="pageProps.note.link && pageProps.summarize_status === 'idle'"
+                    class="border-border bg-muted/20 my-6 flex items-center justify-between gap-3 rounded-lg border p-4"
+                >
+                    <div class="flex items-center gap-2">
+                        <Sparkles :size="14" class="text-muted-foreground/60" />
+                        <span class="text-muted-foreground text-sm">Summary not ready</span>
+                    </div>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        class="h-7"
+                        :disabled="retrying"
+                        @click="retrySummarize"
+                    >
+                        <Loader2 v-if="retrying" :size="13" class="animate-spin" />
+                        <RotateCcw v-else :size="13" />
+                        <span>Retry</span>
+                    </Button>
+                </div>
+
+                <!-- Files (no border-t, spacing + hover rows) -->
                 <div
                     v-if="pageProps.note.files && pageProps.note.files.length > 0"
-                    class="border-border border-t pt-6"
+                    class="mt-8"
                 >
-                    <h3 class="text-foreground mb-3 text-sm font-semibold">
-                        Attachments ({{ pageProps.note.files.length }})
+                    <h3 class="text-foreground mb-2 text-sm font-semibold">
+                        Attachments
+                        <span class="text-muted-foreground/60 font-normal">({{ pageProps.note.files.length }})</span>
                     </h3>
-                    <div class="space-y-2">
-                        <div
+                    <div class="space-y-1">
+                        <a
                             v-for="file in pageProps.note.files"
                             :key="file.id"
-                            class="hover:bg-muted flex items-center justify-between gap-3 rounded-lg p-2 transition-colors"
+                            :href="file.presigned_url || '#'"
+                            :target="file.presigned_url ? '_blank' : undefined"
+                            rel="noopener noreferrer"
+                            class="hover:bg-muted flex items-center gap-3 rounded-lg p-2.5 transition-colors"
                         >
-                            <div class="flex min-w-0 items-center gap-2">
+                            <span class="bg-muted flex size-8 shrink-0 items-center justify-center rounded-lg">
                                 <component
                                     :is="getFileIcon(file.mime_type)"
                                     :size="14"
-                                    class="text-muted-foreground/70 shrink-0"
+                                    class="text-muted-foreground"
                                 />
-                                <span class="text-foreground truncate text-sm">
-                                    {{ file.original_name }}
-                                </span>
-                                <span class="text-muted-foreground/70 text-xs">
-                                    {{ formatFileSize(file.size) }}
-                                </span>
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-foreground truncate text-sm">{{ file.original_name }}</p>
+                                <p class="text-muted-foreground/60 text-xs">{{ formatFileSize(file.size) }}</p>
                             </div>
-                            <a
-                                v-if="file.presigned_url"
-                                :href="file.presigned_url"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="text-muted-foreground/70 hover:text-foreground p-1"
-                            >
-                                <ExternalLink :size="13" />
-                            </a>
-                        </div>
+                            <ExternalLink :size="13" class="text-muted-foreground/60 shrink-0" />
+                        </a>
                     </div>
                 </div>
 
@@ -256,7 +332,7 @@ const formatDate = (date: string) => {
                             pageProps.note.files.length === 0) &&
                         !pageProps.note.link
                     "
-                    class="text-center py-12"
+                    class="py-16 text-center"
                 >
                     <p class="text-muted-foreground/70 text-sm">
                         No additional details for this note
@@ -270,8 +346,8 @@ const formatDate = (date: string) => {
                 </div>
             </div>
 
-            <!-- Footer meta (minimal) -->
-            <footer class="border-border text-muted-foreground/70 flex flex-wrap gap-x-4 border-t py-4 text-xs">
+            <!-- Footer meta (no border-t, just muted text) -->
+            <footer class="text-muted-foreground/50 flex flex-wrap gap-x-4 gap-y-1 py-6 text-xs">
                 <span class="inline-flex items-center gap-1">
                     <Calendar :size="10" />
                     Created {{ formatDate(pageProps.note.created_at) }}
