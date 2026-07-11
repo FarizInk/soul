@@ -20,6 +20,7 @@ class HandleInertiaRequests extends Middleware
         $flashSuccess = $request->session()->get('success');
         $flashError = $request->session()->get('error');
         $flashNewKey = $request->session()->get('newKey');
+        $flashSummary = $request->session()->get('summary');
 
         if ($flashResult || $flashError || $flashSuccess) {
             \Log::info('Flash data in middleware:', [
@@ -41,6 +42,7 @@ class HandleInertiaRequests extends Middleware
                 'success' => $flashSuccess,
                 'error' => $flashError,
                 'newKey' => $flashNewKey,
+                'summary' => $flashSummary,
             ],
         ];
     }

@@ -7,11 +7,13 @@ use Illuminate\Support\Str;
 
 class SummarizerService
 {
-    private string $geminiApiKey;
+    private string $baseUrl;
 
-    private string $geminiApiUrl;
+    private string $apiKey;
 
-    private string $jinaReaderUrl;
+    private string $llmModel;
+
+    private string $fetchModel;
 
     // Character limit for chunking (approximately 100k chars = ~25k tokens)
     private const CHUNK_SIZE = 100000;
@@ -21,13 +23,14 @@ class SummarizerService
 
     public function __construct()
     {
-        $this->geminiApiKey = config('services.gemini.api_key');
-        $this->geminiApiUrl = config('services.gemini.api_url');
-        $this->jinaReaderUrl = config('services.jina.reader_url');
+        $this->baseUrl = rtrim((string) config('services.ninerouter.base_url'), '/');
+        $this->apiKey = (string) config('services.ninerouter.api_key');
+        $this->llmModel = (string) config('services.ninerouter.llm_model');
+        $this->fetchModel = (string) config('services.ninerouter.fetch_model');
     }
 
     /**
-     * Summarize a URL using r.jina.ai and Gemini 1.5 Flash
+     * Summarize a URL using 9router (web fetch + LLM)
      */
     public function summarizeUrl(string $url): array
     {
@@ -39,8 +42,8 @@ class SummarizerService
             ];
         }
 
-        // Step 1: Fetch content from r.jina.ai
-        $content = $this->fetchFromJina($url);
+        // Step 1: Fetch content via 9router web fetch
+        $content = $this->fetchContent($url);
 
         if (! $content) {
             return [
@@ -54,7 +57,7 @@ class SummarizerService
 
         if ($contentLength <= self::CHUNK_SIZE) {
             // Content is small enough, summarize directly
-            $summary = $this->summarizeWithGemini($content);
+            $summary = $this->summarizeWithLLM($content);
         } else {
             // Content is too large, chunk and summarize
             $summary = $this->summarizeLargeContent($content);
@@ -76,50 +79,20 @@ class SummarizerService
     }
 
     /**
-     * Fetch content from r.jina.ai
+     * Fetch content via 9router web fetch
      */
-    private function fetchFromJina(string $url): ?string
+    private function fetchContent(string $url): ?string
     {
         try {
             $response = Http::timeout(30)
-                ->withHeaders([
-                    'User-Agent' => 'Mozilla/5.0 (compatible; Soul/1.0)',
-                ])
-                ->get($this->jinaReaderUrl.'/'.$url);
-
-            if (! $response->successful()) {
-                return null;
-            }
-
-            return $response->body();
-        } catch (\Exception $e) {
-            return null;
-        }
-    }
-
-    /**
-     * Summarize content using Gemini 1.5 Flash
-     */
-    private function summarizeWithGemini(string $content, ?string $customPrompt = null): ?string
-    {
-        try {
-            $prompt = $customPrompt ?? $this->getDefaultPrompt();
-
-            $response = Http::timeout(60)
-                ->post($this->geminiApiUrl.'?key='.$this->geminiApiKey, [
-                    'contents' => [
-                        'parts' => [
-                            ['text' => $prompt."\n\n--- CONTENT START ---\n\n".$content."\n\n--- CONTENT END ---"],
-                        ],
-                    ],
-                    'generationConfig' => [
-                        'temperature' => 0.7,
-                        'maxOutputTokens' => 8192,
-                    ],
+                ->withToken($this->apiKey)
+                ->post($this->baseUrl.'/v1/web/fetch', [
+                    'model' => $this->fetchModel,
+                    'url' => $url,
                 ]);
 
             if (! $response->successful()) {
-                \Log::error('Gemini API Error', [
+                \Log::error('9router web fetch error', [
                     'status' => $response->status(),
                     'body' => $response->body(),
                 ]);
@@ -129,24 +102,103 @@ class SummarizerService
 
             $data = $response->json();
 
-            // Extract the summary from Gemini response
-            $text = $data['candidates'][0]['content']['parts'][0]['text'] ?? null;
+            // 9router returns the page text at content.text
+            return $data['content']['text'] ?? null;
+        } catch (\Exception $e) {
+            \Log::error('9router web fetch exception', [
+                'message' => $e->getMessage(),
+            ]);
+
+            return null;
+        }
+    }
+
+    /**
+     * Summarize content using 9router LLM
+     */
+    private function summarizeWithLLM(string $content, ?string $customPrompt = null): ?string
+    {
+        try {
+            $prompt = $customPrompt ?? $this->getDefaultPrompt();
+
+            $response = Http::timeout(60)
+                ->withToken($this->apiKey)
+                ->post($this->baseUrl.'/v1/chat/completions', [
+                    'model' => $this->llmModel,
+                    'messages' => [
+                        [
+                            'role' => 'system',
+                            'content' => $prompt,
+                        ],
+                        [
+                            'role' => 'user',
+                            'content' => "--- CONTENT START ---\n\n{$content}\n\n--- CONTENT END ---",
+                        ],
+                    ],
+                    'temperature' => 0.7,
+                    'max_tokens' => 8192,
+                ]);
+
+            if (! $response->successful()) {
+                \Log::error('9router LLM error', [
+                    'status' => $response->status(),
+                    'body' => $response->body(),
+                ]);
+
+                return null;
+            }
+
+            $data = $this->parseChatResponse($response);
+
+            // Extract the summary from OpenAI-compatible response.
+            // Some providers expose reasoning in a separate field; fall back to it
+            // when content is empty (common with reasoning models that exhaust tokens).
+            $message = $data['choices'][0]['message'] ?? [];
+            $text = $message['content'] ?? $message['reasoning_content'] ?? null;
 
             if (! $text) {
-                \Log::error('Gemini API: No text in response', ['data' => $data]);
+                \Log::error('9router LLM: No text in response', ['data' => $data]);
 
                 return null;
             }
 
             return $this->cleanSummary($text);
         } catch (\Exception $e) {
-            \Log::error('Gemini API Exception', [
+            \Log::error('9router LLM exception', [
                 'message' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
 
             return null;
         }
+    }
+
+    /**
+     * Parse the chat completion response.
+     * 9router appends an SSE `data: [DONE]` frame after the JSON body even for
+     * non-streaming requests, which breaks naive json_decode. Extract the first
+     * JSON object from the body so the trailing marker is ignored.
+     *
+     * @return array<string,mixed>|null
+     */
+    private function parseChatResponse($response): ?array
+    {
+        $body = $response->body();
+
+        // Fast path: try parsing the whole body first.
+        $data = json_decode($body, true);
+        if (is_array($data)) {
+            return $data;
+        }
+
+        // Fall back to the first JSON object (cuts off any trailing SSE frames).
+        if (preg_match('/\{.*\}/s', $body, $matches)) {
+            $data = json_decode($matches[0], true);
+
+            return is_array($data) ? $data : null;
+        }
+
+        return null;
     }
 
     /**
@@ -164,7 +216,7 @@ class SummarizerService
                           'Provide a concise summary of this part, focusing on the key points. '.
                           'Keep it brief as these summaries will be combined later.';
 
-            $summary = $this->summarizeWithGemini($chunk, $chunkPrompt);
+            $summary = $this->summarizeWithLLM($chunk, $chunkPrompt);
 
             if (! $summary) {
                 return null;
@@ -181,7 +233,7 @@ class SummarizerService
                       'Create a comprehensive, well-structured final summary that synthesizes all the key points. '.
                       'Organize the information logically and remove any redundancies.';
 
-        return $this->summarizeWithGemini($combinedSummaries, $finalPrompt);
+        return $this->summarizeWithLLM($combinedSummaries, $finalPrompt);
     }
 
     /**

@@ -42,13 +42,11 @@ return [
         'scopes' => env('SPOTIFY_SCOPES', 'user-read-private,user-read-currently-playing,user-top-read,user-read-playback-state'),
     ],
 
-    'gemini' => [
-        'api_key' => env('GEMINI_API_KEY'),
-        'api_url' => 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent',
-    ],
-
-    'jina' => [
-        'reader_url' => 'https://r.jina.ai',
+    'ninerouter' => [
+        'base_url' => env('NINEROUTER_URL'),
+        'api_key' => env('NINEROUTER_KEY'),
+        'llm_model' => env('NINEROUTER_LLM_MODEL', 'glm/glm-5.1'),
+        'fetch_model' => 'fetch-combo',
     ],
 
 ];
