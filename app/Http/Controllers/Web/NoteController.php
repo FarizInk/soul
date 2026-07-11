@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Actions\Note as NoteActions;
 use App\Actions\Note\FileHelper;
 use App\Http\Controllers\Controller;
+use App\Jobs\SummarizeLinkJob;
 use App\Models\Note;
 use App\Models\Tag;
 use Illuminate\Http\Request;
@@ -129,6 +130,26 @@ class NoteController extends Controller
         (new NoteActions\UpdateNote)->execute($note, $request, $validated);
 
         return redirect()->route('notes.index')->with('success', 'Note updated successfully.');
+    }
+
+    public function summarize(Note $note): \Symfony\Component\HttpFoundation\Response
+    {
+        if (! $note->link) {
+            return redirect()->route('notes.show', $note)
+                ->with('error', 'This note has no link to summarize.');
+        }
+
+        $status = (new NoteActions\GetNoteSummarizeStatus)->execute($note);
+
+        if ($status === 'pending') {
+            return redirect()->route('notes.show', $note)
+                ->with('success', 'Summarization is already in progress.');
+        }
+
+        SummarizeLinkJob::dispatch($note->id, $note->link);
+
+        return redirect()->route('notes.show', $note)
+            ->with('success', 'Summarization started.');
     }
 
     public function destroy(Note $note): \Symfony\Component\HttpFoundation\Response
