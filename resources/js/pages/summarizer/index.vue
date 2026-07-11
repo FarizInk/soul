@@ -2,7 +2,7 @@
 import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { Sparkles, ExternalLink, Loader2, Copy, Check } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
-import AppLayout from '@/layouts/AppLayout.vue';
+import FluidAppLayout from '@/layouts/FluidAppLayout.vue';
 import summarizer from '@/routes/summarizer';
 import { type BreadcrumbItem } from '@/types';
 
@@ -27,9 +27,9 @@ const form = useForm({
     url: '',
 });
 
-// Get summary from page props using computed
+// Get summary from flash props (redirected back after POST)
 const result = computed(() => {
-    return (page.props.summary as SummaryResult | null) || null;
+    return (page.props.flash?.summary as SummaryResult | null) || null;
 });
 
 const summarize = () => {
@@ -56,191 +56,105 @@ const copyToClipboard = () => {
 <template>
     <Head title="Summarize Link" />
 
-    <AppLayout :breadcrumbs="breadcrumbs">                <!-- Header -->
-                <header
-                    class="animate-fade-in mb-6 flex flex-col gap-4 py-6 sm:flex-row sm:items-center"
-                >
-                    <div class="flex items-center gap-4">
-                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-s-lime">
-                                <Sparkles
-                                    :size="22"
-                                    class="text-s-ink"
-                                />
-                        </div>
-                        <div>
-                            <h1
-                                class="text-themed-primary text-2xl font-black tracking-tight sm:text-3xl"
-                            >
-                                Summarize Link
-                            </h1>
-                            <p
-                                class="text-themed-secondary text-sm sm:text-base"
-                            >
-                                Extract and summarize content from any URL
-                            </p>
-                        </div>
+    <FluidAppLayout :breadcrumbs="breadcrumbs">
+        <!-- Toolbar -->
+        <div class="bg-card mb-4 flex items-center justify-between rounded-lg p-3 border border-border">
+            <div>
+                <h1 class="text-ink text-lg font-bold">Summarize Link</h1>
+                <p class="text-ink-muted text-xs">Extract and summarize content from any URL</p>
+            </div>
+        </div>
+
+        <!-- Main Card -->
+        <div class="bg-card rounded-lg p-4 sm:p-6 border border-border">
+            <div class="space-y-5">
+                <!-- URL Input -->
+                <form @submit.prevent="summarize" class="space-y-2 sm:space-y-3">
+                    <label class="text-foreground text-sm font-medium">
+                        URL to Summarize <span class="text-destructive">*</span>
+                    </label>
+                    <div class="flex flex-col gap-2 sm:flex-row sm:gap-3">
+                        <input
+                            v-model="form.url"
+                            type="url"
+                            placeholder="https://example.com/article"
+                            class="bg-popover border-border text-foreground placeholder:text-muted-foreground/70 w-full flex-1 rounded-lg border px-4 py-2.5 text-sm transition-all focus:border-primary/30 focus:ring-2 focus:ring-primary/10 focus:outline-none sm:w-auto"
+                            :disabled="form.processing"
+                        />
+                        <button
+                            type="submit"
+                            :disabled="form.processing || !form.url.trim()"
+                            class="bg-primary hover:bg-primary-hover text-on-primary flex w-full shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:px-6"
+                        >
+                            <Loader2 v-if="form.processing" :size="15" class="animate-spin" />
+                            <Sparkles v-else :size="15" />
+                            <span>{{ form.processing ? 'Processing...' : 'Summarize' }}</span>
+                        </button>
                     </div>
-                </header>
+                    <p v-if="form.errors.url" class="text-destructive text-sm">
+                        {{ form.errors.url }}
+                    </p>
+                </form>
 
-                <!-- Main Card -->
-                <div
-                    class="card-themed animate-fade-in rounded-xl p-4 sm:p-6"
-                    style="--delay: 0.1s"
-                >
-                    <div class="space-y-6">
-                        <!-- URL Input -->
-                        <form
-                            @submit.prevent="summarize"
-                            class="space-y-2 sm:space-y-3"
-                        >
-                            <label
-                                class="text-themed-primary text-sm font-medium"
-                                >URL to Summarize *</label
-                            >
-                            <div
-                                class="flex flex-col gap-2 sm:flex-row sm:gap-3"
-                            >
-                                <input
-                                    v-model="form.url"
-                                    type="url"
-                                    placeholder="https://example.com/article"
-                                    class="bg-themed-input border-themed text-themed-primary placeholder:text-themed-quaternary w-full flex-1 rounded-xl border px-4 py-3 text-sm transition-all focus:border-s-lime/30 focus:ring-2 focus:ring-s-lime/10 focus:outline-none sm:w-auto"
-                                    :disabled="form.processing"
-                                />
-                                <button
-                                    type="submit"
-                                    :disabled="
-                                        form.processing || !form.url.trim()
-                                    "
-                                    class="flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white transition-all disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:px-6"
-                                >
-                                    <Loader2
-                                        v-if="form.processing"
-                                        :size="16"
-                                        class="animate-spin"
-                                    />
-                                    <Sparkles v-else :size="16" />
-                                    <span>{{
-                                        form.processing
-                                            ? 'Processing...'
-                                            : 'Summarize'
-                                    }}</span>
-                                </button>
-                            </div>
-                            <p
-                                v-if="form.errors.url"
-                                class="text-sm text-red-400"
-                            >
-                                {{ form.errors.url }}
-                            </p>
-                        </form>
-
-                        <!-- Result -->
-                        <div v-if="result && result.summary" class="space-y-4">
-                            <!-- Result Header -->
-                            <div
-                                class="bg-themed-input border-themed flex flex-col justify-between gap-3 rounded-xl border p-3 sm:flex-row sm:items-center sm:p-4"
-                            >
-                                <div
-                                    class="flex min-w-0 flex-1 items-center gap-3"
-                                >
-                                    <ExternalLink
-                                        :size="16"
-                                        class="shrink-0 text-s-lime"
-                                    />
-                                    <div class="min-w-0 flex-1">
-                                        <p
-                                            class="text-themed-primary truncate text-xs font-medium sm:text-sm"
-                                        >
-                                            {{ result.url }}
-                                        </p>
-                                        <p class="text-themed-tertiary text-xs">
-                                            {{
-                                                result.content_length?.toLocaleString()
-                                            }}
-                                            characters
-                                        </p>
-                                    </div>
-                                </div>
-                                <button
-                                    @click="copyToClipboard"
-                                    class="hover:bg-themed-hover shrink-0 rounded-lg p-2 transition-colors"
-                                    title="Copy to clipboard"
-                                >
-                                    <Check
-                                        v-if="copied"
-                                        :size="16"
-                                        class="text-green-500"
-                                    />
-                                    <Copy
-                                        v-else
-                                        :size="16"
-                                        class="text-themed-secondary"
-                                    />
-                                </button>
-                            </div>
-
-                            <!-- Summary Content -->
-                            <div
-                                class="bg-themed-input border-themed rounded-xl border p-4 sm:p-5"
-                            >
-                                <div
-                                    class="prose prose-invert text-themed-primary max-w-none text-sm"
-                                >
-                                    <div class="whitespace-pre-wrap">
-                                        {{ result.summary }}
-                                    </div>
-                                </div>
+                <!-- Result -->
+                <div v-if="result && result.summary" class="space-y-3">
+                    <!-- Result Header -->
+                    <div class="border-border bg-popover flex flex-col justify-between gap-3 rounded-lg border p-3 sm:flex-row sm:items-center">
+                        <div class="flex min-w-0 flex-1 items-center gap-3">
+                            <ExternalLink :size="15" class="text-primary shrink-0" />
+                            <div class="min-w-0 flex-1">
+                                <p class="text-foreground truncate text-xs font-medium sm:text-sm">
+                                    {{ result.url }}
+                                </p>
+                                <p class="text-muted-foreground/70 text-xs">
+                                    {{ result.content_length?.toLocaleString() }} characters
+                                </p>
                             </div>
                         </div>
-
-                        <!-- Empty State -->
-                        <div
-                            v-if="!result && !form.processing"
-                            class="py-8 text-center sm:py-12"
+                        <button
+                            @click="copyToClipboard"
+                            class="hover:bg-muted shrink-0 rounded-md p-2 transition-colors"
+                            title="Copy to clipboard"
                         >
-                            <div
-                                class="bg-themed-input border-themed mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl border sm:h-16 sm:w-16"
-                            >
-                                <Sparkles
-                                    :size="24"
-                                    class="text-themed-quaternary sm:hidden"
-                                />
-                                <Sparkles
-                                    :size="32"
-                                    class="text-themed-quaternary hidden sm:block"
-                                />
-                            </div>
-                            <h3
-                                class="text-themed-primary mb-2 text-base font-semibold sm:text-lg"
-                            >
-                                Ready to Summarize
-                            </h3>
-                            <p
-                                class="text-themed-tertiary mx-auto max-w-md text-sm"
-                            >
-                                Enter a URL above and click "Summarize" to
-                                extract and summarize the content using AI.
-                            </p>
+                            <Check v-if="copied" :size="15" class="text-success" />
+                            <Copy v-else :size="15" class="text-muted-foreground" />
+                        </button>
+                    </div>
+
+                    <!-- Summary Content -->
+                    <div class="border-l-2 border-primary bg-muted/30 rounded-r-lg p-4">
+                        <div class="prose prose-invert text-foreground max-w-none text-sm">
+                            <div class="whitespace-pre-wrap">{{ result.summary }}</div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Info Card -->
-                <div
-                    class="card-themed border-themed mt-6 rounded-xl border p-4"
-                >
-                    <h3 class="text-themed-primary mb-3 text-sm font-semibold">
-                        How it works
+                <!-- Empty State -->
+                <div v-if="!result && !form.processing" class="py-8 text-center sm:py-10">
+                    <div class="border-border bg-popover mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg border">
+                        <Sparkles :size="22" class="text-muted-foreground/70" />
+                    </div>
+                    <h3 class="text-foreground mb-1 text-base font-semibold">
+                        Ready to Summarize
                     </h3>
-                    <ol
-                        class="text-themed-secondary list-inside list-decimal space-y-2 text-sm"
-                    >
-                        <li>Enter a URL to any webpage or article</li>
-                        <li>Content is extracted using r.jina.ai</li>
-                        <li>AI (Gemini 1.5 Flash) summarizes the content</li>
-                        <li>Results are displayed instantly (not saved)</li>
-                    </ol>
+                    <p class="text-muted-foreground/70 mx-auto max-w-md text-sm">
+                        Enter a URL above and click "Summarize" to extract and summarize the content using AI.
+                    </p>
                 </div>
-        </AppLayout>
+            </div>
+        </div>
+
+        <!-- Info Card -->
+        <div class="bg-card mt-4 rounded-lg p-4 border border-border">
+            <h3 class="text-foreground mb-3 text-sm font-semibold">
+                How it works
+            </h3>
+            <ol class="text-muted-foreground list-inside list-decimal space-y-1.5 text-sm">
+                <li>Enter a URL to any webpage or article</li>
+                <li>Content is extracted via web fetch</li>
+                <li>AI summarizes the content</li>
+                <li>Results are displayed instantly (not saved)</li>
+            </ol>
+        </div>
+    </FluidAppLayout>
 </template>

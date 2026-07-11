@@ -84,11 +84,11 @@ const code = ref<string>('');
                     <Button type="submit" size="lg" class="w-full" :disabled="processing"
                         >Continue</Button
                     >
-                    <div class="text-center text-sm text-s-muted">
+                    <div class="text-center text-sm text-muted-foreground">
                         <span>or you can </span>
                         <button
                             type="button"
-                            class="text-s-lime underline underline-offset-4 transition-colors duration-300 hover:opacity-80"
+                            class="text-primary underline underline-offset-4 transition-colors duration-300 hover:opacity-80"
                             @click="() => toggleRecoveryMode(clearErrors)"
                         >
                             {{ authConfigContent.buttonText }}
@@ -116,11 +116,11 @@ const code = ref<string>('');
                         >Continue</Button
                     >
 
-                    <div class="text-center text-sm text-s-muted">
+                    <div class="text-center text-sm text-muted-foreground">
                         <span>or you can </span>
                         <button
                             type="button"
-                            class="text-s-lime underline underline-offset-4 transition-colors duration-300 hover:opacity-80"
+                            class="text-primary underline underline-offset-4 transition-colors duration-300 hover:opacity-80"
                             @click="() => toggleRecoveryMode(clearErrors)"
                         >
                             {{ authConfigContent.buttonText }}

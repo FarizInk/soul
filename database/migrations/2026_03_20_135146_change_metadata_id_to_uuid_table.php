@@ -11,6 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Skip on SQLite (test env) — raw MySQL-specific DDL is not portable.
+        if (DB::connection()->getDriverName() === 'sqlite') {
+            return;
+        }
+
         // Step 1: Create a new metadata table with UUID structure
         DB::statement('
             CREATE TABLE metadata_new (

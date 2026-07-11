@@ -13,6 +13,10 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
+// Auto-summarize notes that have a link but no link_summarize yet.
+// Backstop for notes whose initial SummarizeLinkJob failed (e.g. 9router timed out).
+Schedule::command('notes:summarize-pending')->everyFifteenMinutes()->withoutOverlapping();
+
 // Auto Backup Scheduler - define schedule without DB queries during build
 $schedule = Schedule::call(function () {
     // Disable auto backup in local environment

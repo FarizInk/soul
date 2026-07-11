@@ -15,7 +15,7 @@ class WebHomeRoute extends BaseRoute
         });
 
         $this->router->get('/', function () {
-            return Inertia::render('Home');
+            return Inertia::render('Index');
         })->name('home')->withoutMiddleware([Authenticate::class]);
     }
 }

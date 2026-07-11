@@ -21,7 +21,7 @@ defineProps<{
 
         <div
             v-if="status === 'verification-link-sent'"
-            class="mb-4 rounded-xl border border-s-lime/30 bg-s-lime/10 p-4 text-center text-sm font-medium text-s-lime"
+            class="mb-4 rounded-xl border border-primary/30 bg-primary/10 p-4 text-center text-sm font-medium text-primary"
         >
             A new verification link has been sent to the email address you
             provided during registration.
@@ -40,7 +40,7 @@ defineProps<{
             <TextLink
                 :href="logout()"
                 as="button"
-                class="mx-auto block text-sm text-s-muted hover:text-s-on-primary"
+                class="mx-auto block text-sm text-muted-foreground hover:text-primary-foreground"
             >
                 Log out
             </TextLink>

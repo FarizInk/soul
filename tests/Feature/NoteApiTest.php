@@ -76,6 +76,19 @@ test('can show single note', function () {
         ->assertJsonPath('data.name', 'Show Note');
 })->skip($skipWithoutS3, 'S3 not configured - presigned URL generation will fail');
 
+test('show note includes summarize_status field', function () {
+    // File-less note => attachPresignedUrls no-ops => no S3 needed.
+    $note = Note::factory()->create([
+        'link' => 'https://example.com',
+        'link_summarize' => null,
+    ]);
+
+    actingAs(User::factory()->create())
+        ->get(route('api.notes.show', $note))
+        ->assertOk()
+        ->assertJsonPath('data.summarize_status', 'idle');
+});
+
 test('can update note', function () {
     $user = User::factory()->create();
     $note = Note::factory()->create([

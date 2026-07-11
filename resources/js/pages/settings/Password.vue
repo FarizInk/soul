@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import AppLayout from '@/layouts/AppLayout.vue';
+import FluidAppLayout from '@/layouts/FluidAppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { edit } from '@/routes/user-password';
 import { type BreadcrumbItem } from '@/types';
@@ -27,7 +27,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbItems">
+    <FluidAppLayout :breadcrumbs="breadcrumbItems">
         <Head title="Password settings" />
 
         <h1 class="sr-only">Password Settings</h1>
@@ -124,5 +124,5 @@ const breadcrumbItems: BreadcrumbItem[] = [
                 </Form>
             </Card>
         </SettingsLayout>
-    </AppLayout>
+    </FluidAppLayout>
 </template>

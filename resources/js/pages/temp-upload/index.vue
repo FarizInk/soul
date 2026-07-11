@@ -10,7 +10,7 @@ import {
     ExternalLink,
 } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
-import AppLayout from '@/layouts/AppLayout.vue';
+import FluidAppLayout from '@/layouts/FluidAppLayout.vue';
 import tempUploadApi from '@/routes/api/temp-upload';
 import tempUpload from '@/routes/temp-upload';
 import { type BreadcrumbItem } from '@/types';
@@ -197,341 +197,194 @@ const allRecentFiles = computed(() => {
 <template>
     <Head title="Temp Upload" />
 
-    <AppLayout :breadcrumbs="breadcrumbs">                <!-- Header -->
-                <header
-                    class="animate-fade-in mb-8 flex items-center justify-between flex-wrap gap-4 py-6"
-                >
-                    <div class="flex items-center gap-4">
-                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-s-lime">
-                                <Upload :size="22" class="text-s-ink" />
-                        </div>
-                        <div>
-                            <h1
-                                class="text-themed-primary text-2xl font-black tracking-tight sm:text-3xl"
-                            >
-                                Temp Upload
-                            </h1>
-                            <p class="text-themed-secondary">
-                                Share files with auto-expiry (24 hours)
-                            </p>
-                        </div>
+    <FluidAppLayout :breadcrumbs="breadcrumbs">
+        <!-- Toolbar -->
+        <div class="bg-card mb-4 flex items-center justify-between rounded-lg p-3 border border-border">
+            <div>
+                <h1 class="text-ink text-lg font-bold">Temp Upload</h1>
+                <p class="text-ink-muted text-xs">Share files with auto-expiry (24 hours)</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <!-- Upload Section -->
+            <div class="bg-card rounded-lg p-5 border border-border">
+                <h2 class="text-foreground mb-4 flex items-center gap-2 text-base font-bold">
+                    <Upload :size="16" class="text-primary" />
+                    Upload Files
+                </h2>
+
+                <form @submit.prevent="uploadFiles" class="space-y-3">
+                    <div>
+                        <label class="text-foreground mb-2 block text-sm font-medium">
+                            Select files (max 100MB each)
+                        </label>
+                        <input
+                            id="file-input"
+                            type="file"
+                            multiple
+                            accept="*/*"
+                            class="bg-popover border-border text-foreground w-full cursor-pointer rounded-lg border px-4 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-primary/20 file:px-3 file:py-1.5 file:text-primary hover:file:bg-primary/30"
+                            @change="handleFileSelect"
+                        />
+                        <p v-if="selectedFiles.length > 0" class="text-muted-foreground mt-2 text-xs">
+                            {{ selectedFiles.length }} file{{ selectedFiles.length !== 1 ? 's' : '' }} selected
+                        </p>
                     </div>
-                </header>
 
-                <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                    <!-- Upload Section -->
-                    <div
-                        class="card-themed animate-fade-in rounded-xl p-6"
-                        style="--delay: 0.1s"
+                    <button
+                        type="submit"
+                        :disabled="isUploading || selectedFiles.length === 0"
+                        class="bg-primary hover:bg-primary-hover text-on-primary flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                        <h2
-                            class="text-themed-primary mb-4 flex items-center gap-2 text-xl font-bold"
-                        >
-                            <Upload :size="20" class="text-s-lime" />
-                            Upload Files
-                        </h2>
+                        <Loader2 v-if="isUploading" :size="15" class="animate-spin" />
+                        <Upload v-else :size="15" />
+                        <span>{{ isUploading ? 'Uploading...' : 'Upload Files' }}</span>
+                    </button>
+                </form>
 
-                        <form @submit.prevent="uploadFiles" class="space-y-4">
-                            <div>
-                                <label
-                                    class="text-themed-primary mb-2 block text-sm font-medium"
-                                >
-                                    Select files (max 100MB each)
-                                </label>
-                                <input
-                                    id="file-input"
-                                    type="file"
-                                    multiple
-                                    accept="*/*"
-                                    class="bg-themed-input border-themed text-themed-primary w-full cursor-pointer rounded-xl border px-4 py-3 file:mr-4 file:rounded-lg file:border-0 file:bg-s-lime/20 file:px-4 file:py-2 file:text-s-lime hover:file:bg-s-lime/30"
-                                    @change="handleFileSelect"
-                                />
-                                <p
-                                    v-if="selectedFiles.length > 0"
-                                    class="text-themed-secondary mt-2 text-sm"
-                                >
-                                    {{ selectedFiles.length }} file{{
-                                        selectedFiles.length !== 1 ? 's' : ''
-                                    }}
-                                    selected
+                <div v-if="uploadError" class="border-destructive/30 bg-destructive/10 mt-3 rounded-lg border p-3">
+                    <p class="text-destructive text-sm">{{ uploadError }}</p>
+                </div>
+
+                <div class="border-border bg-popover mt-4 rounded-lg border p-3">
+                    <h3 class="text-foreground mb-2 text-xs font-semibold">Info</h3>
+                    <ul class="text-muted-foreground space-y-1 text-xs">
+                        <li>• Files auto-delete after 24 hours</li>
+                        <li>• Max 10 files per upload</li>
+                        <li>• Max 100MB per file</li>
+                        <li>• Files stored in S3</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Create Shortlink Section -->
+            <div class="bg-card rounded-lg p-5 border border-border">
+                <h2 class="text-foreground mb-4 flex items-center gap-2 text-base font-bold">
+                    <LinkIcon :size="16" class="text-primary" />
+                    Create Shortlink
+                </h2>
+
+                <div v-if="allRecentFiles.length > 0" class="space-y-3">
+                    <p class="text-muted-foreground text-sm">
+                        Select files to create a shareable shortlink:
+                    </p>
+
+                    <div class="max-h-64 space-y-1.5 overflow-y-auto pr-1">
+                        <div
+                            v-for="file in allRecentFiles"
+                            :key="file.id"
+                            @click="toggleFileSelection(file.id)"
+                            class="flex cursor-pointer items-center gap-3 rounded-lg border p-2.5 transition-all"
+                            :class="
+                                selectedFileIds.includes(file.id)
+                                    ? 'border-primary/50 bg-primary/10'
+                                    : 'border-border bg-popover hover:border-primary/50'
+                            "
+                        >
+                            <div class="min-w-0 flex-1">
+                                <p class="text-foreground truncate text-sm font-medium">
+                                    {{ file.name }}
+                                </p>
+                                <p class="text-muted-foreground/70 text-xs">
+                                    {{ formatFileSize(file.size) }}
                                 </p>
                             </div>
-
-                            <button
-                                type="submit"
-                                :disabled="
-                                    isUploading || selectedFiles.length === 0
-                                "
-                                class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-semibold text-white transition-all disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                                <Loader2
-                                    v-if="isUploading"
-                                    :size="18"
-                                    class="animate-spin"
-                                />
-                                <Upload v-else :size="18" />
-                                <span>{{
-                                    isUploading
-                                        ? 'Uploading...'
-                                        : 'Upload Files'
-                                }}</span>
-                            </button>
-                        </form>
-
-                        <div
-                            v-if="uploadError"
-                            class="mt-3 rounded-lg border border-red-500/30 bg-red-500/10 p-3"
-                        >
-                            <p class="text-sm text-red-400">
-                                {{ uploadError }}
-                            </p>
-                        </div>
-
-                        <div
-                            class="bg-themed-input border-themed mt-4 rounded-xl border p-4"
-                        >
-                            <h3
-                                class="text-themed-primary mb-2 text-sm font-semibold"
-                            >
-                                Info
-                            </h3>
-                            <ul class="text-themed-secondary space-y-1 text-sm">
-                                <li>• Files auto-delete after 24 hours</li>
-                                <li>• Max 10 files per upload</li>
-                                <li>• Max 100MB per file</li>
-                                <li>• Files stored in S3</li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <!-- Create Shortlink Section -->
-                    <div
-                        class="card-themed animate-fade-in rounded-xl p-6"
-                        style="--delay: 0.2s"
-                    >
-                        <h2
-                            class="text-themed-primary mb-4 flex items-center gap-2 text-xl font-bold"
-                        >
-                            <LinkIcon :size="20" class="text-s-lime" />
-                            Create Shortlink
-                        </h2>
-
-                        <div v-if="allRecentFiles.length > 0" class="space-y-4">
-                            <p class="text-themed-secondary text-sm">
-                                Select files to create a shareable shortlink:
-                            </p>
-
-                            <div
-                                class="max-h-64 space-y-2 overflow-y-auto pr-2"
-                            >
+                            <div class="flex items-center gap-2">
+                                <span v-if="isExpired(file.expires_at)" class="text-destructive text-xs">Expired</span>
+                                <span v-else class="text-muted-foreground/70 flex items-center gap-1 text-xs">
+                                    <Clock :size="10" />
+                                    {{ formatExpiry(file.expires_at) }} left
+                                </span>
                                 <div
-                                    v-for="file in allRecentFiles"
-                                    :key="file.id"
-                                    @click="toggleFileSelection(file.id)"
-                                    class="flex cursor-pointer items-center gap-3 rounded-xl p-3 transition-all"
-                                    :class="
-                                        selectedFileIds.includes(file.id)
-                                            ? 'border border-s-lime/50 bg-s-lime/20'
-                                            : 'bg-themed-input border-themed hover:border-themed-hover border'
-                                    "
+                                    class="flex h-5 w-5 items-center justify-center rounded"
+                                    :class="selectedFileIds.includes(file.id) ? 'bg-primary' : 'border border-border'"
                                 >
-                                    <div class="min-w-0 flex-1">
-                                        <p
-                                            class="text-themed-primary truncate text-sm font-medium"
-                                        >
-                                            {{ file.name }}
-                                        </p>
-                                        <p class="text-themed-tertiary text-xs">
-                                            {{ formatFileSize(file.size) }}
-                                        </p>
-                                    </div>
-                                    <div class="flex items-center gap-2">
-                                        <span
-                                            v-if="isExpired(file.expires_at)"
-                                            class="text-xs text-red-400"
-                                            >Expired</span
-                                        >
-                                        <span
-                                            v-else
-                                            class="text-themed-tertiary flex items-center gap-1 text-xs"
-                                        >
-                                            <Clock :size="10" />
-                                            {{ formatExpiry(file.expires_at) }}
-                                            left
-                                        </span>
-                                        <div
-                                            class="flex h-5 w-5 items-center justify-center rounded"
-                                            :class="
-                                                selectedFileIds.includes(
-                                                    file.id,
-                                                )
-                                                    ? 'bg-s-lime'
-                                                    : 'border-themed border'
-                                            "
-                                        >
-                                            <Check
-                                                v-if="
-                                                    selectedFileIds.includes(
-                                                        file.id,
-                                                    )
-                                                "
-                                                :size="14"
-                                                class="text-white"
-                                            />
-                                        </div>
-                                    </div>
+                                    <Check v-if="selectedFileIds.includes(file.id)" :size="13" class="text-white" />
                                 </div>
                             </div>
-
-                            <button
-                                @click="createShortlink"
-                                :disabled="
-                                    isCreatingShortlink ||
-                                    selectedFileIds.length === 0
-                                "
-                                class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-semibold text-white transition-all disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                                <Loader2
-                                    v-if="isCreatingShortlink"
-                                    :size="18"
-                                    class="animate-spin"
-                                />
-                                <LinkIcon v-else :size="18" />
-                                <span>{{
-                                    isCreatingShortlink
-                                        ? 'Creating...'
-                                        : 'Create Shortlink'
-                                }}</span>
-                            </button>
-                        </div>
-
-                        <div v-else class="py-8 text-center">
-                            <div
-                                class="bg-themed-input border-themed mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl border"
-                            >
-                                <Upload
-                                    :size="24"
-                                    class="text-themed-quaternary"
-                                />
-                            </div>
-                            <h3
-                                class="text-themed-primary mb-2 text-base font-semibold"
-                            >
-                                No files yet
-                            </h3>
-                            <p class="text-themed-tertiary text-sm">
-                                Upload files first to create shortlinks
-                            </p>
                         </div>
                     </div>
+
+                    <button
+                        @click="createShortlink"
+                        :disabled="isCreatingShortlink || selectedFileIds.length === 0"
+                        class="bg-primary hover:bg-primary-hover text-on-primary flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        <Loader2 v-if="isCreatingShortlink" :size="15" class="animate-spin" />
+                        <LinkIcon v-else :size="15" />
+                        <span>{{ isCreatingShortlink ? 'Creating...' : 'Create Shortlink' }}</span>
+                    </button>
                 </div>
 
-                <!-- Recent Shortlinks -->
-                <div
-                    v-if="recentShortlinks.length > 0"
-                    class="animate-fade-in mt-8"
-                    style="--delay: 0.3s"
-                >
-                    <h2
-                        class="text-themed-primary mb-4 flex items-center gap-2 text-xl font-bold"
-                    >
-                        <LinkIcon :size="20" class="text-s-lime" />
-                        Recent Shortlinks
-                    </h2>
-
-                    <div class="space-y-3">
-                        <div
-                            v-for="shortlink in recentShortlinks"
-                            :key="shortlink.id"
-                            class="card-themed border-themed rounded-xl border p-4"
-                        >
-                            <div
-                                class="flex items-center justify-between flex-wrap gap-4 gap-4"
-                            >
-                                <div class="min-w-0 flex-1">
-                                    <div class="flex items-center gap-2">
-                                        <ExternalLink
-                                            :size="16"
-                                            class="shrink-0 text-s-lime"
-                                        />
-                                        <a
-                                            :href="shortlink.shortlink_url"
-                                            target="_blank"
-                                            class="truncate text-sm font-medium text-s-lime hover:underline"
-                                        >
-                                            {{ shortlink.shortlink_code }}
-                                        </a>
-                                    </div>
-                                    <p
-                                        class="text-themed-tertiary mt-1 flex items-center gap-3 text-xs"
-                                    >
-                                        <span
-                                            >{{
-                                                shortlink.file_ids.length
-                                            }}
-                                            file{{
-                                                shortlink.file_ids.length !== 1
-                                                    ? 's'
-                                                    : ''
-                                            }}</span
-                                        >
-                                        <span class="flex items-center gap-1">
-                                            <Clock :size="10" />
-                                            {{
-                                                isExpired(shortlink.expires_at)
-                                                    ? 'Expired'
-                                                    : formatExpiry(
-                                                          shortlink.expires_at,
-                                                      ) + ' left'
-                                            }}
-                                        </span>
-                                    </p>
-                                </div>
-                                <button
-                                    @click="
-                                        copyShortlinkUrl(
-                                            shortlink.shortlink_url,
-                                        )
-                                    "
-                                    class="hover:bg-themed-hover shrink-0 rounded-lg p-2 transition-colors"
-                                    title="Copy link"
-                                >
-                                    <Check
-                                        v-if="copied"
-                                        :size="16"
-                                        class="text-green-500"
-                                    />
-                                    <Copy
-                                        v-else
-                                        :size="16"
-                                        class="text-themed-secondary"
-                                    />
-                                </button>
-                            </div>
-                        </div>
+                <div v-else class="py-8 text-center">
+                    <div class="border-border bg-popover mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg border">
+                        <Upload :size="22" class="text-muted-foreground/70" />
                     </div>
-                </div>
-
-                <!-- Empty State -->
-                <div
-                    v-if="
-                        recentShortlinks.length === 0 &&
-                        allRecentFiles.length === 0
-                    "
-                    class="card-themed border-themed animate-fade-in mt-8 rounded-xl border p-8 text-center"
-                    style="--delay: 0.3s"
-                >
-                    <div
-                        class="bg-themed-input border-themed mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-xl border"
-                    >
-                        <Upload :size="32" class="text-themed-quaternary" />
-                    </div>
-                    <h3 class="text-themed-primary mb-2 text-xl font-bold">
-                        No uploads yet
-                    </h3>
-                    <p class="text-themed-tertiary">
-                        Upload files to get started with temp sharing
+                    <h3 class="text-foreground mb-1 text-sm font-semibold">No files yet</h3>
+                    <p class="text-muted-foreground/70 text-sm">
+                        Upload files first to create shortlinks
                     </p>
                 </div>
-           </AppLayout>
+            </div>
+        </div>
+
+        <!-- Recent Shortlinks -->
+        <div v-if="recentShortlinks.length > 0" class="mt-6">
+            <h2 class="text-foreground mb-3 flex items-center gap-2 text-base font-bold">
+                <LinkIcon :size="16" class="text-primary" />
+                Recent Shortlinks
+            </h2>
+
+            <div class="divide-border divide-y rounded-lg border border-border">
+                <div
+                    v-for="shortlink in recentShortlinks"
+                    :key="shortlink.id"
+                    class="tv-row group flex items-center justify-between flex-wrap gap-4 px-3 py-2.5"
+                >
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                            <ExternalLink :size="14" class="text-primary shrink-0" />
+                            <a
+                                :href="shortlink.shortlink_url"
+                                target="_blank"
+                                class="text-primary truncate text-sm font-medium hover:underline"
+                            >
+                                {{ shortlink.shortlink_code }}
+                            </a>
+                        </div>
+                        <p class="text-muted-foreground/70 mt-0.5 flex items-center gap-3 text-xs">
+                            <span>{{ shortlink.file_ids.length }} file{{ shortlink.file_ids.length !== 1 ? 's' : '' }}</span>
+                            <span class="flex items-center gap-1">
+                                <Clock :size="10" />
+                                {{ isExpired(shortlink.expires_at) ? 'Expired' : formatExpiry(shortlink.expires_at) + ' left' }}
+                            </span>
+                        </p>
+                    </div>
+                    <button
+                        @click="copyShortlinkUrl(shortlink.shortlink_url)"
+                        class="hover:bg-muted shrink-0 rounded-md p-2 transition-colors"
+                        title="Copy link"
+                    >
+                        <Check v-if="copied" :size="15" class="text-success" />
+                        <Copy v-else :size="15" class="text-muted-foreground" />
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div
+            v-if="recentShortlinks.length === 0 && allRecentFiles.length === 0"
+            class="bg-card mt-6 rounded-lg p-8 text-center border border-border"
+        >
+            <div class="border-border bg-popover mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg border">
+                <Upload :size="22" class="text-muted-foreground/70" />
+            </div>
+            <h3 class="text-foreground mb-1 text-base font-bold">No uploads yet</h3>
+            <p class="text-muted-foreground/70 text-sm">
+                Upload files to get started with temp sharing
+            </p>
+        </div>
+    </FluidAppLayout>
 </template>

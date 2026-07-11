@@ -25,7 +25,7 @@
   }
 }
 
-/* Card: snappy hover lift */
+/* Card: snappy hover lift with light elevation shadow (DESIGN.md Level 1) */
 .tv-card {
   transition:
     transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
@@ -34,7 +34,56 @@
     border-color 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .tv-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-2px);
+  box-shadow: rgba(0, 55, 112, 0.08) 0 4px 12px, rgba(0, 55, 112, 0.04) 0 1px 3px;
+}
+
+/* Live indicator dot: red pulse for real-time signals (Spotify SSE, active
+   processes). Pair with the "LIVE" word/icon — never color-only. */
+.tv-live-dot {
+  position: relative;
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: var(--destructive);
+}
+.tv-live-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--destructive);
+  animation: tv-live-pulse 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes tv-live-pulse {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+/* Dense list row: hover fill + revealed actions.
+   Actions also reveal on :focus-within so keyboard users reach them without hovering. */
+.tv-row {
+  transition: background-color 0.15s ease;
+}
+.tv-row:hover,
+.tv-row:focus-within {
+  background-color: var(--color-surface-2);
+}
+.tv-row-actions {
+  opacity: 0;
+  transform: translateX(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.tv-row:hover .tv-row-actions,
+.tv-row:focus-within .tv-row-actions {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Sidebar nav item: Twitch-style active state with glow */
+.nav-item {
+  position: relative;
 }
 
 /* Decision A: reduced-motion users get no motion at all */
@@ -47,6 +96,19 @@
     transition: none;
   }
   .tv-card:hover {
+    transform: none;
+    box-shadow: none;
+  }
+  .tv-live-dot::after {
+    animation: none;
+    opacity: 0;
+  }
+  .tv-row,
+  .tv-row-actions {
+    transition: none;
+  }
+  .tv-row-actions {
+    opacity: 1;
     transform: none;
   }
 }

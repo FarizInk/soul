@@ -2,7 +2,7 @@
 import type { DialogRootEmits, DialogRootProps } from "reka-ui"
 import { watch } from "vue"
 import { DialogRoot, useForwardPropsEmits } from "reka-ui"
-import { startLenis, stopLenis } from "@/composables/useLenis"
+import { lockScroll, unlockScroll } from "@/composables/useScrollLock"
 
 const props = defineProps<DialogRootProps>()
 const emits = defineEmits<DialogRootEmits>()
@@ -12,8 +12,8 @@ const forwarded = useForwardPropsEmits(props, emits)
 watch(
   () => props.open,
   (open) => {
-    if (open) stopLenis()
-    else startLenis()
+    if (open) lockScroll()
+    else unlockScroll()
   },
 )
 </script>

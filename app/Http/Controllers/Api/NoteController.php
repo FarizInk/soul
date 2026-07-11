@@ -86,7 +86,9 @@ class NoteController extends Controller
 
             return response()->json([
                 'success' => true,
-                'data' => $note->toArray(),
+                'data' => array_merge($note->toArray(), [
+                    'summarize_status' => (new NoteActions\GetNoteSummarizeStatus)->execute($note),
+                ]),
             ]);
         } catch (AccessDeniedHttpException $e) {
             return response()->json([

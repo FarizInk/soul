@@ -81,14 +81,14 @@ const editor = useEditor({
         Link.configure({
             openOnClick: false,
             HTMLAttributes: {
-                class: 'text-s-lime underline decoration-s-lime/40 hover:opacity-80 transition-opacity',
+                class: 'text-primary underline decoration-s-lime/40 hover:opacity-80 transition-opacity',
             },
         }),
         Placeholder.configure({ placeholder: props.placeholder }),
     ],
     editorProps: {
         attributes: {
-            class: 'tiptap-content prose max-w-none focus:outline-none min-h-[130px] px-4 py-3 text-themed-primary',
+            class: 'tiptap-content prose max-w-none focus:outline-none min-h-[130px] px-4 py-3 text-foreground',
         },
     },
     onUpdate: ({ editor }) => {
@@ -194,16 +194,16 @@ function startResize(e: MouseEvent | TouchEvent) {
 
 <template>
     <div
-        class="border-themed bg-themed-input overflow-hidden rounded-xl transition-all focus-within:border-s-lime/40 focus-within:ring-2 focus-within:ring-s-lime/10"
+        class="border-border bg-popover overflow-hidden rounded-xl transition-all focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-primary/10"
     >
         <!-- Toolbar -->
-        <div class="border-themed flex flex-wrap gap-1 border-b p-2">
+        <div class="border-border flex flex-wrap gap-1 border-b p-2">
             <button
                 type="button"
                 :disabled="disabled || !history.canUndo"
                 :class="[
                     btnBase,
-                    'text-themed-secondary hover:bg-themed-hover hover:text-themed-primary border-transparent',
+                    'text-muted-foreground hover:bg-muted hover:text-foreground border-transparent',
                 ]"
                 title="Undo"
                 aria-label="Undo"
@@ -216,7 +216,7 @@ function startResize(e: MouseEvent | TouchEvent) {
                 :disabled="disabled || !history.canRedo"
                 :class="[
                     btnBase,
-                    'text-themed-secondary hover:bg-themed-hover hover:text-themed-primary border-transparent',
+                    'text-muted-foreground hover:bg-muted hover:text-foreground border-transparent',
                 ]"
                 title="Redo"
                 aria-label="Redo"
@@ -225,7 +225,7 @@ function startResize(e: MouseEvent | TouchEvent) {
                 <Redo2 :size="16" />
             </button>
 
-            <div class="bg-themed-hover mx-1 w-px"></div>
+            <div class="bg-muted mx-1 w-px"></div>
 
             <button
                 type="button"
@@ -233,8 +233,8 @@ function startResize(e: MouseEvent | TouchEvent) {
                 :class="[
                     btnBase,
                     active.bold
-                        ? 'text-themed-primary border-s-lime/20 bg-s-lime/15'
-                        : 'text-themed-secondary hover:bg-themed-hover hover:text-themed-primary border-transparent',
+                        ? 'text-foreground border-primary/20 bg-primary/15'
+                        : 'text-muted-foreground hover:bg-muted hover:text-foreground border-transparent',
                 ]"
                 title="Bold"
                 aria-label="Bold"
@@ -249,8 +249,8 @@ function startResize(e: MouseEvent | TouchEvent) {
                 :class="[
                     btnBase,
                     active.italic
-                        ? 'text-themed-primary border-s-lime/20 bg-s-lime/15'
-                        : 'text-themed-secondary hover:bg-themed-hover hover:text-themed-primary border-transparent',
+                        ? 'text-foreground border-primary/20 bg-primary/15'
+                        : 'text-muted-foreground hover:bg-muted hover:text-foreground border-transparent',
                 ]"
                 title="Italic"
                 aria-label="Italic"
@@ -265,8 +265,8 @@ function startResize(e: MouseEvent | TouchEvent) {
                 :class="[
                     btnBase,
                     active.strike
-                        ? 'text-themed-primary border-s-lime/20 bg-s-lime/15'
-                        : 'text-themed-secondary hover:bg-themed-hover hover:text-themed-primary border-transparent',
+                        ? 'text-foreground border-primary/20 bg-primary/15'
+                        : 'text-muted-foreground hover:bg-muted hover:text-foreground border-transparent',
                 ]"
                 title="Strikethrough"
                 aria-label="Strikethrough"
@@ -281,8 +281,8 @@ function startResize(e: MouseEvent | TouchEvent) {
                 :class="[
                     btnBase,
                     active.code
-                        ? 'text-themed-primary border-s-lime/20 bg-s-lime/15'
-                        : 'text-themed-secondary hover:bg-themed-hover hover:text-themed-primary border-transparent',
+                        ? 'text-foreground border-primary/20 bg-primary/15'
+                        : 'text-muted-foreground hover:bg-muted hover:text-foreground border-transparent',
                 ]"
                 title="Inline code"
                 aria-label="Inline code"
@@ -292,7 +292,7 @@ function startResize(e: MouseEvent | TouchEvent) {
                 <Code :size="16" />
             </button>
 
-            <div class="bg-themed-hover mx-1 w-px"></div>
+            <div class="bg-muted mx-1 w-px"></div>
 
             <button
                 type="button"
@@ -300,8 +300,8 @@ function startResize(e: MouseEvent | TouchEvent) {
                 :class="[
                     btnBase,
                     active.h1
-                        ? 'text-themed-primary border-s-lime/20 bg-s-lime/15'
-                        : 'text-themed-secondary hover:bg-themed-hover hover:text-themed-primary border-transparent',
+                        ? 'text-foreground border-primary/20 bg-primary/15'
+                        : 'text-muted-foreground hover:bg-muted hover:text-foreground border-transparent',
                 ]"
                 title="Heading 1"
                 aria-label="Heading 1"
@@ -316,8 +316,8 @@ function startResize(e: MouseEvent | TouchEvent) {
                 :class="[
                     btnBase,
                     active.h2
-                        ? 'text-themed-primary border-s-lime/20 bg-s-lime/15'
-                        : 'text-themed-secondary hover:bg-themed-hover hover:text-themed-primary border-transparent',
+                        ? 'text-foreground border-primary/20 bg-primary/15'
+                        : 'text-muted-foreground hover:bg-muted hover:text-foreground border-transparent',
                 ]"
                 title="Heading 2"
                 aria-label="Heading 2"
@@ -332,8 +332,8 @@ function startResize(e: MouseEvent | TouchEvent) {
                 :class="[
                     btnBase,
                     active.h3
-                        ? 'text-themed-primary border-s-lime/20 bg-s-lime/15'
-                        : 'text-themed-secondary hover:bg-themed-hover hover:text-themed-primary border-transparent',
+                        ? 'text-foreground border-primary/20 bg-primary/15'
+                        : 'text-muted-foreground hover:bg-muted hover:text-foreground border-transparent',
                 ]"
                 title="Heading 3"
                 aria-label="Heading 3"
@@ -343,7 +343,7 @@ function startResize(e: MouseEvent | TouchEvent) {
                 <Heading3 :size="16" />
             </button>
 
-            <div class="bg-themed-hover mx-1 w-px"></div>
+            <div class="bg-muted mx-1 w-px"></div>
 
             <button
                 type="button"
@@ -351,8 +351,8 @@ function startResize(e: MouseEvent | TouchEvent) {
                 :class="[
                     btnBase,
                     active.bulletList
-                        ? 'text-themed-primary border-s-lime/20 bg-s-lime/15'
-                        : 'text-themed-secondary hover:bg-themed-hover hover:text-themed-primary border-transparent',
+                        ? 'text-foreground border-primary/20 bg-primary/15'
+                        : 'text-muted-foreground hover:bg-muted hover:text-foreground border-transparent',
                 ]"
                 title="Bullet list"
                 aria-label="Bullet list"
@@ -367,8 +367,8 @@ function startResize(e: MouseEvent | TouchEvent) {
                 :class="[
                     btnBase,
                     active.orderedList
-                        ? 'text-themed-primary border-s-lime/20 bg-s-lime/15'
-                        : 'text-themed-secondary hover:bg-themed-hover hover:text-themed-primary border-transparent',
+                        ? 'text-foreground border-primary/20 bg-primary/15'
+                        : 'text-muted-foreground hover:bg-muted hover:text-foreground border-transparent',
                 ]"
                 title="Numbered list"
                 aria-label="Numbered list"
@@ -383,8 +383,8 @@ function startResize(e: MouseEvent | TouchEvent) {
                 :class="[
                     btnBase,
                     active.blockquote
-                        ? 'text-themed-primary border-s-lime/20 bg-s-lime/15'
-                        : 'text-themed-secondary hover:bg-themed-hover hover:text-themed-primary border-transparent',
+                        ? 'text-foreground border-primary/20 bg-primary/15'
+                        : 'text-muted-foreground hover:bg-muted hover:text-foreground border-transparent',
                 ]"
                 title="Quote"
                 aria-label="Quote"
@@ -394,7 +394,7 @@ function startResize(e: MouseEvent | TouchEvent) {
                 <Quote :size="16" />
             </button>
 
-            <div class="bg-themed-hover mx-1 w-px"></div>
+            <div class="bg-muted mx-1 w-px"></div>
 
             <button
                 type="button"
@@ -402,8 +402,8 @@ function startResize(e: MouseEvent | TouchEvent) {
                 :class="[
                     btnBase,
                     active.link
-                        ? 'text-themed-primary border-s-lime/20 bg-s-lime/15'
-                        : 'text-themed-secondary hover:bg-themed-hover hover:text-themed-primary border-transparent',
+                        ? 'text-foreground border-primary/20 bg-primary/15'
+                        : 'text-muted-foreground hover:bg-muted hover:text-foreground border-transparent',
                 ]"
                 :title="active.link ? 'Remove link' : 'Add link'"
                 :aria-label="active.link ? 'Remove link' : 'Add link'"
@@ -430,7 +430,7 @@ function startResize(e: MouseEvent | TouchEvent) {
                 @touchstart="startResize"
             >
                 <span
-                    class="bg-themed-hover absolute top-1/2 left-1/2 h-1 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0 transition-opacity group-hover:opacity-100"
+                    class="bg-muted absolute top-1/2 left-1/2 h-1 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0 transition-opacity group-hover:opacity-100"
                 ></span>
             </button>
         </div>
@@ -445,7 +445,7 @@ function startResize(e: MouseEvent | TouchEvent) {
 }
 
 :deep(.ProseMirror p.is-editor-empty:first-child::before) {
-    color: var(--color-themed-quaternary);
+    color: var(--color-subdued);
     content: attr(data-placeholder);
     float: left;
     height: 0;

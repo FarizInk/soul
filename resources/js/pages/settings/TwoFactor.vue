@@ -14,7 +14,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { useTwoFactorAuth } from '@/composables/useTwoFactorAuth';
-import AppLayout from '@/layouts/AppLayout.vue';
+import FluidAppLayout from '@/layouts/FluidAppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { disable, enable, show } from '@/routes/two-factor';
 import type { BreadcrumbItem } from '@/types';
@@ -45,7 +45,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbs">
+    <FluidAppLayout :breadcrumbs="breadcrumbs">
         <Head title="Two-Factor Authentication" />
 
         <h1 class="sr-only">Two-Factor Authentication Settings</h1>
@@ -125,5 +125,5 @@ onUnmounted(() => {
                 :twoFactorEnabled="twoFactorEnabled"
             />
         </SettingsLayout>
-    </AppLayout>
+    </FluidAppLayout>
 </template>

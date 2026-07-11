@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
 import {
-    BookOpen,
     Edit,
     Trash2,
     ExternalLink,
+    Loader2,
+    RotateCcw,
     Star,
     Tag as TagIcon,
     Calendar,
@@ -19,8 +20,9 @@ import {
     Paperclip,
     Sparkles,
 } from 'lucide-vue-next';
+import { ref, onUnmounted, watch } from 'vue';
 import { Button } from '@/components/ui/button';
-import AppLayout from '@/layouts/AppLayout.vue';
+import FluidAppLayout from '@/layouts/FluidAppLayout.vue';
 import notesRoute from '@/routes/notes';
 import { type BreadcrumbItem } from '@/types';
 
@@ -49,6 +51,7 @@ const pageProps = defineProps<{
             presigned_url: string | null;
         }>;
     };
+    summarize_status: string | null;
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -88,249 +91,272 @@ const formatDate = (date: string) => {
         minute: '2-digit',
     });
 };
+
+// --- Summarize status polling ---
+let pollTimer: ReturnType<typeof setInterval> | null = null;
+const pollCount = ref(0);
+const retrying = ref(false);
+const MAX_POLLS = 180; // ~15 min at 5s
+
+const stopPolling = () => {
+    if (pollTimer !== null) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+    }
+};
+
+const startPolling = () => {
+    if (pollTimer !== null) return;
+    pollCount.value = 0;
+    pollTimer = setInterval(() => {
+        pollCount.value += 1;
+        if (pollCount.value > MAX_POLLS) {
+            stopPolling();
+            return;
+        }
+        router.reload({ only: ['note', 'summarize_status'] });
+    }, 5000);
+};
+
+watch(
+    () => [pageProps.summarize_status, pageProps.note.link_summarize] as const,
+    ([status, linkSummarize]) => {
+        if (linkSummarize) {
+            stopPolling();
+        } else if (status === 'pending') {
+            startPolling();
+        } else {
+            stopPolling();
+        }
+    },
+    { immediate: true },
+);
+
+onUnmounted(stopPolling);
+
+const retrySummarize = () => {
+    retrying.value = true;
+    router.post(notesRoute.summarize(pageProps.note.id).url, {}, {
+        onFinish: () => {
+            retrying.value = false;
+        },
+    });
+};
 </script>
 
 <template>
     <Head :title="`${pageProps.note.name} - Note`" />
 
-    <AppLayout :breadcrumbs="breadcrumbs">
-        <!-- Top bar: back + actions -->
-        <div class="flex items-center justify-between gap-4 py-6">
-            <Link
-                :href="notesRoute.index().url"
-                class="text-themed-secondary hover:text-themed-primary inline-flex items-center gap-1.5 text-sm font-medium transition-colors"
-            >
-                <ArrowLeft :size="15" />
-                Notes
-            </Link>
-
-            <div class="flex items-center gap-2">
-                <Link :href="notesRoute.edit(pageProps.note.id).url">
-                    <Button variant="outline" size="sm" class="h-8 gap-1.5">
-                        <Edit :size="14" />
-                        Edit
-                    </Button>
+    <FluidAppLayout :breadcrumbs="breadcrumbs">
+        <!-- Reading-quiet: single column, prose forward, borderless. Separation
+             via spacing + color, not hairlines. -->
+        <article class="mx-auto max-w-3xl">
+            <!-- Slim toolbar: back + actions -->
+            <div class="flex items-center justify-between gap-4 py-4">
+                <Link
+                    :href="notesRoute.index().url"
+                    class="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-sm transition-colors"
+                >
+                    <ArrowLeft :size="14" />
+                    Notes
                 </Link>
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    class="text-red-400 hover:bg-red-500/10 hover:text-red-300"
-                    @click="deleteNote"
-                >
-                    <Trash2 :size="14" />
-                    Delete
-                </Button>
-            </div>
-        </div>
 
-        <!-- Hero -->
-        <header class="animate-fade-in border-themed border-b pb-6">
-            <div class="mb-3 flex flex-wrap items-center gap-2">
-                <span
-                    class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase"
-                    :class="
-                        pageProps.note.is_public
-                            ? 'bg-s-lime/10 text-s-lime'
-                            : 'border-themed bg-themed-input text-themed-tertiary border'
-                    "
-                >
-                    <Globe v-if="pageProps.note.is_public" :size="10" />
-                    <Lock v-else :size="10" />
-                    {{ pageProps.note.is_public ? 'Public' : 'Private' }}
-                </span>
-                <span
-                    v-if="pageProps.note.is_favorite"
-                    class="inline-flex items-center gap-1 text-xs font-medium text-amber-400"
-                >
-                    <Star :size="12" class="fill-amber-400" />
-                    Favorite
-                </span>
-            </div>
-
-            <h1
-                class="text-themed-primary text-3xl font-bold tracking-tight sm:text-4xl"
-            >
-                {{ pageProps.note.name }}
-            </h1>
-
-            <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-                <div
-                    v-if="pageProps.note.tags && pageProps.note.tags.length > 0"
-                    class="flex flex-wrap items-center gap-1.5"
-                >
-                    <span
-                        v-for="tag in pageProps.note.tags"
-                        :key="tag.id"
-                        class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium"
-                        :style="{
-                            backgroundColor: tag.color + '1a',
-                            color: tag.color,
-                        }"
+                <div class="flex items-center gap-1">
+                    <Link :href="notesRoute.edit(pageProps.note.id).url">
+                        <Button variant="ghost" size="sm" class="hover:bg-muted h-8 px-2.5">
+                            <Edit :size="14" />
+                        </Button>
+                    </Link>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        class="text-destructive hover:bg-destructive/10 h-8 px-2.5"
+                        @click="deleteNote"
                     >
-                        <TagIcon :size="10" />
-                        {{ tag.name }}
+                        <Trash2 :size="14" />
+                    </Button>
+                </div>
+            </div>
+
+            <!-- Title block (no border) -->
+            <header class="pb-2">
+                <h1 class="text-ink text-2xl font-bold tracking-tight sm:text-3xl">
+                    {{ pageProps.note.name }}
+                </h1>
+
+                <!-- Meta row: visibility + favorite + tags + date -->
+                <div class="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-2">
+                    <span
+                        class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium"
+                        :class="
+                            pageProps.note.is_public
+                                ? 'bg-primary/10 text-primary'
+                                : 'bg-muted text-muted-foreground/70'
+                        "
+                    >
+                        <Globe v-if="pageProps.note.is_public" :size="9" />
+                        <Lock v-else :size="9" />
+                        {{ pageProps.note.is_public ? 'Public' : 'Private' }}
+                    </span>
+                    <Star
+                        v-if="pageProps.note.is_favorite"
+                        :size="13"
+                        class="fill-gold text-gold"
+                    />
+                    <template v-if="pageProps.note.tags && pageProps.note.tags.length > 0">
+                        <span class="text-ink-subdued">·</span>
+                        <span
+                            v-for="tag in pageProps.note.tags"
+                            :key="tag.id"
+                            class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium"
+                            :style="{ backgroundColor: tag.color + '1a', color: tag.color }"
+                        >
+                            <TagIcon :size="9" />
+                            {{ tag.name }}
+                        </span>
+                    </template>
+                    <span class="text-muted-foreground/60 ml-auto text-xs">
+                        {{ formatDate(pageProps.note.updated_at) }}
                     </span>
                 </div>
-                <span
-                    class="text-themed-quaternary ml-auto inline-flex items-center gap-1 text-xs"
-                >
-                    <Clock :size="11" />
-                    Updated {{ formatDate(pageProps.note.updated_at) }}
-                </span>
-            </div>
-        </header>
+            </header>
 
-        <!-- Body -->
-        <div class="animate-fade-in space-y-8 py-8" style="--delay: 0.1s">
-            <!-- Source link -->
-            <a
-                v-if="pageProps.note.link"
-                :href="pageProps.note.link"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="card-themed group hover:bg-themed-hover flex items-center gap-3 rounded-xl p-4 transition-colors"
-            >
-                <div
-                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-s-lime/10"
+            <!-- Body: prose-forward, no borders -->
+            <div class="prose prose-invert prose-p:text-muted-foreground/80 max-w-none py-8">
+                <!-- Source link as an elevated chip (no border) -->
+                <a
+                    v-if="pageProps.note.link"
+                    :href="pageProps.note.link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="bg-card hover:bg-muted mb-8 flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm transition-colors"
                 >
-                    <ExternalLink :size="16" class="text-s-lime" />
-                </div>
-                <div class="min-w-0 flex-1">
-                    <p
-                        class="text-themed-quaternary text-[10px] font-semibold tracking-wide uppercase"
-                    >
-                        Source
-                    </p>
-                    <p class="text-themed-primary truncate text-sm font-medium">
-                        {{ pageProps.note.link }}
-                    </p>
-                </div>
-                <ExternalLink
-                    :size="15"
-                    class="text-themed-quaternary shrink-0 transition-transform group-hover:translate-x-0.5"
-                />
-            </a>
+                    <ExternalLink :size="14" class="text-primary shrink-0" />
+                    <span class="text-muted-foreground truncate">{{ pageProps.note.link }}</span>
+                </a>
 
-            <!-- Description (reading prose, no box) -->
-            <section v-if="pageProps.note.description">
+                <!-- Description (reading prose) -->
                 <div
-                    class="prose prose-invert text-themed-primary/80 max-w-none"
+                    v-if="pageProps.note.description"
                     v-html="pageProps.note.description"
-                ></div>
-            </section>
+                />
 
-            <!-- AI Summary (tinted panel with lime accent edge) -->
-            <section
-                v-if="pageProps.note.link_summarize"
-                class="bg-themed-input rounded-xl p-5"
-                style="border-left: 3px solid #c2ef4e"
-            >
-                <div class="mb-2 flex items-center gap-1.5">
-                    <Sparkles :size="13" class="text-s-lime" />
-                    <span
-                        class="text-[11px] font-semibold tracking-wide text-s-lime uppercase"
-                        >AI Summary</span
-                    >
-                </div>
+                <!-- AI Summary (done) -->
                 <div
-                    class="prose prose-invert prose-sm text-themed-primary/70 max-w-none"
-                    v-html="pageProps.note.link_summarize"
-                ></div>
-            </section>
-
-            <!-- Files -->
-            <section
-                v-if="pageProps.note.files && pageProps.note.files.length > 0"
-            >
-                <h3
-                    class="text-themed-primary mb-3 flex items-center gap-2 text-sm font-semibold"
+                    v-if="pageProps.note.link_summarize"
+                    class="border-l-2 border-primary bg-muted/30 my-6 rounded-r-lg p-4"
                 >
-                    <Paperclip :size="14" class="text-themed-quaternary" />
-                    Attachments
-                    <span class="text-themed-quaternary font-normal"
-                        >({{ pageProps.note.files.length }})</span
-                    >
-                </h3>
-                <div class="space-y-2">
+                    <div class="mb-2 flex items-center gap-1.5">
+                        <Sparkles :size="12" class="text-primary" />
+                        <span class="text-primary text-[10px] font-semibold tracking-wide uppercase">
+                            AI Summary
+                        </span>
+                    </div>
                     <div
-                        v-for="file in pageProps.note.files"
-                        :key="file.id"
-                        class="border-themed bg-themed-input flex items-center justify-between gap-3 rounded-lg border p-3"
+                        class="prose prose-invert prose-sm text-muted-foreground/70 max-w-none"
+                        v-html="pageProps.note.link_summarize"
+                    />
+                </div>
+
+                <!-- Summarizing (pending) -->
+                <div
+                    v-else-if="pageProps.note.link && pageProps.summarize_status === 'pending'"
+                    class="border-l-2 border-primary/40 bg-muted/20 my-6 flex items-center gap-2 rounded-r-lg p-4"
+                >
+                    <Loader2 :size="14" class="text-primary animate-spin" />
+                    <span class="text-muted-foreground text-sm">Summarizing…</span>
+                </div>
+
+                <!-- Idle: not ready, retry -->
+                <div
+                    v-else-if="pageProps.note.link && pageProps.summarize_status === 'idle'"
+                    class="border-border bg-muted/20 my-6 flex items-center justify-between gap-3 rounded-lg border p-4"
+                >
+                    <div class="flex items-center gap-2">
+                        <Sparkles :size="14" class="text-muted-foreground/60" />
+                        <span class="text-muted-foreground text-sm">Summary not ready</span>
+                    </div>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        class="h-7"
+                        :disabled="retrying"
+                        @click="retrySummarize"
                     >
-                        <div class="flex min-w-0 items-center gap-3">
-                            <div
-                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-s-lime/10"
-                            >
+                        <Loader2 v-if="retrying" :size="13" class="animate-spin" />
+                        <RotateCcw v-else :size="13" />
+                        <span>Retry</span>
+                    </Button>
+                </div>
+
+                <!-- Files (no border-t, spacing + hover rows) -->
+                <div
+                    v-if="pageProps.note.files && pageProps.note.files.length > 0"
+                    class="mt-8"
+                >
+                    <h3 class="text-foreground mb-2 text-sm font-semibold">
+                        Attachments
+                        <span class="text-muted-foreground/60 font-normal">({{ pageProps.note.files.length }})</span>
+                    </h3>
+                    <div class="space-y-1">
+                        <a
+                            v-for="file in pageProps.note.files"
+                            :key="file.id"
+                            :href="file.presigned_url || '#'"
+                            :target="file.presigned_url ? '_blank' : undefined"
+                            rel="noopener noreferrer"
+                            class="hover:bg-muted flex items-center gap-3 rounded-lg p-2.5 transition-colors"
+                        >
+                            <span class="bg-muted flex size-8 shrink-0 items-center justify-center rounded-lg">
                                 <component
                                     :is="getFileIcon(file.mime_type)"
-                                    :size="16"
-                                    class="text-s-lime"
+                                    :size="14"
+                                    class="text-muted-foreground"
                                 />
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-foreground truncate text-sm">{{ file.original_name }}</p>
+                                <p class="text-muted-foreground/60 text-xs">{{ formatFileSize(file.size) }}</p>
                             </div>
-                            <div class="min-w-0">
-                                <p
-                                    class="text-themed-primary truncate text-sm font-medium"
-                                >
-                                    {{ file.original_name }}
-                                </p>
-                                <p class="text-themed-quaternary text-xs">
-                                    {{ formatFileSize(file.size) }}
-                                </p>
-                            </div>
-                        </div>
-                        <a
-                            v-if="file.presigned_url"
-                            :href="file.presigned_url"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="inline-flex shrink-0 items-center gap-1 rounded-lg p-2 text-s-lime transition-colors hover:bg-s-lime/10"
-                        >
-                            <ExternalLink :size="14" />
+                            <ExternalLink :size="13" class="text-muted-foreground/60 shrink-0" />
                         </a>
                     </div>
                 </div>
-            </section>
 
-            <!-- Empty state -->
-            <div
-                v-if="
-                    !pageProps.note.description &&
-                    !pageProps.note.link_summarize &&
-                    (!pageProps.note.files ||
-                        pageProps.note.files.length === 0) &&
-                    !pageProps.note.link
-                "
-                class="border-themed rounded-xl border border-dashed py-14 text-center"
-            >
+                <!-- Empty state -->
                 <div
-                    class="bg-themed-input mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl"
+                    v-if="
+                        !pageProps.note.description &&
+                        !pageProps.note.link_summarize &&
+                        (!pageProps.note.files ||
+                            pageProps.note.files.length === 0) &&
+                        !pageProps.note.link
+                    "
+                    class="py-16 text-center"
                 >
-                    <BookOpen :size="22" class="text-themed-quaternary" />
+                    <p class="text-muted-foreground/70 text-sm">
+                        No additional details for this note
+                    </p>
+                    <Link
+                        :href="notesRoute.edit(pageProps.note.id).url"
+                        class="mt-2 inline-block text-xs font-medium text-primary hover:underline"
+                    >
+                        Add details →
+                    </Link>
                 </div>
-                <p class="text-themed-tertiary text-sm">
-                    No additional details for this note
-                </p>
-                <Link
-                    :href="notesRoute.edit(pageProps.note.id).url"
-                    class="mt-2 inline-block text-xs font-medium text-s-lime hover:underline"
-                >
-                    Add details →
-                </Link>
             </div>
-        </div>
 
-        <!-- Footer meta -->
-        <footer
-            class="border-themed text-themed-quaternary flex flex-wrap gap-x-6 gap-y-1 border-t py-6 text-xs"
-        >
-            <span class="inline-flex items-center gap-1.5">
-                <Calendar :size="12" />
-                Created {{ formatDate(pageProps.note.created_at) }}
-            </span>
-            <span class="inline-flex items-center gap-1.5">
-                <Clock :size="12" />
-                Updated {{ formatDate(pageProps.note.updated_at) }}
-            </span>
-        </footer>
-    </AppLayout>
+            <!-- Footer meta (no border-t, just muted text) -->
+            <footer class="text-muted-foreground/50 flex flex-wrap gap-x-4 gap-y-1 py-6 text-xs">
+                <span class="inline-flex items-center gap-1">
+                    <Calendar :size="10" />
+                    Created {{ formatDate(pageProps.note.created_at) }}
+                </span>
+                <span class="inline-flex items-center gap-1">
+                    <Clock :size="10" />
+                    Updated {{ formatDate(pageProps.note.updated_at) }}
+                </span>
+            </footer>
+        </article>
+    </FluidAppLayout>
 </template>

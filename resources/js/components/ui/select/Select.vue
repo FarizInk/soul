@@ -62,15 +62,15 @@ onUnmounted(() => {
       type="button"
       :disabled="disabled"
       @click="isOpen = !isOpen"
-      class="inline-flex items-center justify-between rounded-md border border-themed bg-themed-input px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-[#533afd]/50 disabled:cursor-not-allowed disabled:opacity-50 w-[180px] text-themed-primary"
+      class="inline-flex items-center justify-between rounded-md border border-border bg-popover px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-50 w-[180px] text-foreground"
     >
       <span>{{ selectedLabel }}</span>
-      <span class="ml-2 text-themed-tertiary">▼</span>
+      <span class="ml-2 text-muted-foreground/70">▼</span>
     </button>
 
     <div
       v-if="isOpen"
-      class="absolute z-50 w-full mt-1 rounded-md border border-themed bg-themed-popover text-themed-primary shadow-lg"
+      class="absolute z-50 w-full mt-1 rounded-md border border-border bg-popover text-foreground shadow-lg"
     >
       <div class="p-1">
         <slot />

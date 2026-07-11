@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import {
-    BookOpen,
     Star,
     Globe,
     Trash2,
@@ -14,32 +13,61 @@ import {
     Eye,
     EyeOff,
     ArrowUpRight,
-    ArrowDownRight,
     HardDrive,
     Key,
-    Ghost,
-    Calendar,
-    BarChart3,
     Plus,
     PenTool,
+    BookOpen,
+    Upload,
 } from 'lucide-vue-next';
 import { computed, ref, onMounted } from 'vue';
-import AppLayout from '@/layouts/AppLayout.vue';
+import BentoCell from '@/components/BentoCell.vue';
+import FluidAppLayout from '@/layouts/FluidAppLayout.vue';
 import { dashboard } from '@/routes';
+import financeRoute from '@/routes/finance';
 import notesRoute from '@/routes/notes';
+import tagsRoute from '@/routes/tags';
+import tempUploadRoute from '@/routes/temp-upload';
 import { type BreadcrumbItem } from '@/types';
+
+const props = defineProps<{
+    finance?: {
+        total_income: number;
+        total_expense: number;
+        balance: number;
+    };
+    notesData?: {
+        chart: number[];
+        public: number;
+        favorite: number;
+        deleted: number;
+        total: number;
+    };
+    thisMonth?: {
+        transactions: number;
+        income: number;
+        expense: number;
+        income_change: number | null;
+        expense_change: number | null;
+    };
+    storage?: {
+        files: number;
+        bytes: number;
+    };
+    apiKeys?: {
+        active: number;
+        revoked: number;
+    };
+}>();
 
 const page = usePage();
 const isAdmin = computed(() => (page.props.auth?.user as any)?.is_admin === true);
 
 const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard().url,
-    },
+    { title: 'Dashboard', href: dashboard().url },
 ];
 
-// Show/hide amounts toggle
+// Show/hide amounts toggle (persisted)
 const STORAGE_KEY = 'dashboardShowAmounts';
 const showAmounts = ref(true);
 
@@ -56,7 +84,11 @@ const toggleAmounts = () => {
 onMounted(loadPreference);
 
 const formatAmount = (amount: number): string => {
-    return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
+    return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        minimumFractionDigits: 0,
+    }).format(amount);
 };
 
 const displayAmount = (amount: number | null | undefined): string => {
@@ -95,356 +127,298 @@ const chartMax = computed(() => {
     return Math.max(...data, 1);
 });
 
-// External links (admin only)
+// External links (admin only) — uniform purple tiles, no per-link gradient
 const externalLinks = computed(() => {
     if (!isAdmin.value) return [];
 
     return [
-        { title: 'Admin Panel', description: 'Filament Dashboard', icon: Settings, color: 'from-s-violet to-s-violet-deep', href: '/filament' },
-        { title: 'Scribe Docs', description: 'API Documentation', icon: FileText, color: 'from-s-lime/80 to-s-lime', href: '/docs' },
-        { title: 'Scalar Docs', description: 'Interactive API Reference', icon: Code2, color: 'from-s-violet-deep to-s-violet', href: '/scalar' },
-        { title: 'Excalidraw', description: 'Drawing & Whiteboard', icon: PenTool, color: 'from-s-violet to-s-violet-deep', href: '/excalidraw' },
+        { title: 'Admin Panel', description: 'Filament Dashboard', icon: Settings, href: '/filament' },
+        { title: 'Scribe Docs', description: 'API Documentation', icon: FileText, href: '/docs' },
+        { title: 'Scalar Docs', description: 'Interactive API Reference', icon: Code2, href: '/scalar' },
+        { title: 'Excalidraw', description: 'Drawing & Whiteboard', icon: PenTool, href: '/excalidraw' },
     ];
 });
-
-const props = defineProps<{
-    finance?: {
-        total_income: number;
-        total_expense: number;
-        balance: number;
-    };
-    notesData?: {
-        chart: number[];
-        public: number;
-        favorite: number;
-        deleted: number;
-        total: number;
-    };
-    thisMonth?: {
-        transactions: number;
-        income: number;
-        expense: number;
-        income_change: number | null;
-        expense_change: number | null;
-    };
-    storage?: {
-        files: number;
-        bytes: number;
-    };
-    apiKeys?: {
-        active: number;
-        revoked: number;
-    };
-}>();
 </script>
 
 <template>
     <Head title="Dashboard" />
 
-    <AppLayout :breadcrumbs="breadcrumbs">                <!-- Page Header -->
-                <header class="animate-fade-in mb-8 flex items-center justify-between flex-wrap gap-4 py-6">
-                    <div class="flex items-center gap-4">
-                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-s-lime">
-                            <Ghost :size="22" class="text-s-ink" />
-                        </div>
-                        <div>
-                            <h1 class="text-themed-primary text-2xl font-black tracking-tight sm:text-3xl">Dashboard</h1>
-                            <p class="text-themed-secondary text-sm">Overview of your workspace</p>
-                        </div>
+    <FluidAppLayout :breadcrumbs="breadcrumbs">
+        <!-- Quick Actions Rail -->
+        <div class="mb-6">
+            <p class="text-ink-subdued mb-2 text-xs font-bold tracking-wider uppercase">Quick Actions</p>
+            <div class="flex flex-wrap gap-2">
+                <Link
+                    :href="notesRoute.create().url"
+                    class="bg-gradient-to-r from-primary to-primary-hover hover:shadow-[0_0_20px_rgba(83,58,221,0.4)] flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-on-primary transition-all"
+                >
+                    <Plus :size="15" />
+                    New Note
+                </Link>
+                <Link
+                    :href="financeRoute.create().url"
+                    class="bg-gradient-to-r from-success/80 to-success hover:shadow-[0_0_20px_rgba(0,177,115,0.3)] flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-white transition-all"
+                >
+                    <Wallet :size="15" />
+                    Add Transaction
+                </Link>
+                <Link
+                    :href="tagsRoute.create().url"
+                    class="bg-surface-2 hover:bg-surface-3 border border-border flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-ink transition-all"
+                >
+                    <BookOpen :size="15" />
+                    New Tag
+                </Link>
+                <Link
+                    :href="tempUploadRoute.index().url"
+                    class="bg-surface-2 hover:bg-surface-3 border border-border flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-ink transition-all"
+                >
+                    <Upload :size="15" />
+                    Quick Upload
+                </Link>
+            </div>
+        </div>
+
+        <!-- Bento grid. No decorative page header — the grid IS the page.
+             Responsive: 1 col (mobile) → 2 col (md) → 4 col (lg). -->
+        <div class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
+
+            <!-- HERO: Balance + This Month (col-span-2) -->
+            <BentoCell v-if="finance" class="md:col-span-2 lg:col-span-2 p-5">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <Wallet :size="14" class="text-primary" />
+                        <span class="text-ink-muted text-xs font-medium tracking-wider uppercase">Balance</span>
                     </div>
-                </header>
-
-                <!-- Finance Summary -->
-                <div v-if="finance" class="animate-fade-in mb-8">
-                    <div class="mb-4 flex items-center justify-between flex-wrap gap-4">
-                        <div class="flex items-center gap-2">
-                            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-s-lime/10">
-                                <Wallet :size="16" class="text-s-lime" />
-                            </div>
-                            <h2 class="text-themed-primary text-base font-bold">Finance Summary</h2>
-                        </div>
-                        <button
-                            @click="toggleAmounts"
-                            class="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs transition-colors bg-themed-input border-themed border hover:bg-themed-hover"
-                            :title="showAmounts ? 'Hide amounts' : 'Show amounts'"
-                        >
-                            <Eye v-if="showAmounts" :size="14" class="text-themed-secondary" />
-                            <EyeOff v-else :size="14" class="text-themed-secondary" />
-                            <span class="hidden sm:inline text-themed-secondary">{{ showAmounts ? 'Hide' : 'Show' }}</span>
-                        </button>
-                    </div>
-
-                    <div class="grid gap-3 sm:grid-cols-3">
-                        <!-- Balance -->
-                        <div class="card-themed tv-card rounded-xl p-5">
-                            <div class="mb-2 flex items-center gap-2">
-                                <Wallet :size="14" class="text-s-violet" />
-                                <span class="text-themed-tertiary text-xs font-medium uppercase tracking-wider">Balance</span>
-                            </div>
-                            <p class="text-themed-primary text-xl font-bold tabular-nums">{{ displayAmount(finance.balance) }}</p>
-                        </div>
-
-                        <!-- Total Income -->
-                        <div class="card-themed tv-card rounded-xl p-5">
-                            <div class="mb-2 flex items-center gap-2">
-                                <TrendingUp :size="14" class="text-s-lime" />
-                                <span class="text-themed-tertiary text-xs font-medium uppercase tracking-wider">Income</span>
-                            </div>
-                            <p class="text-s-lime text-xl font-bold tabular-nums">{{ displayAmount(finance.total_income) }}</p>
-                        </div>
-
-                        <!-- Total Expense -->
-                        <div class="card-themed tv-card rounded-xl p-5">
-                            <div class="mb-2 flex items-center gap-2">
-                                <TrendingDown :size="14" class="text-s-pink" />
-                                <span class="text-themed-tertiary text-xs font-medium uppercase tracking-wider">Expense</span>
-                            </div>
-                            <p class="text-s-pink text-xl font-bold tabular-nums">{{ displayAmount(finance.total_expense) }}</p>
-                        </div>
-                    </div>
+                    <button
+                        @click="toggleAmounts"
+                        :title="showAmounts ? 'Hide amounts' : 'Show amounts'"
+                        class="bg-surface-2 hover:bg-surface-3 border border-border flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs transition-all hover:shadow-sm"
+                    >
+                        <Eye v-if="showAmounts" :size="13" class="text-ink-muted" />
+                        <EyeOff v-else :size="13" class="text-ink-muted" />
+                        <span class="text-ink-muted hidden sm:inline">{{ showAmounts ? 'Hide' : 'Show' }}</span>
+                    </button>
                 </div>
 
-                <!-- This Month Finance + Notes Chart -->
-                <div class="animate-fade-in mb-8 grid gap-4 lg:grid-cols-2" style="--delay: 0.05s">
-                    <!-- This Month's Finance -->
-                    <div v-if="thisMonth" class="card-themed rounded-xl p-6">
-                        <div class="mb-5 flex items-center justify-between flex-wrap gap-4">
-                            <div class="flex items-center gap-2">
-                                <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-s-violet/10">
-                                    <Calendar :size="16" class="text-s-violet" />
+                <p
+                    class="mt-2 font-mono text-3xl font-bold tracking-tight tabular-nums"
+                    :class="finance.balance >= 0 ? 'text-success' : 'text-danger'"
+                >
+                    {{ displayAmount(finance.balance) }}
+                </p>
+
+                <!-- This Month (compact, inside hero) -->
+                <div v-if="thisMonth" class="border-border mt-4 border-t pt-4">
+                    <div class="mb-3 flex items-center justify-between">
+                        <span class="text-ink text-xs font-semibold tracking-wider uppercase">This Month</span>
+                        <span class="text-ink-muted font-mono text-xs tabular-nums">
+                            {{ thisMonth.transactions }} transactions
+                        </span>
+                    </div>
+
+                    <div class="space-y-3">
+                        <!-- Income -->
+                        <div>
+                            <div class="mb-1.5 flex items-center justify-between gap-3">
+                                <span class="text-ink-muted text-sm">Income</span>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-success font-mono text-sm font-semibold tabular-nums">{{ displayAmount(thisMonth.income) }}</span>
+                                    <span
+                                        v-if="thisMonth.income_change !== null"
+                                        class="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-mono text-xs font-medium tabular-nums"
+                                        :class="thisMonth.income_change >= 0 ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'"
+                                    >
+                                        <TrendingUp v-if="thisMonth.income_change >= 0" :size="10" />
+                                        <TrendingDown v-else :size="10" />
+                                        {{ formatChange(thisMonth.income_change) }}
+                                    </span>
                                 </div>
-                                <h2 class="text-themed-primary text-base font-bold">This Month</h2>
                             </div>
-                            <span class="text-themed-tertiary text-xs">
-                                {{ thisMonth.transactions }} transaction{{ thisMonth.transactions !== 1 ? 's' : '' }}
+                            <div class="bg-surface-2 h-1.5 overflow-hidden rounded-full">
+                                <div
+                                    class="bg-success h-full rounded-full transition-all duration-700"
+                                    :style="{ width: Math.min((thisMonth.income / Math.max(thisMonth.income + thisMonth.expense, 1)) * 100, 100) + '%' }"
+                                />
+                            </div>
+                        </div>
+
+                        <!-- Expense -->
+                        <div>
+                            <div class="mb-1.5 flex items-center justify-between gap-3">
+                                <span class="text-ink-muted text-sm">Expense</span>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-danger font-mono text-sm font-semibold tabular-nums">{{ displayAmount(thisMonth.expense) }}</span>
+                                    <span
+                                        v-if="thisMonth.expense_change !== null"
+                                        class="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-mono text-xs font-medium tabular-nums"
+                                        :class="thisMonth.expense_change <= 0 ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'"
+                                    >
+                                        <TrendingDown v-if="thisMonth.expense_change <= 0" :size="10" />
+                                        <TrendingUp v-else :size="10" />
+                                        {{ formatChange(thisMonth.expense_change) }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="bg-surface-2 h-1.5 overflow-hidden rounded-full">
+                                <div
+                                    class="bg-danger h-full rounded-full transition-all duration-700"
+                                    :style="{ width: Math.min((thisMonth.expense / Math.max(thisMonth.income + thisMonth.expense, 1)) * 100, 100) + '%' }"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border-border mt-3 border-t pt-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-ink-muted text-xs">Net</span>
+                            <span
+                                class="font-mono text-sm font-bold tabular-nums"
+                                :class="(thisMonth.income - thisMonth.expense) >= 0 ? 'text-success' : 'text-danger'"
+                            >
+                                {{ displayAmount(thisMonth.income - thisMonth.expense) }}
                             </span>
                         </div>
-
-                        <div class="space-y-4">
-                            <!-- Monthly Income -->
-                            <div>
-                                <div class="mb-1.5 flex items-center justify-between flex-wrap gap-4">
-                                    <span class="text-themed-secondary text-sm">Income</span>
-                                    <div class="flex items-center gap-2">
-                                        <span class="text-s-lime text-sm font-semibold tabular-nums">{{ displayAmount(thisMonth.income) }}</span>
-                                        <span
-                                            v-if="thisMonth.income_change !== null"
-                                            class="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-medium"
-                                            :class="thisMonth.income_change >= 0 ? 'bg-s-lime/10 text-s-lime' : 'bg-s-pink/10 text-s-pink'"
-                                        >
-                                            <TrendingUp v-if="thisMonth.income_change >= 0" :size="10" />
-                                            <TrendingDown v-else :size="10" />
-                                            {{ formatChange(thisMonth.income_change) }}
-                                        </span>
-                                    </div>
-                                </div>
-                                <div class="h-2 overflow-hidden rounded-full bg-themed-input">
-                                    <div
-                                        class="h-full rounded-full bg-gradient-to-r from-s-lime/70 to-s-lime transition-all duration-700"
-                                        :style="{ width: Math.min((thisMonth.income / Math.max(thisMonth.income + thisMonth.expense, 1)) * 100, 100) + '%' }"
-                                    />
-                                </div>
-                            </div>
-
-                            <!-- Monthly Expense -->
-                            <div>
-                                <div class="mb-1.5 flex items-center justify-between flex-wrap gap-4">
-                                    <span class="text-themed-secondary text-sm">Expense</span>
-                                    <div class="flex items-center gap-2">
-                                        <span class="text-s-pink text-sm font-semibold tabular-nums">{{ displayAmount(thisMonth.expense) }}</span>
-                                        <span
-                                            v-if="thisMonth.expense_change !== null"
-                                            class="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-medium"
-                                            :class="thisMonth.expense_change <= 0 ? 'bg-s-lime/10 text-s-lime' : 'bg-s-pink/10 text-s-pink'"
-                                        >
-                                            <TrendingDown v-if="thisMonth.expense_change <= 0" :size="10" />
-                                            <TrendingUp v-else :size="10" />
-                                            {{ formatChange(thisMonth.expense_change) }}
-                                        </span>
-                                    </div>
-                                </div>
-                                <div class="h-2 overflow-hidden rounded-full bg-themed-input">
-                                    <div
-                                        class="h-full rounded-full bg-gradient-to-r from-s-pink/70 to-s-pink transition-all duration-700"
-                                        :style="{ width: Math.min((thisMonth.expense / Math.max(thisMonth.income + thisMonth.expense, 1)) * 100, 100) + '%' }"
-                                    />
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="mt-4 border-t border-themed pt-4">
-                            <div class="flex items-center justify-between flex-wrap gap-4">
-                                <span class="text-themed-tertiary text-xs">Net this month</span>
-                                <span
-                                    class="text-sm font-bold"
-                                    :class="(thisMonth.income - thisMonth.expense) >= 0 ? 'text-s-lime' : 'text-s-pink'"
-                                >
-                                    {{ displayAmount(thisMonth.income - thisMonth.expense) }}
-                                </span>
-                            </div>
-                        </div>
                     </div>
+                </div>
+            </BentoCell>
 
-                    <!-- Notes Activity Chart -->
-                    <div class="card-themed rounded-xl p-6">
-                        <div class="mb-5 flex items-center justify-between flex-wrap gap-4">
-                            <div class="flex items-center gap-2">
-                                <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-s-violet/10">
-                                    <BarChart3 :size="16" class="text-s-violet" />
-                                </div>
-                                <h2 class="text-themed-primary text-base font-bold">Notes Activity</h2>
-                            </div>
-                            <span class="text-themed-tertiary text-xs">Last 7 days</span>
-                        </div>
+            <!-- NOTES ACTIVITY: 7-day bar chart (col-span-2) -->
+            <BentoCell class="md:col-span-2 lg:col-span-2 p-5">
+                <div class="mb-4 flex items-center justify-between">
+                    <span class="text-ink text-xs font-semibold tracking-wider uppercase">Notes Activity</span>
+                    <span class="text-ink-muted text-xs">Last 7 days</span>
+                </div>
 
-                        <!-- Bar Chart -->
-                        <div class="flex h-36 items-end justify-between gap-2">
+                <div class="flex h-32 items-end justify-between gap-1.5">
+                    <div
+                        v-for="(count, index) in (notesData?.chart ?? [0,0,0,0,0,0,0])"
+                        :key="index"
+                        class="group flex flex-1 flex-col items-center gap-1"
+                    >
+                        <div class="bg-surface-2 relative w-full overflow-hidden rounded-t-sm" style="height: 100px">
                             <div
-                                v-for="(count, index) in (notesData?.chart ?? [0,0,0,0,0,0,0])"
-                                :key="index"
-                                class="flex flex-1 flex-col items-center gap-1"
-                            >
-                                <div class="relative w-full overflow-hidden rounded-t-md bg-themed-input" style="height: 120px">
-                                    <div
-                                        class="absolute bottom-0 w-full rounded-t-md bg-gradient-to-t from-s-violet-deep to-s-violet transition-all duration-500"
-                                        :style="{ height: (count / chartMax) * 100 + '%' }"
-                                    />
-                                </div>
-                                <span class="text-themed-tertiary text-[10px]">{{ chartLabels[index] }}</span>
-                            </div>
+                                class="bg-gradient-to-t from-primary-pressed to-primary absolute bottom-0 w-full rounded-t-sm transition-all duration-500 group-hover:from-primary-hover group-hover:to-primary"
+                                :style="{ height: (count / chartMax) * 100 + '%' }"
+                            />
                         </div>
+                        <span class="text-ink-muted text-[10px]">{{ chartLabels[index] }}</span>
+                    </div>
+                </div>
+            </BentoCell>
+
+            <!-- NOTES BREAKDOWN (col-span-2): stat chips + New Note -->
+            <BentoCell class="md:col-span-2 lg:col-span-2 p-5">
+                <div class="mb-3 flex items-center justify-between">
+                    <span class="text-ink text-xs font-semibold tracking-wider uppercase">Notes</span>
+                    <Link
+                        :href="notesRoute.index().url"
+                        class="text-primary hover:text-primary-hover flex items-center gap-1 text-xs font-medium transition-colors"
+                    >
+                        View all
+                        <ArrowUpRight :size="12" />
+                    </Link>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-surface-2 rounded-md p-2.5">
+                        <p class="text-ink-muted text-[10px] tracking-wider uppercase">Total</p>
+                        <p class="text-ink font-mono text-xl font-bold tabular-nums">{{ notesData?.total ?? 0 }}</p>
+                    </div>
+                    <div class="bg-surface-2 rounded-md p-2.5">
+                        <div class="text-ink-muted mb-0.5 flex items-center gap-1 text-[10px] tracking-wider uppercase">
+                            <Star :size="9" class="text-channel-points" />
+                            Favorites
+                        </div>
+                        <p class="text-channel-points font-mono text-xl font-bold tabular-nums">{{ notesData?.favorite ?? 0 }}</p>
+                    </div>
+                    <div class="bg-surface-2 rounded-md p-2.5">
+                        <div class="text-ink-muted mb-0.5 flex items-center gap-1 text-[10px] tracking-wider uppercase">
+                            <Globe :size="9" class="text-primary" />
+                            Public
+                        </div>
+                        <p class="text-ink font-mono text-xl font-bold tabular-nums">{{ notesData?.public ?? 0 }}</p>
+                    </div>
+                    <div class="bg-surface-2 rounded-md p-2.5">
+                        <div class="text-ink-muted mb-0.5 flex items-center gap-1 text-[10px] tracking-wider uppercase">
+                            <Trash2 :size="9" class="text-ink-subdued" />
+                            Trashed
+                        </div>
+                        <p class="text-ink font-mono text-xl font-bold tabular-nums">{{ notesData?.deleted ?? 0 }}</p>
                     </div>
                 </div>
 
-                <!-- Notes Stats + Storage & API Keys -->
-                <div class="animate-fade-in mb-8 grid gap-4 lg:grid-cols-2" style="--delay: 0.1s">
-                    <!-- Notes Breakdown -->
-                    <div class="card-themed rounded-xl p-6">
-                        <div class="mb-4 flex items-center justify-between flex-wrap gap-4">
-                            <div class="flex items-center gap-2">
-                                <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-s-violet/10">
-                                    <BookOpen :size="16" class="text-s-violet" />
-                                </div>
-                                <h2 class="text-themed-primary text-base font-bold">Notes</h2>
-                            </div>
-                            <Link
-                                :href="notesRoute.index().url"
-                                class="flex items-center gap-1 text-xs font-medium text-s-lime transition-colors hover:text-s-lime/80"
-                            >
-                                View All
-                                <ArrowUpRight :size="12" />
-                            </Link>
-                        </div>
+                <Link
+                    :href="notesRoute.create().url"
+                    class="bg-gradient-to-r from-primary to-primary-hover hover:shadow-[0_0_20px_rgba(83,58,221,0.3)] mt-3 flex w-full items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold text-on-primary transition-all"
+                >
+                    <Plus :size="15" />
+                    New Note
+                </Link>
+            </BentoCell>
 
-                        <div class="grid grid-cols-2 gap-3">
-                            <div class="rounded-xl bg-themed-input p-3">
-                                <p class="text-themed-tertiary text-xs">Total</p>
-                                <p class="text-themed-primary text-2xl font-bold">{{ notesData?.total ?? 0 }}</p>
-                            </div>
-                            <div class="rounded-xl bg-themed-input p-3">
-                                <div class="mb-0.5 flex items-center gap-1">
-                                    <Star :size="10" class="text-s-lime" />
-                                    <p class="text-themed-tertiary text-xs">Favorites</p>
-                                </div>
-                                <p class="text-themed-primary text-2xl font-bold">{{ notesData?.favorite ?? 0 }}</p>
-                            </div>
-                            <div class="rounded-xl bg-themed-input p-3">
-                                <div class="mb-0.5 flex items-center gap-1">
-                                    <Globe :size="10" class="text-s-violet" />
-                                    <p class="text-themed-tertiary text-xs">Public</p>
-                                </div>
-                                <p class="text-themed-primary text-2xl font-bold">{{ notesData?.public ?? 0 }}</p>
-                            </div>
-                            <div class="rounded-xl bg-themed-input p-3">
-                                <div class="mb-0.5 flex items-center gap-1">
-                                    <Trash2 :size="10" class="text-s-pink" />
-                                    <p class="text-themed-tertiary text-xs">Trashed</p>
-                                </div>
-                                <p class="text-themed-primary text-2xl font-bold">{{ notesData?.deleted ?? 0 }}</p>
-                            </div>
-                        </div>
-
-                        <Link
-                            :href="notesRoute.create().url"
-                            class="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-all duration-300"
-                        >
-                            <Plus :size="16" />
-                            New Note
-                        </Link>
+            <!-- STORAGE (col-span-1) -->
+            <BentoCell v-if="storage" class="p-5">
+                <div class="mb-3 flex items-center gap-2">
+                    <HardDrive :size="14" class="text-primary" />
+                    <span class="text-ink text-xs font-semibold tracking-wider uppercase">Storage</span>
+                </div>
+                <div class="space-y-2">
+                    <div class="flex items-baseline justify-between">
+                        <span class="text-ink-muted text-xs">Files</span>
+                        <span class="text-ink font-mono text-lg font-bold tabular-nums">{{ storage.files }}</span>
                     </div>
-
-                    <!-- Storage & API Keys -->
-                    <div class="space-y-4">
-                        <!-- Storage -->
-                        <div v-if="storage" class="card-themed rounded-xl p-6">
-                            <div class="mb-3 flex items-center gap-2">
-                                <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-s-violet/10">
-                                    <HardDrive :size="16" class="text-s-violet" />
-                                </div>
-                                <h2 class="text-themed-primary text-base font-bold">Storage</h2>
-                            </div>
-                            <div class="grid grid-cols-2 gap-3">
-                                <div class="rounded-xl bg-themed-input p-3">
-                                    <p class="text-themed-tertiary text-xs">Files</p>
-                                    <p class="text-themed-primary text-xl font-bold">{{ storage.files }}</p>
-                                </div>
-                                <div class="rounded-xl bg-themed-input p-3">
-                                    <p class="text-themed-tertiary text-xs">Used</p>
-                                    <p class="text-themed-primary text-xl font-bold">{{ formatBytes(storage.bytes) }}</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- API Keys -->
-                        <div v-if="apiKeys" class="card-themed rounded-xl p-6">
-                            <div class="mb-3 flex items-center gap-2">
-                                <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-s-violet/10">
-                                    <Key :size="16" class="text-s-violet" />
-                                </div>
-                                <h2 class="text-themed-primary text-base font-bold">API Keys</h2>
-                            </div>
-                            <div class="grid grid-cols-2 gap-3">
-                                <div class="rounded-xl bg-themed-input p-3">
-                                    <p class="text-themed-tertiary text-xs">Active</p>
-                                    <p class="text-s-lime text-xl font-bold">{{ apiKeys.active }}</p>
-                                </div>
-                                <div class="rounded-xl bg-themed-input p-3">
-                                    <p class="text-themed-tertiary text-xs">Revoked</p>
-                                    <p class="text-s-pink text-xl font-bold">{{ apiKeys.revoked }}</p>
-                                </div>
-                            </div>
-                        </div>
+                    <div class="flex items-baseline justify-between">
+                        <span class="text-ink-muted text-xs">Used</span>
+                        <span class="text-ink font-mono text-lg font-bold tabular-nums">{{ formatBytes(storage.bytes) }}</span>
                     </div>
                 </div>
+            </BentoCell>
 
-                <!-- Admin External Links -->
-                <div v-if="externalLinks.length > 0" class="animate-fade-in" style="--delay: 0.15s">
-                    <div class="mb-4 flex items-center gap-2">
-                        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-s-violet/10">
-                            <Settings :size="16" class="text-s-violet" />
-                        </div>
-                        <h2 class="text-themed-primary text-base font-bold">Quick Links</h2>
+            <!-- API KEYS (col-span-1) -->
+            <BentoCell v-if="apiKeys" class="p-5">
+                <div class="mb-3 flex items-center gap-2">
+                    <Key :size="14" class="text-primary" />
+                    <span class="text-ink text-xs font-semibold tracking-wider uppercase">API Keys</span>
+                </div>
+                <div class="space-y-2">
+                    <div class="flex items-baseline justify-between">
+                        <span class="text-ink-muted text-xs">Active</span>
+                        <span class="text-success font-mono text-lg font-bold tabular-nums">{{ apiKeys.active }}</span>
                     </div>
-                    <div class="grid gap-3 sm:grid-cols-3">
-                        <a
-                            v-for="link in externalLinks"
-                            :key="link.title"
-                            :href="link.href"
-                            target="_blank"
-                            class="card-themed group flex items-center gap-4 rounded-xl p-4 transition-all duration-200"
-                        >
-                            <div
-                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br"
-                                :class="link.color"
-                            >
-                                <component :is="link.icon" :size="18" class="text-white" />
-                            </div>
-                            <div class="min-w-0 flex-1">
-                                <p class="text-themed-primary text-sm font-semibold">{{ link.title }}</p>
-                                <p class="text-themed-tertiary text-xs">{{ link.description }}</p>
-                            </div>
-                        </a>
+                    <div class="flex items-baseline justify-between">
+                        <span class="text-ink-muted text-xs">Revoked</span>
+                        <span class="text-danger font-mono text-lg font-bold tabular-nums">{{ apiKeys.revoked }}</span>
                     </div>
                 </div>
-        </AppLayout>
+            </BentoCell>
+
+            <!-- QUICK LINKS (admin, full-width row; interactive → tv-card) -->
+            <div v-if="externalLinks.length > 0" class="md:col-span-2 lg:col-span-4">
+                <div class="mb-2 flex items-center gap-2">
+                    <Settings :size="14" class="text-primary" />
+                    <span class="text-ink text-xs font-semibold tracking-wider uppercase">Quick Links</span>
+                </div>
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    <a
+                        v-for="link in externalLinks"
+                        :key="link.title"
+                        :href="link.href"
+                        target="_blank"
+                        class="tv-card border-border bg-surface-1 hover:bg-surface-2 group flex items-center gap-3 rounded-lg border p-3 transition-all"
+                    >
+                        <div class="bg-primary/10 group-hover:bg-primary/20 flex h-9 w-9 shrink-0 items-center justify-center rounded-md transition-colors">
+                            <component :is="link.icon" :size="16" class="text-primary" />
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-ink truncate text-sm font-semibold">{{ link.title }}</p>
+                            <p class="text-ink-muted truncate text-xs">{{ link.description }}</p>
+                        </div>
+                        <ArrowUpRight :size="14" class="text-ink-muted group-hover:text-primary shrink-0 transition-colors" />
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </FluidAppLayout>
 </template>

@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Jobs\SummarizeLinkJob;
+use App\Models\Note;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
+
+class SummarizePendingNotes extends Command
+{
+    /**
+     * The name and signature of the console command.
+     *
+     * @var string
+     */
+    protected $signature = 'notes:summarize-pending';
+
+    /**
+     * The console command description.
+     *
+     * @var string
+     */
+    protected $description = 'Dispatch SummarizeLinkJob for notes that have a link but no link_summarize (backstop for failed/missed summarization)';
+
+    /**
+     * Execute the console command.
+     */
+    public function handle(): int
+    {
+        $notes = Note::whereNotNull('link')
+            ->where('link', '!=', '')
+            ->whereNull('link_summarize')
+            ->orderBy('created_at')
+            ->get(['id', 'link', 'name']);
+
+        if ($notes->isEmpty()) {
+            $this->info('No pending notes to summarize.');
+
+            return Command::SUCCESS;
+        }
+
+        $dispatched = 0;
+        $skipped = 0;
+
+        foreach ($notes as $note) {
+            // Skip if a SummarizeLinkJob is already queued for this note
+            $alreadyQueued = DB::table('jobs')
+                ->where('payload', 'like', '%SummarizeLinkJob%')
+                ->where('payload', 'like', '%'.$note->id.'%')
+                ->exists();
+
+            if ($alreadyQueued) {
+                $skipped++;
+
+                continue;
+            }
+
+            SummarizeLinkJob::dispatch($note->id, $note->link);
+            $dispatched++;
+
+            $this->line("Dispatched: <comment>{$note->name}</comment> ({$note->link})");
+        }
+
+        $this->newLine();
+        $this->info("Done. Dispatched: {$dispatched}, skipped (already queued): {$skipped}.");
+
+        return Command::SUCCESS;
+    }
+}

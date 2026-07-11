@@ -11,7 +11,7 @@ defineProps<{
 
 <template>
     <div
-        class="flex min-h-svh flex-col items-center justify-center gap-6 bg-s-canvas-dark p-6 md:p-10"
+        class="bg-canvas-soft flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10"
     >
         <div class="w-full max-w-sm">
             <div class="flex flex-col gap-8">
@@ -22,21 +22,21 @@ defineProps<{
                         class="group flex flex-col items-center gap-3"
                     >
                         <div
-                            class="flex h-12 w-12 items-center justify-center rounded-lg bg-s-lime transition-transform duration-300 group-hover:scale-110"
+                            class="flex h-12 w-12 items-center justify-center rounded-lg bg-primary transition-transform duration-300 group-hover:scale-110"
                         >
-                            <Ghost :size="24" class="text-s-ink" />
+                            <Ghost :size="24" class="text-primary-foreground" />
                         </div>
                     </Link>
                     <div class="space-y-1.5 text-center">
-                        <h1 class="text-s-on-primary text-xl font-bold tracking-tight">{{ title }}</h1>
-                        <p class="text-s-muted text-sm">
+                        <h1 class="text-ink text-xl font-semibold tracking-tight">{{ title }}</h1>
+                        <p class="text-muted-foreground text-sm">
                             {{ description }}
                         </p>
                     </div>
                 </div>
 
                 <!-- Form Content -->
-                <div class="card-themed p-6">
+                <div class="bg-card rounded-lg border border-border p-6 shadow-sm">
                     <slot />
                 </div>
             </div>

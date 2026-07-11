@@ -26,7 +26,7 @@ defineProps<{
 
         <div
             v-if="status"
-            class="mb-4 rounded-xl border border-s-lime/30 bg-s-lime/10 p-4 text-center text-sm font-medium text-s-lime"
+            class="mb-4 rounded-xl border border-primary/30 bg-primary/10 p-4 text-center text-sm font-medium text-primary"
         >
             {{ status }}
         </div>
@@ -39,11 +39,11 @@ defineProps<{
             <div class="grid gap-6">
                 <div class="grid gap-2">
                     <div class="flex items-center justify-between">
-                        <Label for="email" class="text-s-on-primary">Email address</Label>
+                        <Label for="email" class="text-primary-foreground">Email address</Label>
                         <TextLink
                             v-if="canResetPassword"
                             :href="request()"
-                            class="text-sm text-s-lime hover:opacity-80"
+                            class="text-sm text-primary hover:opacity-80"
                         >
                             Forgot password?
                         </TextLink>
@@ -62,7 +62,7 @@ defineProps<{
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="password" class="text-s-on-primary">Password</Label>
+                    <Label for="password" class="text-primary-foreground">Password</Label>
                     <Input
                         id="password"
                         type="password"
@@ -77,7 +77,7 @@ defineProps<{
 
                 <div class="flex items-center gap-3">
                     <Checkbox id="remember" name="remember" :tabindex="3" />
-                    <Label for="remember" class="text-sm text-s-muted">Remember me</Label>
+                    <Label for="remember" class="text-sm text-muted-foreground">Remember me</Label>
                 </div>
 
                 <Button

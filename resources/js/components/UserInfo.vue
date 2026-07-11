@@ -40,12 +40,12 @@ const displayEmail = computed(() => props.user?.email || '');
     </Avatar>
 
     <div class="grid flex-1 text-left text-sm leading-tight">
-        <span class="text-themed-primary truncate font-medium">{{
+        <span class="text-foreground truncate font-medium">{{
             displayName
         }}</span>
         <span
             v-if="showEmail && displayEmail"
-            class="text-themed-tertiary truncate text-xs"
+            class="text-muted-foreground/70 truncate text-xs"
             >{{ displayEmail }}</span
         >
     </div>

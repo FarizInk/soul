@@ -13,10 +13,10 @@ const toggle = (value: boolean) => {
 </script>
 
 <template>
-    <div class="flex items-center justify-between gap-4 rounded-lg border border-themed bg-themed-input p-4">
+    <div class="flex items-center justify-between gap-4 rounded-lg border border-border bg-popover p-4">
         <div class="space-y-1">
-            <p class="text-sm font-medium text-themed-primary">Performance Mode</p>
-            <p class="text-xs text-themed-tertiary">
+            <p class="text-sm font-medium text-foreground">Performance Mode</p>
+            <p class="text-xs text-muted-foreground/70">
                 Reduce animations and blur effects for lower CPU usage. Recommended for Firefox.
             </p>
         </div>

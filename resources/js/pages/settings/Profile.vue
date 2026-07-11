@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import AppLayout from '@/layouts/AppLayout.vue';
+import FluidAppLayout from '@/layouts/FluidAppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { edit } from '@/routes/profile';
 import { send } from '@/routes/verification';
@@ -39,7 +39,7 @@ const user = page.props.auth.user;
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbItems">
+    <FluidAppLayout :breadcrumbs="breadcrumbItems">
         <Head title="Profile settings" />
 
         <h1 class="sr-only">Profile Settings</h1>
@@ -94,7 +94,7 @@ const user = page.props.auth.user;
                                 <Link
                                     :href="send()"
                                     as="button"
-                                    class="text-themed-primary underline underline-offset-4 transition-colors hover:text-themed-secondary"
+                                    class="text-foreground underline underline-offset-4 transition-colors hover:text-muted-foreground"
                                 >
                                     Click here to resend the verification
                                     email.
@@ -138,5 +138,5 @@ const user = page.props.auth.user;
 
             <DeleteUser />
         </SettingsLayout>
-    </AppLayout>
+    </FluidAppLayout>
 </template>

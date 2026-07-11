@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Actions\Note as NoteActions;
 use App\Actions\Note\FileHelper;
 use App\Http\Controllers\Controller;
+use App\Jobs\SummarizeLinkJob;
 use App\Models\Note;
 use App\Models\Tag;
-use App\Models\TaggableRelation;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -82,35 +82,13 @@ class NoteController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'link' => ['nullable', 'url', 'max:2048'],
             'description' => ['nullable', 'string', 'max:10000'],
-            'is_public' => ['boolean'],
-            'is_favorite' => ['boolean'],
-            'tag_ids' => ['array', 'array'],
+            'is_public' => ['nullable', 'boolean'],
+            'is_favorite' => ['nullable', 'boolean'],
+            'tag_ids' => ['nullable', 'array'],
+            'tag_ids.*' => ['string'],
         ]);
 
-        $note = Note::query()->create([
-            'id' => Str::uuid()->toString(),
-            'name' => $validated['name'],
-            'link' => $validated['link'],
-            'description' => $validated['description'],
-            'is_public' => $validated['is_public'] ?? false,
-            'is_favorite' => $validated['is_favorite'] ?? false,
-        ]);
-
-        // Handle tags with manual sync
-        if ($request->has('tag_ids')) {
-            TaggableRelation::where('related_type', 'note')
-                ->where('related_id', $note->id)
-                ->delete();
-
-            foreach ($validated['tag_ids'] as $tagId) {
-                TaggableRelation::create([
-                    'tag_id' => $tagId,
-                    'related_type' => 'note',
-                    'related_id' => $note->id,
-                    'created_at' => now(),
-                ]);
-            }
-        }
+        (new NoteActions\CreateNote)->execute($request, $validated);
 
         return redirect()->route('notes.index')->with('success', 'Note created successfully.');
     }
@@ -122,6 +100,7 @@ class NoteController extends Controller
 
         return Inertia::render('notes/show', [
             'note' => $note,
+            'summarize_status' => (new NoteActions\GetNoteSummarizeStatus)->execute($note),
         ]);
     }
 
@@ -139,39 +118,38 @@ class NoteController extends Controller
     public function update(Request $request, Note $note): \Symfony\Component\HttpFoundation\Response
     {
         $validated = $request->validate([
-            'name' => ['string', 'max:255'],
+            'name' => ['nullable', 'string', 'max:255'],
             'link' => ['nullable', 'url', 'max:2048'],
             'description' => ['nullable', 'string', 'max:10000'],
-            'is_public' => ['boolean'],
-            'is_favorite' => ['boolean'],
-            'tag_ids' => ['array', 'array'],
+            'is_public' => ['nullable', 'boolean'],
+            'is_favorite' => ['nullable', 'boolean'],
+            'tag_ids' => ['nullable', 'array'],
+            'tag_ids.*' => ['string'],
         ]);
 
-        $note->update([
-            'name' => $validated['name'] ?? $note->name,
-            'link' => $validated['link'] ?? $note->link,
-            'description' => $validated['description'] ?? $note->description,
-            'is_public' => $validated['is_public'] ?? $note->is_public,
-            'is_favorite' => $validated['is_favorite'] ?? $note->is_favorite,
-        ]);
-
-        // Handle tags with manual sync
-        if ($request->has('tag_ids')) {
-            TaggableRelation::where('related_type', 'note')
-                ->where('related_id', $note->id)
-                ->delete();
-
-            foreach ($validated['tag_ids'] as $tagId) {
-                TaggableRelation::create([
-                    'tag_id' => $tagId,
-                    'related_type' => 'note',
-                    'related_id' => $note->id,
-                    'created_at' => now(),
-                ]);
-            }
-        }
+        (new NoteActions\UpdateNote)->execute($note, $request, $validated);
 
         return redirect()->route('notes.index')->with('success', 'Note updated successfully.');
+    }
+
+    public function summarize(Note $note): \Symfony\Component\HttpFoundation\Response
+    {
+        if (! $note->link) {
+            return redirect()->route('notes.show', $note)
+                ->with('error', 'This note has no link to summarize.');
+        }
+
+        $status = (new NoteActions\GetNoteSummarizeStatus)->execute($note);
+
+        if ($status === 'pending') {
+            return redirect()->route('notes.show', $note)
+                ->with('success', 'Summarization is already in progress.');
+        }
+
+        SummarizeLinkJob::dispatch($note->id, $note->link);
+
+        return redirect()->route('notes.show', $note)
+            ->with('success', 'Summarization started.');
     }
 
     public function destroy(Note $note): \Symfony\Component\HttpFoundation\Response

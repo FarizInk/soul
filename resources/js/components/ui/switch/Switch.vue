@@ -24,8 +24,8 @@ const toggle = () => {
     :disabled="disabled"
     @click="toggle"
     :class="[
-      'peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#533afd]/50 disabled:cursor-not-allowed disabled:opacity-50',
-      switched ? 'bg-[#533afd] border-transparent' : 'bg-themed-input border-themed'
+      'peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-50',
+      switched ? 'bg-primary border-transparent' : 'bg-popover border-border'
     ]"
   >
     <span

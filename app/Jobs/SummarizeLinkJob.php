@@ -17,9 +17,9 @@ class SummarizeLinkJob implements ShouldQueue
 
     public int $tries = 3;
 
-    public int $backoff = 30;
+    public int $backoff = 60;
 
-    public int $timeout = 120;
+    public int $timeout = 1800;
 
     public function __construct(
         public string $noteId,
@@ -36,27 +36,29 @@ class SummarizeLinkJob implements ShouldQueue
             return;
         }
 
-        try {
-            $summarizer = new SummarizerService;
-            $result = $summarizer->summarizeUrl($this->url);
+        $result = (new SummarizerService)->summarizeUrl($this->url);
 
-            if ($result['success'] && ! empty($result['summary'])) {
-                $note->update(['link_summarize' => $result['summary']]);
-            } else {
-                Log::info('SummarizeLinkJob: Summarization returned no result', [
-                    'note_id' => $this->noteId,
-                    'url' => $this->url,
-                    'error' => $result['error'] ?? 'Unknown error',
-                ]);
-            }
-        } catch (\Exception $e) {
-            Log::error('SummarizeLinkJob: Failed to summarize', [
+        if ($result['success'] && ! empty($result['summary'])) {
+            $note->update(['link_summarize' => $result['summary']]);
+            Log::info('SummarizeLinkJob: summary generated', [
                 'note_id' => $this->noteId,
                 'url' => $this->url,
-                'error' => $e->getMessage(),
             ]);
 
-            throw $e;
+            return;
         }
+
+        // Soft failure (9router returned no result / timed out). Throw so Laravel
+        // retries per $tries/$backoff; the notes:summarize-pending schedule will
+        // re-dispatch if it still fails after all retries.
+        $error = $result['error'] ?? 'Unknown error';
+
+        Log::info('SummarizeLinkJob: no result, retrying', [
+            'note_id' => $this->noteId,
+            'url' => $this->url,
+            'error' => $error,
+        ]);
+
+        throw new \RuntimeException("SummarizeLinkJob failed for note {$this->noteId}: {$error}");
     }
 }

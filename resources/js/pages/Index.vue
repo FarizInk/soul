@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import { Ghost, BookOpen, Folder, ArrowRight } from 'lucide-vue-next';
-import notes from '@/routes/notes';
-import tags from '@/routes/tags';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 
 defineProps<{
     canRegister?: boolean;
@@ -13,110 +12,151 @@ defineProps<{
             id: string;
             name: string;
             description: string | null;
-            tags: Array<{
-                id: string;
-                name: string;
-                color: string;
-            }>;
+            tags: Array<{ id: string; name: string; color: string }>;
         }>;
     };
 }>();
+
+const page = usePage();
+const isLoggedIn = computed(() => !!page.props.auth?.user);
+
+const sentences = [
+    'What brings you here?',
+    'This place is awful',
+    'Cold, dark, freeze, Symbol of death',
+    'But, this is me.',
+];
+
+const currentIndex = ref(0);
+const isVisible = ref(true);
+let intervalId: number | null = null;
+
+const nextSentence = () => {
+    isVisible.value = false;
+    setTimeout(() => {
+        currentIndex.value = (currentIndex.value + 1) % sentences.length;
+        isVisible.value = true;
+    }, 500);
+};
+
+onMounted(() => {
+    intervalId = window.setInterval(nextSentence, 3000);
+});
+
+onUnmounted(() => {
+    if (intervalId) clearInterval(intervalId);
+});
 </script>
 
 <template>
     <Head title="Soul" />
 
-    <div class="bg-s-canvas-dark relative flex min-h-screen flex-col">
+    <div class="bg-background relative flex min-h-[100dvh] flex-col">
+        <!-- Gradient-mesh backdrop (upper third) — DESIGN.md signature.
+             Layered radial blobs: cream → sherbet → lavender → indigo → ruby. -->
+        <div
+            class="pointer-events-none absolute inset-x-0 top-0 h-[65vh] overflow-hidden"
+            aria-hidden="true"
+        >
+            <div
+                class="absolute inset-0"
+                style="background:
+                    radial-gradient(38% 60% at 12% 22%, #f5e9d4 0%, transparent 60%),
+                    radial-gradient(34% 55% at 31% 32%, #f5a623 0%, transparent 55%),
+                    radial-gradient(40% 60% at 54% 26%, #b9b9f9 0%, transparent 60%),
+                    radial-gradient(46% 65% at 76% 30%, #533afd 0%, transparent 60%),
+                    radial-gradient(34% 55% at 93% 36%, #ea2261 0%, transparent 55%);
+                    filter: blur(48px); opacity: 0.5;"
+            />
+        </div>
+
         <div class="relative z-10 flex flex-1 flex-col">
-            <!-- Hero Section -->
+            <!-- Hero -->
             <section class="flex flex-1 flex-col items-center justify-center px-6 py-16">
-                <div class="animate-fade-in mx-auto max-w-2xl text-center">
-                    <!-- Logo -->
+                <div class="animate-fade-in mx-auto max-w-4xl text-center">
                     <Link
-                        :href="'/login'"
+                        :href="isLoggedIn ? '/dashboard' : '/login'"
                         class="group relative mb-8 inline-flex cursor-pointer items-center justify-center"
                     >
                         <div
-                            class="flex h-20 w-20 items-center justify-center rounded-xl bg-s-lime transition-all duration-300 group-hover:scale-110"
+                            class="bg-primary absolute inset-0 rounded-3xl opacity-20 blur-xl transition-opacity duration-300 group-hover:opacity-40"
+                        />
+                        <div
+                            class="bg-primary relative flex h-24 w-24 items-center justify-center rounded-3xl transition-all duration-300 group-hover:scale-110"
                         >
-                            <Ghost :size="40" class="text-s-ink" />
+                            <Ghost :size="48" class="text-primary-foreground" />
                         </div>
                     </Link>
 
-                    <h1
-                        class="text-s-on-primary text-4xl font-bold tracking-tight sm:text-5xl"
-                    >
+                    <h1 class="text-ink text-5xl font-light tracking-tight sm:text-7xl">
                         Domain of
                         <span class="text-primary-gradient">Silence</span>
                     </h1>
 
                     <p
-                        class="text-s-muted mx-auto mt-4 max-w-md text-lg"
+                        class="text-muted-foreground mx-auto mb-10 flex min-h-[4.5rem] max-w-2xl items-center justify-center text-xl sm:text-2xl"
                     >
-                        A personal platform for notes, finance, drawings, and more. Built with Laravel & Vue 3.
+                        <transition
+                            enter-active-class="transition-all duration-500 ease-out"
+                            enter-from-class="opacity-0 translate-y-8"
+                            enter-to-class="opacity-100 translate-y-0"
+                            leave-active-class="transition-all duration-500 ease-in"
+                            leave-from-class="opacity-100 translate-y-0"
+                            leave-to-class="opacity-0 -translate-y-8"
+                        >
+                            <span v-if="isVisible" key="sentence" class="block">
+                                {{ sentences[currentIndex] }}
+                            </span>
+                        </transition>
                     </p>
 
                     <!-- CTA -->
-                    <div class="mt-8 flex items-center justify-center gap-3">
+                    <div class="flex items-center justify-center gap-3">
                         <Link
-                            :href="'/login'"
-                            class="inline-flex items-center gap-2 rounded-lg bg-s-lime px-6 py-3 font-semibold text-s-ink transition-all duration-300 hover:opacity-90"
+                            :href="isLoggedIn ? '/dashboard' : '/login'"
+                            class="group bg-primary text-primary-foreground inline-flex items-center gap-2 rounded-pill px-6 py-3 text-sm font-medium shadow-sm transition-all hover:bg-primary-hover active:translate-y-px"
                         >
-                            Get Started
-                            <ArrowRight :size="18" />
+                            {{ isLoggedIn ? 'Dashboard' : 'Get Started' }}
+                            <ArrowRight :size="18" class="transition-transform group-hover:translate-x-1" />
                         </Link>
                     </div>
                 </div>
             </section>
 
-            <!-- Stats Section -->
-            <section
-                v-if="stats"
-                class="border-t border-s-hairline px-6 py-12"
-            >
+            <!-- Stats (public) -->
+            <section v-if="stats" class="border-border border-t px-6 py-12">
                 <div class="mx-auto max-w-4xl">
                     <div class="grid gap-4 sm:grid-cols-2">
-                        <!-- Notes Count -->
-                        <div class="card-themed p-6">
+                        <div class="bg-card rounded-lg p-6 border border-border">
                             <div class="flex items-center gap-3">
-                                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-s-lime/10">
-                                    <BookOpen :size="18" class="text-s-lime" />
+                                <div class="bg-primary/10 flex h-10 w-10 items-center justify-center rounded-lg">
+                                    <BookOpen :size="18" class="text-primary" />
                                 </div>
                                 <div>
-                                    <p class="text-s-muted text-xs font-medium uppercase tracking-wider">Notes</p>
-                                    <p class="text-s-on-primary text-2xl font-bold">{{ stats.notesCount || 0 }}</p>
+                                    <p class="text-muted-foreground text-xs font-medium tracking-wider uppercase">Notes</p>
+                                    <p class="text-foreground font-mono text-2xl font-bold tabular-nums">{{ stats.notesCount || 0 }}</p>
                                 </div>
                             </div>
                         </div>
-
-                        <!-- Tags Count -->
-                        <div class="card-themed p-6">
+                        <div class="bg-card rounded-lg p-6 border border-border">
                             <div class="flex items-center gap-3">
-                                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-s-violet/10">
-                                    <Folder :size="18" class="text-s-violet" />
+                                <div class="bg-primary/10 flex h-10 w-10 items-center justify-center rounded-lg">
+                                    <Folder :size="18" class="text-primary" />
                                 </div>
                                 <div>
-                                    <p class="text-s-muted text-xs font-medium uppercase tracking-wider">Tags</p>
-                                    <p class="text-s-on-primary text-2xl font-bold">{{ stats.tagsCount || 0 }}</p>
+                                    <p class="text-muted-foreground text-xs font-medium tracking-wider uppercase">Tags</p>
+                                    <p class="text-foreground font-mono text-2xl font-bold tabular-nums">{{ stats.tagsCount || 0 }}</p>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Recent Notes -->
-                    <div
-                        v-if="stats.recentNotes && stats.recentNotes.length > 0"
-                        class="mt-6"
-                    >
-                        <h2 class="text-s-on-primary mb-4 text-base font-bold">Recent Notes</h2>
+                    <div v-if="stats.recentNotes && stats.recentNotes.length > 0" class="mt-6">
+                        <h2 class="text-foreground mb-4 text-base font-bold">Recent Notes</h2>
                         <div class="grid gap-3 sm:grid-cols-2">
-                            <div
-                                v-for="note in stats.recentNotes.slice(0, 4)"
-                                :key="note.id"
-                                class="card-themed p-4"
-                            >
-                                <h3 class="text-s-on-primary mb-1 text-sm font-semibold">{{ note.name }}</h3>
-                                <p class="text-s-muted mb-2 line-clamp-2 text-xs">
+                            <div v-for="note in stats.recentNotes.slice(0, 4)" :key="note.id" class="bg-card rounded-lg p-4 border border-border">
+                                <h3 class="text-foreground mb-1 text-sm font-semibold">{{ note.name }}</h3>
+                                <p class="text-muted-foreground mb-2 line-clamp-2 text-xs">
                                     {{ note.description || 'No description' }}
                                 </p>
                                 <div v-if="note.tags.length > 0" class="flex flex-wrap gap-1">
@@ -136,11 +176,10 @@ defineProps<{
             </section>
 
             <!-- Footer -->
-            <footer class="border-t border-s-hairline px-6 py-6">
+            <footer class="border-border border-t px-6 py-6">
                 <div class="mx-auto max-w-4xl text-center">
-                    <p class="text-s-muted text-sm">
-                        Built with <span class="text-s-pink">♥</span> using
-                        Laravel & Vue 3
+                    <p class="text-muted-foreground text-sm">
+                        Built with <span class="text-gold">&hearts;</span> using Laravel & Vue 3
                     </p>
                 </div>
             </footer>

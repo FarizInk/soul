@@ -32,7 +32,7 @@ const inputEmail = ref(props.email);
         >
             <div class="grid gap-6">
                 <div class="grid gap-2">
-                    <Label for="email" class="text-s-on-primary">Email</Label>
+                    <Label for="email" class="text-primary-foreground">Email</Label>
                     <Input
                         id="email"
                         type="email"
@@ -46,7 +46,7 @@ const inputEmail = ref(props.email);
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="password" class="text-s-on-primary">Password</Label>
+                    <Label for="password" class="text-primary-foreground">Password</Label>
                     <Input
                         id="password"
                         type="password"
@@ -60,7 +60,7 @@ const inputEmail = ref(props.email);
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="password_confirmation" class="text-s-on-primary">
+                    <Label for="password_confirmation" class="text-primary-foreground">
                         Confirm Password
                     </Label>
                     <Input

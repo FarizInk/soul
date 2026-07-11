@@ -33,7 +33,7 @@ defineProps<Props>();
     <DropdownMenuGroup>
         <DropdownMenuItem
             :as-child="true"
-            class="text-themed-secondary hover:text-themed-primary hover:bg-themed-hover focus:text-themed-primary focus:bg-themed-hover cursor-pointer"
+            class="text-muted-foreground hover:text-foreground hover:bg-muted focus:text-foreground focus:bg-muted cursor-pointer"
         >
             <Link class="block w-full cursor-pointer" :href="edit()" prefetch>
                 <Settings class="mr-2 h-4 w-4" />

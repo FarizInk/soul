@@ -16,7 +16,7 @@ class SummarizerController extends Controller
         return Inertia::render('summarizer/index');
     }
 
-    public function summarize(Request $request, SummarizerService $summarizer): Response|RedirectResponse
+    public function summarize(Request $request, SummarizerService $summarizer): RedirectResponse
     {
         $request->validate([
             'url' => 'required|url|max:2048',
@@ -28,8 +28,6 @@ class SummarizerController extends Controller
             return back()->with('error', $result['error']);
         }
 
-        return Inertia::render('summarizer/index', [
-            'summary' => $result,
-        ]);
+        return redirect()->route('summarizer.index')->with('summary', $result);
     }
 }
