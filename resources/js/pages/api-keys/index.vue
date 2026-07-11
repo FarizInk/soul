@@ -75,7 +75,7 @@ const activeCount = computed(() => apiKeys.filter((k) => !k.revoked_at).length);
 
     <FluidAppLayout :breadcrumbs="breadcrumbs">
         <!-- Toolbar -->
-        <div class="bg-card mb-4 flex items-center justify-between rounded-lg p-3">
+        <div class="bg-card mb-4 flex items-center justify-between rounded-lg p-3 border border-border">
             <div class="flex items-center gap-3">
                 <h1 class="text-ink text-lg font-bold">API Keys</h1>
                 <span class="text-ink-muted font-mono text-xs tabular-nums">
@@ -115,7 +115,7 @@ const activeCount = computed(() => apiKeys.filter((k) => !k.revoked_at).length);
         </div>
 
         <!-- Create Form -->
-        <form @submit.prevent="submit" class="bg-card mb-6 rounded-lg p-4">
+        <form @submit.prevent="submit" class="bg-card mb-6 rounded-lg p-4 border border-border">
             <label class="text-foreground mb-2 block text-sm font-medium">Generate New Key</label>
             <div class="flex gap-2">
                 <input
@@ -137,7 +137,7 @@ const activeCount = computed(() => apiKeys.filter((k) => !k.revoked_at).length);
         </form>
 
         <!-- API Keys List (dense rows) -->
-        <div v-if="apiKeys.length > 0" class="divide-border divide-y rounded-lg">
+        <div v-if="apiKeys.length > 0" class="divide-border divide-y rounded-lg border border-border">
             <div
                 v-for="key in apiKeys"
                 :key="key.id"
@@ -178,7 +178,7 @@ const activeCount = computed(() => apiKeys.filter((k) => !k.revoked_at).length);
         </div>
 
         <!-- Empty State -->
-        <div v-else class="bg-card flex flex-col items-center justify-center rounded-lg p-12">
+        <div v-else class="bg-card flex flex-col items-center justify-center rounded-lg p-12 border border-border">
             <div class="border-border bg-popover mb-4 flex h-12 w-12 items-center justify-center rounded-lg border">
                 <Key :size="22" class="text-muted-foreground/70" />
             </div>
@@ -187,7 +187,7 @@ const activeCount = computed(() => apiKeys.filter((k) => !k.revoked_at).length);
         </div>
 
         <!-- Usage Info -->
-        <div class="bg-card mt-6 rounded-lg p-4">
+        <div class="bg-card mt-6 rounded-lg p-4 border border-border">
             <h3 class="text-foreground mb-3 text-sm font-bold">Usage</h3>
             <div class="bg-black/20 rounded-md p-3">
                 <code class="text-muted-foreground/70 text-xs leading-relaxed">

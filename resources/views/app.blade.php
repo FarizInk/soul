@@ -4,12 +4,21 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        {{-- Inline style to set the HTML background to the dark canvas before CSS loads --}}
+        {{-- Set theme class + canvas bg before CSS loads to avoid a flash --}}
         <style>
-            html {
-                background-color: #0e0e10;
-            }
+            html { background-color: #ffffff; }
+            html.dark { background-color: #0a0a0c; }
         </style>
+        <script>
+            (function () {
+                try {
+                    var t = localStorage.getItem('theme');
+                    var dark = t === 'dark' ||
+                        (!t && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                    if (dark) document.documentElement.classList.add('dark');
+                } catch (e) {}
+            })();
+        </script>
 
         <title data-inertia>{{ config('app.name', 'Laravel') }}</title>
 

@@ -199,7 +199,7 @@ const allRecentFiles = computed(() => {
 
     <FluidAppLayout :breadcrumbs="breadcrumbs">
         <!-- Toolbar -->
-        <div class="bg-card mb-4 flex items-center justify-between rounded-lg p-3">
+        <div class="bg-card mb-4 flex items-center justify-between rounded-lg p-3 border border-border">
             <div>
                 <h1 class="text-ink text-lg font-bold">Temp Upload</h1>
                 <p class="text-ink-muted text-xs">Share files with auto-expiry (24 hours)</p>
@@ -208,7 +208,7 @@ const allRecentFiles = computed(() => {
 
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <!-- Upload Section -->
-            <div class="bg-card rounded-lg p-5">
+            <div class="bg-card rounded-lg p-5 border border-border">
                 <h2 class="text-foreground mb-4 flex items-center gap-2 text-base font-bold">
                     <Upload :size="16" class="text-primary" />
                     Upload Files
@@ -259,7 +259,7 @@ const allRecentFiles = computed(() => {
             </div>
 
             <!-- Create Shortlink Section -->
-            <div class="bg-card rounded-lg p-5">
+            <div class="bg-card rounded-lg p-5 border border-border">
                 <h2 class="text-foreground mb-4 flex items-center gap-2 text-base font-bold">
                     <LinkIcon :size="16" class="text-primary" />
                     Create Shortlink
@@ -336,7 +336,7 @@ const allRecentFiles = computed(() => {
                 Recent Shortlinks
             </h2>
 
-            <div class="divide-border divide-y rounded-lg">
+            <div class="divide-border divide-y rounded-lg border border-border">
                 <div
                     v-for="shortlink in recentShortlinks"
                     :key="shortlink.id"
@@ -376,7 +376,7 @@ const allRecentFiles = computed(() => {
         <!-- Empty State -->
         <div
             v-if="recentShortlinks.length === 0 && allRecentFiles.length === 0"
-            class="bg-card mt-6 rounded-lg p-8 text-center"
+            class="bg-card mt-6 rounded-lg p-8 text-center border border-border"
         >
             <div class="border-border bg-popover mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg border">
                 <Upload :size="22" class="text-muted-foreground/70" />

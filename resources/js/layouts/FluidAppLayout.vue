@@ -5,6 +5,7 @@ import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue';
 import CommandPalette from '@/components/CommandPalette.vue';
 import MobileBottomNav from '@/components/MobileBottomNav.vue';
 import ResponsiveSidebar from '@/components/ResponsiveSidebar.vue';
+import ThemeToggle from '@/components/ThemeToggle.vue';
 import { useCommandPalette } from '@/composables/useCommandPalette';
 import type { BreadcrumbItem } from '@/types';
 
@@ -91,16 +92,19 @@ const mobileTitle = computed(() => {
                 <Menu :size="22" />
             </button>
             <span class="text-ink text-sm font-semibold truncate">{{ mobileTitle }}</span>
-            <button
-                @click="openPalette"
-                class="text-ink-muted hover:text-ink hover:bg-surface-2 rounded-lg p-2 transition-colors"
-                aria-label="Search"
-            >
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <path d="m21 21-4.3-4.3"></path>
-                </svg>
-            </button>
+            <div class="flex items-center gap-1">
+                <button
+                    @click="openPalette"
+                    class="text-ink-muted hover:text-ink hover:bg-surface-2 rounded-lg p-2 transition-colors"
+                    aria-label="Search"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.3-4.3"></path>
+                    </svg>
+                </button>
+                <ThemeToggle />
+            </div>
         </header>
 
         <div class="flex flex-1 overflow-hidden">
@@ -142,6 +146,7 @@ const mobileTitle = computed(() => {
                             <span>Search</span>
                             <kbd class="text-ink-subdued bg-surface-3 rounded px-1 py-0.5 text-[10px]">⌘K</kbd>
                         </button>
+                        <ThemeToggle />
                     </div>
                 </header>
 

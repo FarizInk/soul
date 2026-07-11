@@ -168,7 +168,7 @@ const colorPresets = [
 
     <FluidAppLayout :breadcrumbs="breadcrumbs">
         <!-- Unified toolbar: title + count + search + sort + action in one bar -->
-        <div class="bg-card mb-4 flex flex-wrap items-center gap-2 rounded-lg p-2.5">
+        <div class="bg-card mb-4 flex flex-wrap items-center gap-2 rounded-lg p-2.5 border border-border">
             <div class="flex items-center gap-2 pr-1">
                 <h1 class="text-ink text-base font-bold">Tags</h1>
                 <span class="text-ink-muted font-mono text-xs tabular-nums">
@@ -206,7 +206,7 @@ const colorPresets = [
             <div
                 v-for="tag in tags"
                 :key="tag.id"
-                class="bg-card group relative overflow-hidden rounded-lg p-3 transition-colors hover:bg-muted"
+                class="bg-card group relative overflow-hidden rounded-lg p-3 transition-colors hover:bg-muted border border-border"
             >
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0 flex-1">
@@ -248,7 +248,7 @@ const colorPresets = [
         <!-- Empty state -->
         <div
             v-else
-            class="bg-card mt-2 flex flex-col items-center justify-center rounded-lg p-12"
+            class="bg-card mt-2 flex flex-col items-center justify-center rounded-lg p-12 border border-border"
         >
             <div class="border-border bg-popover mb-4 flex h-14 w-14 items-center justify-center rounded-lg border">
                 <Folder :size="26" class="text-muted-foreground/70" />
@@ -263,7 +263,7 @@ const colorPresets = [
 
         <!-- Create Modal -->
         <Dialog :open="isCreateModalOpen" @update:open="isCreateModalOpen = $event">
-            <DialogContent class="bg-card max-w-md rounded-lg">
+            <DialogContent class="bg-card max-w-md rounded-lg border border-border">
                 <DialogHeader>
                     <DialogTitle class="text-foreground">Create Tag</DialogTitle>
                     <DialogDescription class="text-muted-foreground">Add a new tag to organize your content</DialogDescription>
@@ -333,7 +333,7 @@ const colorPresets = [
 
         <!-- Edit Modal -->
         <Dialog :open="isEditModalOpen" @update:open="isEditModalOpen = $event">
-            <DialogContent class="bg-card max-w-md rounded-lg">
+            <DialogContent class="bg-card max-w-md rounded-lg border border-border">
                 <DialogHeader>
                     <DialogTitle class="text-foreground">Edit Tag</DialogTitle>
                     <DialogDescription class="text-muted-foreground">Update "{{ editForm.name }}"</DialogDescription>

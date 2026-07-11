@@ -99,7 +99,7 @@ const quickActions = [
                 :class="{ 'w-full justify-center': collapsed }"
             >
                 <div
-                    class="bg-primary relative flex size-10 shrink-0 items-center justify-center rounded-lg transition-all duration-200 group-hover:opacity-90 group-hover:shadow-[0_0_20px_rgba(145,70,255,0.3)]"
+                    class="bg-primary relative flex size-10 shrink-0 items-center justify-center rounded-lg transition-all duration-200 group-hover:opacity-90 group-hover:shadow-[0_0_20px_rgba(83,58,221,0.3)]"
                 >
                     <span class="absolute inset-0 rounded-lg ring-2 ring-primary/0 transition-all duration-200 group-hover:ring-primary/30" />
                     <Ghost :size="22" class="text-on-primary" />
@@ -148,7 +148,7 @@ const quickActions = [
                         class="nav-item group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200"
                         :class="[
                             isActive(item.href)
-                                ? 'bg-primary/15 text-primary shadow-[0_0_0_1px_rgba(145,70,255,0.3)]'
+                                ? 'bg-primary/15 text-primary shadow-[0_0_0_1px_rgba(83,58,221,0.3)]'
                                 : 'text-ink-muted hover:text-ink hover:bg-surface-2',
                             { 'justify-center px-2': collapsed },
                         ]"
@@ -157,7 +157,7 @@ const quickActions = [
                         <!-- Active indicator -->
                         <span
                             v-if="isActive(item.href) && !collapsed"
-                            class="absolute left-0 top-1/2 h-8 w-0.5 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_8px_rgba(145,70,255,0.8)]"
+                            class="absolute left-0 top-1/2 h-8 w-0.5 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_8px_rgba(83,58,221,0.8)]"
                         />
                         <component
                             :is="item.icon"
@@ -194,7 +194,7 @@ const quickActions = [
                         class="nav-item group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200"
                         :class="[
                             isActive(item.href)
-                                ? 'bg-primary/15 text-primary shadow-[0_0_0_1px_rgba(145,70,255,0.3)]'
+                                ? 'bg-primary/15 text-primary shadow-[0_0_0_1px_rgba(83,58,221,0.3)]'
                                 : 'text-ink-muted hover:text-ink hover:bg-surface-2',
                             { 'justify-center px-2': collapsed },
                         ]"
@@ -202,7 +202,7 @@ const quickActions = [
                     >
                         <span
                             v-if="isActive(item.href) && !collapsed"
-                            class="absolute left-0 top-1/2 h-8 w-0.5 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_8px_rgba(145,70,255,0.8)]"
+                            class="absolute left-0 top-1/2 h-8 w-0.5 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_8px_rgba(83,58,221,0.8)]"
                         />
                         <component
                             :is="item.icon"
@@ -316,13 +316,13 @@ const quickActions = [
                         class="nav-item group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200"
                         :class="[
                             isActive(item.href)
-                                ? 'bg-primary/15 text-primary shadow-[0_0_0_1px_rgba(145,70,255,0.3)]'
+                                ? 'bg-primary/15 text-primary shadow-[0_0_0_1px_rgba(83,58,221,0.3)]'
                                 : 'text-ink-muted hover:text-ink hover:bg-surface-2',
                         ]"
                     >
                         <span
                             v-if="isActive(item.href)"
-                            class="absolute left-0 top-1/2 h-8 w-0.5 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_8px_rgba(145,70,255,0.8)]"
+                            class="absolute left-0 top-1/2 h-8 w-0.5 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_8px_rgba(83,58,221,0.8)]"
                         />
                         <component :is="item.icon" class="size-4 shrink-0" :class="isActive(item.href) ? 'text-primary' : ''" />
                         <span class="font-medium">{{ item.title }}</span>
@@ -343,13 +343,13 @@ const quickActions = [
                         class="nav-item group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200"
                         :class="[
                             isActive(item.href)
-                                ? 'bg-primary/15 text-primary shadow-[0_0_0_1px_rgba(145,70,255,0.3)]'
+                                ? 'bg-primary/15 text-primary shadow-[0_0_0_1px_rgba(83,58,221,0.3)]'
                                 : 'text-ink-muted hover:text-ink hover:bg-surface-2',
                         ]"
                     >
                         <span
                             v-if="isActive(item.href)"
-                            class="absolute left-0 top-1/2 h-8 w-0.5 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_8px_rgba(145,70,255,0.8)]"
+                            class="absolute left-0 top-1/2 h-8 w-0.5 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_8px_rgba(83,58,221,0.8)]"
                         />
                         <component :is="item.icon" class="size-4 shrink-0" :class="isActive(item.href) ? 'text-primary' : ''" />
                         <span class="font-medium">{{ item.title }}</span>

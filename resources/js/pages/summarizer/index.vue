@@ -58,7 +58,7 @@ const copyToClipboard = () => {
 
     <FluidAppLayout :breadcrumbs="breadcrumbs">
         <!-- Toolbar -->
-        <div class="bg-card mb-4 flex items-center justify-between rounded-lg p-3">
+        <div class="bg-card mb-4 flex items-center justify-between rounded-lg p-3 border border-border">
             <div>
                 <h1 class="text-ink text-lg font-bold">Summarize Link</h1>
                 <p class="text-ink-muted text-xs">Extract and summarize content from any URL</p>
@@ -66,7 +66,7 @@ const copyToClipboard = () => {
         </div>
 
         <!-- Main Card -->
-        <div class="bg-card rounded-lg p-4 sm:p-6">
+        <div class="bg-card rounded-lg p-4 sm:p-6 border border-border">
             <div class="space-y-5">
                 <!-- URL Input -->
                 <form @submit.prevent="summarize" class="space-y-2 sm:space-y-3">
@@ -145,7 +145,7 @@ const copyToClipboard = () => {
         </div>
 
         <!-- Info Card -->
-        <div class="bg-card mt-4 rounded-lg p-4">
+        <div class="bg-card mt-4 rounded-lg p-4 border border-border">
             <h3 class="text-foreground mb-3 text-sm font-semibold">
                 How it works
             </h3>

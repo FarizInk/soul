@@ -10,6 +10,7 @@ import {
     Lock,
     X,
     Pencil,
+    Trash2,
 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import { Button } from '@/components/ui/button';
@@ -143,14 +144,20 @@ const formatDate = (date: string) => {
         year: 'numeric',
     });
 };
+
+const deleteNote = (note: { id: string; name: string }) => {
+    if (confirm(`Delete "${note.name}"? This cannot be undone.`)) {
+        router.delete(notesRoute.destroy(note.id).url, { preserveScroll: true });
+    }
+};
 </script>
 
 <template>
     <Head title="Notes" />
 
     <FluidAppLayout :breadcrumbs="breadcrumbs">
-        <!-- Unified toolbar: title + count + search + action in one bar -->
-        <div class="bg-card mb-3 flex flex-wrap items-center gap-2 rounded-lg p-2.5">
+        <!-- Toolbar card (no border — shadow defines it) -->
+        <div class="bg-card mb-3 flex flex-wrap items-center gap-2 rounded-lg p-2.5 shadow-sm">
             <div class="flex items-center gap-2 pr-1">
                 <h1 class="text-ink text-base font-bold">Notes</h1>
                 <span class="text-ink-muted font-mono text-xs tabular-nums">
@@ -174,142 +181,146 @@ const formatDate = (date: string) => {
                 </button>
             </div>
             <Link :href="notesRoute.create().url" class="ml-auto">
-                <button class="bg-primary hover:bg-primary-hover text-on-primary flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-semibold transition-all">
+                <button class="bg-primary hover:bg-primary-hover text-on-primary flex items-center gap-2 rounded-pill px-3 py-1.5 text-sm font-semibold transition-all">
                     <Plus :size="15" />
                     New Note
                 </button>
             </Link>
         </div>
 
-        <div class="mb-4 space-y-2">
-            <div class="flex flex-wrap items-center gap-1.5">
-                <button
-                    @click="toggleFilter('is_favorite', 'true')"
-                    class="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors"
-                    :class="filters?.is_favorite === 'true'
-                        ? 'border-primary/40 bg-primary/15 text-primary'
-                        : 'border-border bg-popover text-muted-foreground hover:bg-muted'"
-                >
-                    <Star :size="11" :class="filters?.is_favorite === 'true' ? 'fill-primary' : ''" />
-                    Favorites
-                </button>
-                <button
-                    @click="toggleFilter('is_public', 'true')"
-                    class="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors"
-                    :class="filters?.is_public === 'true'
-                        ? 'border-primary/40 bg-primary/15 text-primary'
-                        : 'border-border bg-popover text-muted-foreground hover:bg-muted'"
-                >
-                    <Globe :size="11" />
-                    Public
-                </button>
-                <button
-                    @click="toggleFilter('is_public', 'false')"
-                    class="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors"
-                    :class="filters?.is_public === 'false'
-                        ? 'border-primary/40 bg-primary/15 text-primary'
-                        : 'border-border bg-popover text-muted-foreground hover:bg-muted'"
-                >
-                    <Lock :size="11" />
-                    Private
-                </button>
+        <!-- Filter chips (borderless — bg fill only) -->
+        <div class="mb-4 flex flex-wrap items-center gap-1.5">
+            <button
+                @click="toggleFilter('is_favorite', 'true')"
+                class="inline-flex items-center gap-1 rounded-pill px-2.5 py-1 text-xs font-medium transition-colors"
+                :class="filters?.is_favorite === 'true'
+                    ? 'bg-primary/15 text-primary'
+                    : 'bg-muted text-muted-foreground hover:bg-surface-2'"
+            >
+                <Star :size="11" :class="filters?.is_favorite === 'true' ? 'fill-primary' : ''" />
+                Favorites
+            </button>
+            <button
+                @click="toggleFilter('is_public', 'true')"
+                class="inline-flex items-center gap-1 rounded-pill px-2.5 py-1 text-xs font-medium transition-colors"
+                :class="filters?.is_public === 'true'
+                    ? 'bg-primary/15 text-primary'
+                    : 'bg-muted text-muted-foreground hover:bg-surface-2'"
+            >
+                <Globe :size="11" />
+                Public
+            </button>
+            <button
+                @click="toggleFilter('is_public', 'false')"
+                class="inline-flex items-center gap-1 rounded-pill px-2.5 py-1 text-xs font-medium transition-colors"
+                :class="filters?.is_public === 'false'
+                    ? 'bg-primary/15 text-primary'
+                    : 'bg-muted text-muted-foreground hover:bg-surface-2'"
+            >
+                <Lock :size="11" />
+                Private
+            </button>
 
-                <template v-if="allTags && allTags.length > 0">
-                    <div class="border-border mx-0.5 h-4 w-px bg-current opacity-30" />
-                    <button
-                        v-for="tag in allTags"
-                        :key="tag.id"
-                        @click="toggleTag(tag.id)"
-                        class="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors"
-                        :class="filters?.tag === tag.id ? 'border-transparent' : 'border-border bg-popover text-muted-foreground hover:bg-muted'"
-                        :style="filters?.tag === tag.id ? { backgroundColor: tag.color + '20', color: tag.color, borderColor: tag.color + '40' } : {}"
-                    >
-                        <span class="size-2 rounded-full" :style="{ backgroundColor: tag.color }" />
-                        {{ tag.name }}
-                    </button>
-                </template>
+            <template v-if="allTags && allTags.length > 0">
+                <div class="bg-border mx-0.5 h-4 w-px opacity-40" />
+                <button
+                    v-for="tag in allTags"
+                    :key="tag.id"
+                    @click="toggleTag(tag.id)"
+                    class="inline-flex items-center gap-1 rounded-pill px-2.5 py-1 text-xs font-medium transition-colors"
+                    :class="filters?.tag === tag.id ? '' : 'bg-muted text-muted-foreground hover:bg-surface-2'"
+                    :style="filters?.tag === tag.id ? { backgroundColor: tag.color + '20', color: tag.color } : {}"
+                >
+                    <span class="size-2 rounded-full" :style="{ backgroundColor: tag.color }" />
+                    {{ tag.name }}
+                </button>
+            </template>
 
-                <div class="ml-auto flex items-center gap-1.5">
-                    <button
-                        @click="toggleSort"
-                        class="border-border bg-popover hover:bg-muted text-muted-foreground inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors"
-                    >
-                        <ArrowUpDown :size="11" />
-                        {{ (filters?.sort_order ?? 'desc') === 'desc' ? 'Newest' : 'Oldest' }}
-                    </button>
-                    <button
-                        v-if="hasActiveFilters"
-                        @click="clearFilters"
-                        class="text-destructive hover:text-destructive/80 inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors"
-                    >
-                        <X :size="11" />
-                        Clear
-                    </button>
-                </div>
+            <div class="ml-auto flex items-center gap-1.5">
+                <button
+                    @click="toggleSort"
+                    class="bg-muted hover:bg-surface-2 text-muted-foreground inline-flex items-center gap-1 rounded-pill px-2.5 py-1 text-xs font-medium transition-colors"
+                >
+                    <ArrowUpDown :size="11" />
+                    {{ (filters?.sort_order ?? 'desc') === 'desc' ? 'Newest' : 'Oldest' }}
+                </button>
+                <button
+                    v-if="hasActiveFilters"
+                    @click="clearFilters"
+                    class="text-destructive hover:text-destructive/80 inline-flex items-center gap-1 rounded-pill px-2.5 py-1 text-xs font-medium transition-colors"
+                >
+                    <X :size="11" />
+                    Clear
+                </button>
             </div>
         </div>
 
-        <!-- Dense rows -->
-        <div v-if="notes && notes.length > 0" class="divide-border divide-y">
+        <!-- Note cards (no borders — shadow + spacing separates them) -->
+        <div v-if="notes && notes.length > 0" class="space-y-3">
             <div
                 v-for="note in notes"
                 :key="note.id"
-                class="tv-row group relative flex items-center gap-3 px-1 py-2.5"
+                class="tv-card group relative bg-card rounded-lg p-5 shadow-sm hover:shadow-md"
             >
-                <Star
-                    v-if="note.is_favorite"
-                    :size="14"
-                    class="fill-gold text-gold shrink-0"
-                />
-                <div v-else class="w-3.5 shrink-0" />
+                <div class="flex items-center gap-3">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                            <Star
+                                v-if="note.is_favorite"
+                                :size="14"
+                                class="fill-gold text-gold shrink-0"
+                            />
+                            <h3 class="text-foreground truncate text-sm font-medium">
+                                <Link
+                                    :href="notesRoute.show(note.id).url"
+                                    class="after:absolute after:inset-0 hover:text-primary"
+                                >
+                                    {{ note.name }}
+                                </Link>
+                            </h3>
+                            <Globe v-if="note.is_public" :size="11" class="text-primary shrink-0" />
+                        </div>
+                        <p class="text-muted-foreground/70 truncate text-xs mt-1">
+                            {{ stripHtml(note.description) || 'No description' }}
+                        </p>
 
-                <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-2">
-                        <h3 class="text-foreground truncate text-sm font-medium">
-                            <Link
-                                :href="notesRoute.show(note.id).url"
-                                class="after:absolute after:inset-0 hover:text-primary"
+                        <div class="mt-2 flex items-center gap-1.5">
+                            <span
+                                v-for="tag in note.tags.slice(0, 3)"
+                                :key="tag.id"
+                                class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium"
+                                :style="{ backgroundColor: tag.color + '18', color: tag.color }"
                             >
-                                {{ note.name }}
-                            </Link>
-                        </h3>
-                        <Globe v-if="note.is_public" :size="11" class="text-primary shrink-0" />
+                                <span class="size-1.5 rounded-full" :style="{ backgroundColor: tag.color }" />
+                                {{ tag.name }}
+                            </span>
+                            <span v-if="note.tags.length > 3" class="text-muted-foreground/70 text-[10px]">
+                                +{{ note.tags.length - 3 }}
+                            </span>
+                            <span class="text-muted-foreground/70 ml-auto font-mono text-xs tabular-nums">
+                                {{ formatDate(note.updated_at) }}
+                            </span>
+                        </div>
                     </div>
-                    <p class="text-muted-foreground/70 truncate text-xs">
-                        {{ stripHtml(note.description) || 'No description' }}
-                    </p>
-                </div>
 
-                <!-- Tags (hidden on small screens) -->
-                <div class="hidden shrink-0 items-center gap-1 md:flex">
-                    <span
-                        v-for="tag in note.tags.slice(0, 2)"
-                        :key="tag.id"
-                        class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium"
-                        :style="{ backgroundColor: tag.color + '18', color: tag.color }"
-                    >
-                        <span class="size-1.5 rounded-full" :style="{ backgroundColor: tag.color }" />
-                        {{ tag.name }}
-                    </span>
-                    <span v-if="note.tags.length > 2" class="text-muted-foreground/70 text-[10px]">
-                        +{{ note.tags.length - 2 }}
-                    </span>
-                </div>
-
-                <!-- Date -->
-                <span class="text-muted-foreground/70 hidden shrink-0 font-mono text-xs tabular-nums sm:block">
-                    {{ formatDate(note.updated_at) }}
-                </span>
-
-                <!-- Revealed action: edit (above the stretched link via z-10) -->
-                <div class="tv-row-actions relative z-10 flex shrink-0 items-center gap-0.5">
-                    <Link
-                        :href="notesRoute.edit(note.id).url"
-                        class="text-muted-foreground hover:text-foreground hover:bg-popover rounded-md p-1.5 transition-colors"
-                        title="Edit note"
-                    >
-                        <Pencil :size="13" />
-                    </Link>
+                    <!-- Actions: edit + delete (above the stretched link via z-10) -->
+                    <div class="relative z-10 flex shrink-0 items-center gap-1">
+                        <Link
+                            :href="notesRoute.edit(note.id).url"
+                            class="text-muted-foreground hover:text-foreground hover:bg-muted rounded-md p-1.5 transition-colors"
+                            title="Edit note"
+                        >
+                            <Pencil :size="14" />
+                        </Link>
+                        <button
+                            type="button"
+                            @click="deleteNote(note)"
+                            class="text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md p-1.5 transition-colors"
+                            title="Delete note"
+                        >
+                            <Trash2 :size="14" />
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -317,9 +328,9 @@ const formatDate = (date: string) => {
         <!-- Empty state -->
         <div
             v-else
-            class="bg-card mt-2 flex flex-col items-center justify-center rounded-lg p-12"
+            class="bg-card mt-2 flex flex-col items-center justify-center rounded-lg p-12 shadow-sm"
         >
-            <div class="border-border bg-popover mb-4 flex h-14 w-14 items-center justify-center rounded-lg border">
+            <div class="bg-muted mb-4 flex h-14 w-14 items-center justify-center rounded-lg">
                 <BookOpen :size="26" class="text-muted-foreground/70" />
             </div>
             <h3 class="text-foreground mb-1 text-base font-bold">No notes found</h3>
@@ -330,7 +341,7 @@ const formatDate = (date: string) => {
                 <button
                     v-if="hasActiveFilters"
                     @click="clearFilters"
-                    class="border-border bg-popover hover:bg-muted rounded-md border px-3 py-1.5 text-sm text-muted-foreground transition-colors"
+                    class="bg-muted hover:bg-surface-2 rounded-pill px-3 py-1.5 text-sm text-muted-foreground transition-colors"
                 >
                     Clear Filters
                 </button>
@@ -352,10 +363,10 @@ const formatDate = (date: string) => {
                 v-for="page in pagination.totalPages"
                 :key="page"
                 :href="notesRoute.index({ query: { ...filters, page } }).url"
-                class="flex h-8 w-8 items-center justify-center rounded-md text-xs font-medium transition-colors"
+                class="flex h-8 w-8 items-center justify-center rounded-pill text-xs font-medium transition-colors"
                 :class="pagination.page === page
                     ? 'bg-primary text-white'
-                    : ' bg-card text-muted-foreground hover:bg-muted '"
+                    : 'bg-card text-muted-foreground hover:bg-muted shadow-sm'"
             >
                 {{ page }}
             </Link>

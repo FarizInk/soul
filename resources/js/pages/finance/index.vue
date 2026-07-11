@@ -183,7 +183,7 @@ const updateTransaction = async () => {
 
     <FluidAppLayout :breadcrumbs="breadcrumbs">
         <!-- Toolbar -->
-        <div class="bg-card mb-4 flex flex-wrap items-center gap-2 rounded-lg p-2.5">
+        <div class="bg-card mb-4 flex flex-wrap items-center gap-2 rounded-lg p-2.5 border border-border">
             <div class="flex items-center gap-2 pr-1">
                 <h1 class="text-ink text-base font-bold">Finance</h1>
                 <span class="text-ink-muted font-mono text-xs tabular-nums">
@@ -198,19 +198,19 @@ const updateTransaction = async () => {
 
         <!-- Summary strip (compact, 3 cells) -->
         <div v-if="summary" class="mb-4 grid grid-cols-3 gap-2">
-            <div class="bg-card rounded-lg p-3">
+            <div class="bg-card rounded-lg p-3 border border-border">
                 <p class="text-muted-foreground/70 text-[10px] tracking-wider uppercase">Income</p>
                 <p class="text-success font-mono text-base font-bold tracking-tight tabular-nums sm:text-lg">
                     {{ formatAmount(summary.total_income) }}
                 </p>
             </div>
-            <div class="bg-card rounded-lg p-3">
+            <div class="bg-card rounded-lg p-3 border border-border">
                 <p class="text-muted-foreground/70 text-[10px] tracking-wider uppercase">Expense</p>
                 <p class="text-destructive font-mono text-base font-bold tracking-tight tabular-nums sm:text-lg">
                     {{ formatAmount(summary.total_expense) }}
                 </p>
             </div>
-            <div class="bg-card rounded-lg p-3">
+            <div class="bg-card rounded-lg p-3 border border-border">
                 <p class="text-muted-foreground/70 text-[10px] tracking-wider uppercase">Balance</p>
                 <p
                     class="font-mono text-base font-bold tracking-tight tabular-nums sm:text-lg"
@@ -222,7 +222,7 @@ const updateTransaction = async () => {
         </div>
 
         <!-- Transactions (dense rows) -->
-        <div v-if="transactions && transactions.length > 0" class="divide-border divide-y">
+        <div v-if="transactions && transactions.length > 0" class="divide-border divide-y border border-border">
             <div
                 v-for="transaction in transactions"
                 :key="transaction.id"
@@ -275,7 +275,7 @@ const updateTransaction = async () => {
         <!-- Empty state -->
         <div
             v-else
-            class="bg-card mt-2 flex flex-col items-center justify-center rounded-lg p-12"
+            class="bg-card mt-2 flex flex-col items-center justify-center rounded-lg p-12 border border-border"
         >
             <div class="border-border bg-popover mb-4 flex h-14 w-14 items-center justify-center rounded-lg border">
                 <Wallet :size="26" class="text-muted-foreground/70" />
@@ -308,7 +308,7 @@ const updateTransaction = async () => {
 
         <!-- Create Transaction Modal -->
         <Dialog :open="isCreateModalOpen" @update:open="isCreateModalOpen = $event">
-            <DialogContent class="bg-card max-w-md rounded-lg">
+            <DialogContent class="bg-card max-w-md rounded-lg border border-border">
                 <DialogHeader>
                     <DialogTitle class="text-foreground">Add Transaction</DialogTitle>
                     <DialogDescription class="text-muted-foreground">Record a new income or expense</DialogDescription>
@@ -397,7 +397,7 @@ const updateTransaction = async () => {
 
         <!-- Edit Transaction Modal -->
         <Dialog :open="isEditModalOpen" @update:open="isEditModalOpen = $event">
-            <DialogContent class="bg-card max-w-md rounded-lg">
+            <DialogContent class="bg-card max-w-md rounded-lg border border-border">
                 <DialogHeader>
                     <DialogTitle class="text-foreground">Edit Transaction</DialogTitle>
                     <DialogDescription class="text-muted-foreground">Update transaction details</DialogDescription>

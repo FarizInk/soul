@@ -150,7 +150,7 @@ const externalLinks = computed(() => {
             <div class="flex flex-wrap gap-2">
                 <Link
                     :href="notesRoute.create().url"
-                    class="bg-gradient-to-r from-primary to-primary-hover hover:shadow-[0_0_20px_rgba(145,70,255,0.4)] flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-on-primary transition-all"
+                    class="bg-gradient-to-r from-primary to-primary-hover hover:shadow-[0_0_20px_rgba(83,58,221,0.4)] flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-on-primary transition-all"
                 >
                     <Plus :size="15" />
                     New Note
@@ -350,7 +350,7 @@ const externalLinks = computed(() => {
 
                 <Link
                     :href="notesRoute.create().url"
-                    class="bg-gradient-to-r from-primary to-primary-hover hover:shadow-[0_0_20px_rgba(145,70,255,0.3)] mt-3 flex w-full items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold text-on-primary transition-all"
+                    class="bg-gradient-to-r from-primary to-primary-hover hover:shadow-[0_0_20px_rgba(83,58,221,0.3)] mt-3 flex w-full items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold text-on-primary transition-all"
                 >
                     <Plus :size="15" />
                     New Note

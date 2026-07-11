@@ -212,14 +212,14 @@ const onMountAutoFocus = (e: Event) => {
 
                 <!-- Panel: flex column capped to viewport so it never overflows -->
                 <div
-                    class="bg-popover palette-panel ring-1 ring-white/10 shadow-[0_16px_48px_rgba(0,0,0,0.65)] relative flex w-full max-w-lg max-h-[80vh] flex-col overflow-hidden rounded-xl"
+                    class="bg-popover palette-panel border border-border shadow-[0_16px_48px_rgba(0,55,112,0.15)] relative flex w-full max-w-lg max-h-[80vh] flex-col overflow-hidden rounded-xl"
                     role="dialog"
                     aria-modal="true"
                     aria-label="Command palette"
                 >
                     <FocusScope trapped @mount-auto-focus="onMountAutoFocus">
                         <!-- Search input -->
-                        <div class="border-white/5 flex h-12 shrink-0 items-center gap-2.5 border-b px-4">
+                        <div class="border-border flex h-12 shrink-0 items-center gap-2.5 border-b px-4">
                             <Loader2 v-if="searching" :size="16" class="text-primary shrink-0 animate-spin" />
                             <Search v-else :size="16" class="text-muted-foreground/70 shrink-0" />
                             <input
@@ -278,7 +278,7 @@ const onMountAutoFocus = (e: Event) => {
                         </div>
 
                         <!-- Footer hint -->
-                        <div class="border-white/5 text-ink-subdued flex shrink-0 items-center gap-4 border-t px-4 py-2 text-[10px]">
+                        <div class="border-border text-ink-subdued flex shrink-0 items-center gap-4 border-t px-4 py-2 text-[10px]">
                             <span class="flex items-center gap-1"><kbd class="bg-surface-3 rounded px-1 py-0.5">↑</kbd><kbd class="bg-surface-3 rounded px-1 py-0.5">↓</kbd> navigate</span>
                             <span class="flex items-center gap-1"><kbd class="bg-surface-3 rounded px-1 py-0.5">↵</kbd> select</span>
                         </div>

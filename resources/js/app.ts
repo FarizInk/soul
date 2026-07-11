@@ -38,7 +38,7 @@ createInertiaApp({
             .mount(el);
     },
     progress: {
-        color: '#9146ff',
+        color: '#533afd',
     },
     defaults: {
         visitOptions: (_href: string, options: VisitOptions) => {

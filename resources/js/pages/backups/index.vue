@@ -221,7 +221,7 @@ const formatDate = (dateString: string) => {
         </div>
 
         <!-- Toolbar -->
-        <div class="bg-card mb-4 flex items-center justify-between rounded-lg p-3">
+        <div class="bg-card mb-4 flex items-center justify-between rounded-lg p-3 border border-border">
             <div class="flex items-center gap-3">
                 <h1 class="text-ink text-lg font-bold">Backup & Restore</h1>
                 <span class="text-ink-muted text-xs">{{ serverTime }}</span>
@@ -250,7 +250,7 @@ const formatDate = (dateString: string) => {
 
                 <!-- Auto Backup Settings Dialog -->
                 <Dialog :open="showSettings" @update:open="showSettings = $event">
-                    <DialogContent class="bg-card rounded-lg max-w-md">
+                    <DialogContent class="bg-card rounded-lg max-w-md border border-border">
                         <DialogHeader>
                             <DialogTitle class="text-foreground flex items-center gap-2">
                                 <Sparkles :size="20" class="text-primary" />
@@ -335,7 +335,7 @@ const formatDate = (dateString: string) => {
         <!-- Storage Location & Auto Backup Status -->
         <div class="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
             <!-- Storage Location -->
-            <div class="bg-card rounded-lg p-4">
+            <div class="bg-card rounded-lg p-4 border border-border">
                 <div class="flex items-start gap-3">
                     <div
                         class="bg-primary/10 flex size-9 shrink-0 items-center justify-center rounded-lg"
@@ -356,7 +356,7 @@ const formatDate = (dateString: string) => {
             </div>
 
             <!-- Auto Backup Status -->
-            <div class="bg-card rounded-lg p-4">
+            <div class="bg-card rounded-lg p-4 border border-border">
                 <div class="flex items-start gap-3">
                     <div
                         class="flex size-9 shrink-0 items-center justify-center rounded-lg"
@@ -391,7 +391,7 @@ const formatDate = (dateString: string) => {
             <!-- Loading -->
             <div
                 v-if="loadingBackups"
-                class="bg-card flex flex-col items-center justify-center gap-3 rounded-lg p-16"
+                class="bg-card flex flex-col items-center justify-center gap-3 rounded-lg p-16 border border-border"
             >
                 <RefreshCw :size="20" class="text-muted-foreground/70 animate-spin" />
                 <p class="text-muted-foreground/70 text-sm">Loading backups...</p>
@@ -400,7 +400,7 @@ const formatDate = (dateString: string) => {
             <!-- Error -->
             <div
                 v-else-if="backupsError"
-                class="bg-card flex flex-col items-center justify-center rounded-lg p-16"
+                class="bg-card flex flex-col items-center justify-center rounded-lg p-16 border border-border"
             >
                 <div class="border-border bg-popover mb-4 flex h-12 w-12 items-center justify-center rounded-lg border">
                     <AlertTriangle :size="22" class="text-gold" />
@@ -414,7 +414,7 @@ const formatDate = (dateString: string) => {
             </div>
 
             <template v-else-if="backups.length === 0">
-                <div class="bg-card flex flex-col items-center justify-center rounded-lg p-16">
+                <div class="bg-card flex flex-col items-center justify-center rounded-lg p-16 border border-border">
                     <div class="border-border bg-popover mb-4 flex h-12 w-12 items-center justify-center rounded-lg border">
                         <Database :size="22" class="text-muted-foreground/70" />
                     </div>
@@ -432,7 +432,7 @@ const formatDate = (dateString: string) => {
             </template>
 
             <template v-else>
-                <div class="divide-border divide-y rounded-lg">
+                <div class="divide-border divide-y rounded-lg border border-border">
                     <div
                         v-for="backup in backups"
                         :key="backup.name"
@@ -497,7 +497,7 @@ const formatDate = (dateString: string) => {
                                         Restore
                                     </Button>
                                 </DialogTrigger>
-                                <DialogContent class="bg-card rounded-lg">
+                                <DialogContent class="bg-card rounded-lg border border-border">
                                     <DialogHeader>
                                         <DialogTitle class="text-foreground">Restore Backup?</DialogTitle>
                                         <DialogDescription class="text-muted-foreground">
@@ -534,7 +534,7 @@ const formatDate = (dateString: string) => {
                                         <Trash2 :size="13" :class="{ 'animate-pulse': deleting === backup.name }" />
                                     </Button>
                                 </DialogTrigger>
-                                <DialogContent class="bg-card rounded-lg">
+                                <DialogContent class="bg-card rounded-lg border border-border">
                                     <DialogHeader>
                                         <DialogTitle class="text-foreground">Delete Backup?</DialogTitle>
                                         <DialogDescription class="text-muted-foreground">

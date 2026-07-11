@@ -52,6 +52,24 @@ onUnmounted(() => {
     <Head title="Soul" />
 
     <div class="bg-background relative flex min-h-[100dvh] flex-col">
+        <!-- Gradient-mesh backdrop (upper third) — DESIGN.md signature.
+             Layered radial blobs: cream → sherbet → lavender → indigo → ruby. -->
+        <div
+            class="pointer-events-none absolute inset-x-0 top-0 h-[65vh] overflow-hidden"
+            aria-hidden="true"
+        >
+            <div
+                class="absolute inset-0"
+                style="background:
+                    radial-gradient(38% 60% at 12% 22%, #f5e9d4 0%, transparent 60%),
+                    radial-gradient(34% 55% at 31% 32%, #f5a623 0%, transparent 55%),
+                    radial-gradient(40% 60% at 54% 26%, #b9b9f9 0%, transparent 60%),
+                    radial-gradient(46% 65% at 76% 30%, #533afd 0%, transparent 60%),
+                    radial-gradient(34% 55% at 93% 36%, #ea2261 0%, transparent 55%);
+                    filter: blur(48px); opacity: 0.5;"
+            />
+        </div>
+
         <div class="relative z-10 flex flex-1 flex-col">
             <!-- Hero -->
             <section class="flex flex-1 flex-col items-center justify-center px-6 py-16">
@@ -70,7 +88,7 @@ onUnmounted(() => {
                         </div>
                     </Link>
 
-                    <h1 class="text-foreground text-5xl font-black tracking-tight sm:text-7xl">
+                    <h1 class="text-ink text-5xl font-light tracking-tight sm:text-7xl">
                         Domain of
                         <span class="text-primary-gradient">Silence</span>
                     </h1>
@@ -96,7 +114,7 @@ onUnmounted(() => {
                     <div class="flex items-center justify-center gap-3">
                         <Link
                             :href="isLoggedIn ? '/dashboard' : '/login'"
-                            class="group bg-primary text-primary-foreground inline-flex items-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold shadow-sm transition-all hover:bg-primary-hover active:translate-y-px"
+                            class="group bg-primary text-primary-foreground inline-flex items-center gap-2 rounded-pill px-6 py-3 text-sm font-medium shadow-sm transition-all hover:bg-primary-hover active:translate-y-px"
                         >
                             {{ isLoggedIn ? 'Dashboard' : 'Get Started' }}
                             <ArrowRight :size="18" class="transition-transform group-hover:translate-x-1" />
@@ -109,7 +127,7 @@ onUnmounted(() => {
             <section v-if="stats" class="border-border border-t px-6 py-12">
                 <div class="mx-auto max-w-4xl">
                     <div class="grid gap-4 sm:grid-cols-2">
-                        <div class="bg-card rounded-lg p-6">
+                        <div class="bg-card rounded-lg p-6 border border-border">
                             <div class="flex items-center gap-3">
                                 <div class="bg-primary/10 flex h-10 w-10 items-center justify-center rounded-lg">
                                     <BookOpen :size="18" class="text-primary" />
@@ -120,7 +138,7 @@ onUnmounted(() => {
                                 </div>
                             </div>
                         </div>
-                        <div class="bg-card rounded-lg p-6">
+                        <div class="bg-card rounded-lg p-6 border border-border">
                             <div class="flex items-center gap-3">
                                 <div class="bg-primary/10 flex h-10 w-10 items-center justify-center rounded-lg">
                                     <Folder :size="18" class="text-primary" />
@@ -136,7 +154,7 @@ onUnmounted(() => {
                     <div v-if="stats.recentNotes && stats.recentNotes.length > 0" class="mt-6">
                         <h2 class="text-foreground mb-4 text-base font-bold">Recent Notes</h2>
                         <div class="grid gap-3 sm:grid-cols-2">
-                            <div v-for="note in stats.recentNotes.slice(0, 4)" :key="note.id" class="bg-card rounded-lg p-4">
+                            <div v-for="note in stats.recentNotes.slice(0, 4)" :key="note.id" class="bg-card rounded-lg p-4 border border-border">
                                 <h3 class="text-foreground mb-1 text-sm font-semibold">{{ note.name }}</h3>
                                 <p class="text-muted-foreground mb-2 line-clamp-2 text-xs">
                                     {{ note.description || 'No description' }}

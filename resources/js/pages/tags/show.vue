@@ -80,7 +80,7 @@ const formatDate = (date: string) => {
         meta-panel-title="Tag Details"
     >
         <!-- Toolbar -->
-        <div class="bg-card mb-4 flex items-center justify-between rounded-lg p-3">
+        <div class="bg-card mb-4 flex items-center justify-between rounded-lg p-3 border border-border">
             <div class="flex items-center gap-3">
                 <div
                     class="flex size-8 items-center justify-center rounded-lg"
@@ -113,7 +113,7 @@ const formatDate = (date: string) => {
         </div>
 
         <!-- Notes with this tag (dense rows) -->
-        <div v-if="pageProps.tag.notes && pageProps.tag.notes.length > 0" class="divide-border divide-y rounded-lg">
+        <div v-if="pageProps.tag.notes && pageProps.tag.notes.length > 0" class="divide-border divide-y rounded-lg border border-border">
             <div
                 v-for="note in pageProps.tag.notes"
                 :key="note.id"
@@ -152,7 +152,7 @@ const formatDate = (date: string) => {
         <!-- Empty state -->
         <div
             v-else
-            class="bg-card mt-2 flex flex-col items-center justify-center rounded-lg p-12"
+            class="bg-card mt-2 flex flex-col items-center justify-center rounded-lg p-12 border border-border"
         >
             <div class="border-border bg-popover mb-4 flex h-12 w-12 items-center justify-center rounded-lg border">
                 <BookOpen :size="22" class="text-muted-foreground/70" />

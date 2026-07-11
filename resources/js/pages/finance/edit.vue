@@ -48,7 +48,7 @@ const submit = () => {
 
     <FluidAppLayout :breadcrumbs="breadcrumbs">
         <!-- Toolbar -->
-        <div class="bg-card mb-6 flex items-center justify-between rounded-lg p-3">
+        <div class="bg-card mb-6 flex items-center justify-between rounded-lg p-3 border border-border">
             <div>
                 <h1 class="text-ink text-base font-bold">Edit Transaction</h1>
                 <p class="text-ink-muted text-xs">Update transaction details</p>

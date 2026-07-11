@@ -79,7 +79,7 @@ const toggleAll = () => {
 
     <FluidAppLayout :breadcrumbs="breadcrumbs">
         <!-- Toolbar -->
-        <div class="bg-card mb-4 flex items-center justify-between rounded-lg p-3">
+        <div class="bg-card mb-4 flex items-center justify-between rounded-lg p-3 border border-border">
             <div>
                 <h1 class="text-ink text-lg font-bold">Spotify Integration</h1>
                 <p class="text-ink-muted text-xs">Connect your account to unlock the music API</p>
@@ -121,7 +121,7 @@ const toggleAll = () => {
                 <!-- Connection Card (when connected) -->
                 <div
                     v-if="props.spotify?.connected"
-                    class="bg-card rounded-lg animate-fade-in mb-6 p-5"
+                    class="bg-card rounded-lg animate-fade-in mb-6 p-5 border border-border"
                     style="--delay: 0.15s"
                 >
                     <div
@@ -182,7 +182,7 @@ const toggleAll = () => {
 
                 <!-- Main Form Card -->
                 <div
-                    class="bg-card rounded-lg animate-fade-in mb-6 p-6"
+                    class="bg-card rounded-lg animate-fade-in mb-6 p-6 border border-border"
                     style="--delay: 0.2s"
                 >
                     <div class="mb-6 flex items-start justify-between gap-4">
@@ -312,7 +312,7 @@ const toggleAll = () => {
                     Secure authorization redirect. Your credentials never touch our servers.
                 </p>
             </div>
-            <div class="bg-card hover:border-[#1DB954]/30 rounded-lg p-4 transition-all">
+            <div class="bg-card hover:border-[#1DB954]/30 rounded-lg p-4 transition-all border border-border">
                 <div class="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-[#1DB954]/15 text-[#1DB954]">
                     <Shield :size="16" />
                 </div>

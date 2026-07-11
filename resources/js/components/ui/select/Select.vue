@@ -62,7 +62,7 @@ onUnmounted(() => {
       type="button"
       :disabled="disabled"
       @click="isOpen = !isOpen"
-      class="inline-flex items-center justify-between rounded-md border border-border bg-popover px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-[#533afd]/50 disabled:cursor-not-allowed disabled:opacity-50 w-[180px] text-foreground"
+      class="inline-flex items-center justify-between rounded-md border border-border bg-popover px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-50 w-[180px] text-foreground"
     >
       <span>{{ selectedLabel }}</span>
       <span class="ml-2 text-muted-foreground/70">▼</span>
