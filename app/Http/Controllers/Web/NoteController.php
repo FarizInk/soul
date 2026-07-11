@@ -99,6 +99,7 @@ class NoteController extends Controller
 
         return Inertia::render('notes/show', [
             'note' => $note,
+            'summarize_status' => (new NoteActions\GetNoteSummarizeStatus)->execute($note),
         ]);
     }
 
