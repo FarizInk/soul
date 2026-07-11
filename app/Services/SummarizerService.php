@@ -84,7 +84,7 @@ class SummarizerService
     private function fetchContent(string $url): ?string
     {
         try {
-            $response = Http::timeout(30)
+            $response = Http::timeout(300)
                 ->withToken($this->apiKey)
                 ->post($this->baseUrl.'/v1/web/fetch', [
                     'model' => $this->fetchModel,
@@ -121,7 +121,7 @@ class SummarizerService
         try {
             $prompt = $customPrompt ?? $this->getDefaultPrompt();
 
-            $response = Http::timeout(60)
+            $response = Http::timeout(300)
                 ->withToken($this->apiKey)
                 ->post($this->baseUrl.'/v1/chat/completions', [
                     'model' => $this->llmModel,
