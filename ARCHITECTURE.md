@@ -39,7 +39,7 @@ System architecture for Soul — a personal platform serving as hub backend API,
 │  External │    │  External Apps  │
 │  Services │    │  (fariz.dev)    │
 │  (Spotify,│    │  Svelte 5 SPA   │
-│   Gemini) │    │  GitHub Pages   │
+│ 9router)  │    │  GitHub Pages   │
 └───────────┘    └─────────────────┘
 ```
 
@@ -119,7 +119,7 @@ soul/
 │   │   └── FortifyServiceProvider  # Auth customization
 │   └── Services/
 │       ├── SpotifyService          # Spotify OAuth + API + auto-refresh
-│       └── SummarizerService       # AI summarization (Gemini 1.5 Flash)
+│       └── SummarizerService       # AI summarization via 9router gateway
 ├── routes/
 │   ├── api.php                     # API endpoints (JSON)
 │   ├── web.php                     # Web routes (Inertia)
@@ -263,8 +263,8 @@ Controller (thin)
 - Market: Indonesia (ID)
 
 ### SummarizerService
-- AI-powered content summarization using **Gemini 1.5 Flash**
-- URL summarization via Jina Reader API
+- AI-powered content summarization via **9router gateway** (self-hosted LLM router)
+- URL content extraction via 9router web fetch (jina-reader)
 - Handles large content with chunking
 - Integrated with Notes for link summarization
 - Regeneratable summaries

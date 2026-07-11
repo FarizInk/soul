@@ -36,7 +36,7 @@ defineProps<{
                 </div>
 
                 <!-- Form Content -->
-                <div class="bg-card border border-border rounded-lg p-6">
+                <div class="bg-card rounded-lg p-6">
                     <slot />
                 </div>
             </div>

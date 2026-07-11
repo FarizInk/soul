@@ -38,6 +38,12 @@
     --color-popover: var(--popover);
     --color-popover-foreground: var(--popover-foreground);
 
+    /* surface aliases — bg-surface-1/2/3 are used across components */
+    --color-surface-1: var(--card);
+    --color-surface-2: var(--popover);
+    --color-surface-3: var(--muted);
+    --color-canvas: var(--background);
+
     --color-primary: var(--primary);
     --color-primary-foreground: var(--primary-foreground);
     --color-primary-hover: var(--primary-hover);
@@ -86,15 +92,15 @@
    ============================================ */
 :root {
     /* Surfaces */
-    --background: #0e0e10;          /* canvas */
+    --background: #0a0a0c;          /* canvas (darkest — page bg) */
     --foreground: #efeff1;          /* ink */
-    --card: #18181b;                /* surface-1 */
+    --card: #1c1c20;                /* surface-1 — cards pop on canvas */
     --card-foreground: #efeff1;
-    --popover: #1f1f23;             /* surface-2 */
+    --popover: #232328;             /* surface-2 — elevated inner */
     --popover-foreground: #efeff1;
-    --secondary: #1f1f23;
+    --secondary: #232328;
     --secondary-foreground: #efeff1;
-    --muted: #26262c;               /* surface-3 (hover/pressed) */
+    --muted: #2a2a31;               /* surface-3 (hover/pressed) */
     --muted-foreground: #adadb8;
     --subdued: #7d7d88;             /* disabled / tertiary */
 

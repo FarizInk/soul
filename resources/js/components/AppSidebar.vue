@@ -21,7 +21,6 @@ import {
     Key,
 } from 'lucide-vue-next';
 import { ref, computed, watch, provide } from 'vue';
-import { useLenis } from '@/composables/useLenis';
 import { dashboard, home, spotify } from '@/routes';
 import apiKeys from '@/routes/api-keys';
 import backups from '@/routes/backups';
@@ -32,8 +31,6 @@ import summarizer from '@/routes/summarizer';
 import tags from '@/routes/tags';
 import tempUpload from '@/routes/temp-upload';
 import userPassword from '@/routes/user-password';
-
-useLenis();
 
 // Provide isOpen state for child components
 provide(
@@ -153,7 +150,7 @@ const logout = () => {
         <!-- Sidebar -->
         <aside
             :class="[
-                'border-sidebar-border fixed inset-y-0 left-0 z-50 flex flex-col border-r bg-sidebar transition-all duration-300 ease-in-out lg:static',
+                'border-border bg-canvas fixed inset-y-0 left-0 z-50 flex flex-col border-r transition-all duration-300 ease-in-out lg:static',
                 // Mobile: closed = translate-x-full, open = translate-x-0
                 // Desktop: always visible, width depends on compact mode
                 isOpen
@@ -165,7 +162,7 @@ const logout = () => {
         >
             <!-- Header -->
             <div
-                class="border-sidebar-border flex h-16 shrink-0 items-center justify-between border-b px-4"
+                class="border-border flex h-16 shrink-0 items-center justify-between border-b px-4"
             >
                 <Link
                     :href="home().url"
@@ -173,9 +170,11 @@ const logout = () => {
                     :class="{ 'w-full justify-center': isCompact || !isOpen }"
                 >
                     <div
-                        class="bg-primary flex size-10 shrink-0 items-center justify-center rounded-lg transition-opacity duration-200 group-hover:opacity-90"
+                        class="bg-primary relative flex size-10 shrink-0 items-center justify-center rounded-lg transition-all duration-200 group-hover:opacity-90 group-hover:shadow-[0_0_20px_rgba(145,70,255,0.3)]"
                     >
-                        <Ghost :size="22" class="text-primary-foreground" />
+                        <!-- Purple ring on hover (Twitch glow effect) -->
+                        <span class="absolute inset-0 rounded-lg ring-2 ring-primary/0 transition-all duration-200 group-hover:ring-primary/30" />
+                        <Ghost :size="22" class="text-on-primary" />
                     </div>
                     <transition
                         enter="transition ease-out duration-200"
@@ -190,11 +189,11 @@ const logout = () => {
                             class="flex flex-col items-start gap-0.5"
                         >
                             <span
-                                class="text-foreground text-sm font-bold tracking-tight"
+                                class="text-ink text-sm font-bold tracking-tight"
                                 >Soul</span
                             >
                             <span
-                                class="text-muted-foreground text-[10px] font-medium"
+                                class="text-ink-muted text-[10px] font-medium"
                                 >Personal CMS</span
                             >
                         </div>
@@ -204,7 +203,7 @@ const logout = () => {
                 <!-- Collapse button (desktop) -->
                 <button
                     @click="toggleSidebar"
-                    class="border-border bg-sidebar text-muted-foreground/70 hover:text-foreground hover:bg-muted absolute top-1/2 -right-3 z-50 hidden size-6 -translate-y-1/2 items-center justify-center rounded-full border transition-all lg:flex"
+                    class="border-border bg-surface-2 text-ink-muted hover:text-ink hover:bg-surface-3 absolute top-1/2 -right-3 z-50 hidden size-6 -translate-y-1/2 items-center justify-center rounded-full border transition-all hover:shadow-md lg:flex"
                     :title="isCompact ? 'Expand' : 'Collapse'"
                 >
                     <ChevronLeft v-if="!isCompact" :size="12" />
@@ -214,7 +213,7 @@ const logout = () => {
                 <!-- Close button (mobile) -->
                 <button
                     @click="closeSidebar"
-                    class="text-muted-foreground/70 hover:text-foreground hover:bg-muted rounded-lg p-1.5 transition-colors lg:hidden"
+                    class="text-ink-muted hover:text-ink hover:bg-surface-2 rounded-lg p-1.5 transition-colors lg:hidden"
                 >
                     <X :size="20" />
                 </button>
@@ -222,34 +221,40 @@ const logout = () => {
 
             <!-- Navigation -->
             <nav
-                class="scrollbar-thin scrollbar-track-white/5 hover:scrollbar-thumb-white/10 scrollbar-thumb-white/20 flex-1 space-y-4 overflow-y-auto px-2.5 py-4"
+                class="flex-1 space-y-5 overflow-y-auto px-3 py-5"
             >
                 <!-- Main Section -->
                 <div v-if="!isCompact && isOpen">
                     <div
-                        class="text-muted-foreground/70 flex items-center gap-2 px-3 py-2 text-[11px] font-bold tracking-wider uppercase"
+                        class="text-ink-subdued flex items-center gap-2 px-3 py-2 text-[11px] font-bold tracking-wider uppercase"
                     >
                         <span
-                            class="bg-muted-foreground/60 h-1 w-1 rounded-full"
+                            class="bg-primary/40 h-1 w-1 rounded-full"
                         />
                         {{ navSections.main.label }}
                     </div>
-                    <div class="space-y-0.5">
+                    <div class="space-y-1">
                         <Link
                             v-for="item in navSections.main.items"
                             :key="item.title"
                             :href="item.href"
                             @click="closeSidebarMobile"
-                            class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors"
+                            class="nav-item group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200"
                             :class="[
                                 isActive(item.href)
-                                    ? 'bg-primary/15 text-primary'
-                                    : 'text-muted-foreground hover:text-foreground hover:bg-muted',
+                                    ? 'bg-primary/15 text-primary shadow-[0_0_0_1px_rgba(145,70,255,0.3)]'
+                                    : 'text-ink-muted hover:text-ink hover:bg-surface-2',
                             ]"
                         >
+                            <!-- Active: purple glow indicator -->
+                            <span
+                                v-if="isActive(item.href)"
+                                class="absolute left-0 top-1/2 h-8 w-0.5 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_8px_rgba(145,70,255,0.8)]"
+                            />
                             <component
                                 :is="item.icon"
                                 class="size-4 shrink-0"
+                                :class="isActive(item.href) ? 'text-primary' : ''"
                             />
                             <span class="font-medium">{{ item.title }}</span>
                         </Link>
@@ -261,29 +266,35 @@ const logout = () => {
                     v-if="!isCompact && isOpen"
                 >
                     <div
-                        class="text-muted-foreground/70 flex items-center gap-2 px-3 py-2 text-[11px] font-bold tracking-wider uppercase"
+                        class="text-ink-subdued flex items-center gap-2 px-3 py-2 text-[11px] font-bold tracking-wider uppercase"
                     >
                         <span
-                            class="bg-muted-foreground/60 h-1 w-1 rounded-full"
+                            class="bg-ink-subdued/60 h-1 w-1 rounded-full"
                         />
                         {{ navSections.tools.label }}
                     </div>
-                    <div class="space-y-0.5">
+                    <div class="space-y-1">
                         <Link
                             v-for="item in navSections.tools.items"
                             :key="item.title"
                             :href="item.href"
                             @click="closeSidebarMobile"
-                            class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors"
+                            class="nav-item group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200"
                             :class="[
                                 isActive(item.href)
-                                    ? 'bg-primary/15 text-primary'
-                                    : 'text-muted-foreground hover:text-foreground hover:bg-muted',
+                                    ? 'bg-primary/15 text-primary shadow-[0_0_0_1px_rgba(145,70,255,0.3)]'
+                                    : 'text-ink-muted hover:text-ink hover:bg-surface-2',
                             ]"
                         >
+                            <!-- Active: purple glow indicator -->
+                            <span
+                                v-if="isActive(item.href)"
+                                class="absolute left-0 top-1/2 h-8 w-0.5 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_8px_rgba(145,70,255,0.8)]"
+                            />
                             <component
                                 :is="item.icon"
                                 class="size-4 shrink-0"
+                                :class="isActive(item.href) ? 'text-primary' : ''"
                             />
                             <span class="font-medium">{{ item.title }}</span>
                         </Link>
@@ -291,7 +302,7 @@ const logout = () => {
                 </div>
 
                 <!-- Collapsed/Compact: Icon-only navigation -->
-                <div v-if="isCompact || !isOpen" class="space-y-2">
+                <div v-if="isCompact || !isOpen" class="space-y-1">
                     <Link
                         v-for="item in [
                             ...navSections.main.items,
@@ -299,17 +310,23 @@ const logout = () => {
                         ]"
                         :key="item.title"
                         :href="item.href"
-                        class="flex items-center justify-center rounded-lg p-2.5 transition-colors"
+                        class="nav-item group relative flex items-center justify-center rounded-lg p-2.5 transition-all duration-200"
                         :class="[
                             isActive(item.href)
-                                ? 'bg-primary/15 text-primary'
-                                : 'text-muted-foreground hover:text-foreground hover:bg-muted',
+                                ? 'bg-primary/15 text-primary shadow-[0_0_0_2px_rgba(145,70,255,0.2)]'
+                                : 'text-ink-muted hover:text-ink hover:bg-surface-2',
                         ]"
                         :title="item.title"
                     >
+                        <!-- Active: purple ring glow -->
+                        <span
+                            v-if="isActive(item.href)"
+                            class="absolute inset-0 rounded-lg ring-2 ring-primary/50"
+                        />
                         <component
                             :is="item.icon"
                             class="size-5"
+                            :class="isActive(item.href) ? 'text-primary' : ''"
                         />
                     </Link>
                 </div>
@@ -317,35 +334,35 @@ const logout = () => {
 
             <!-- Footer -->
             <div
-                class="border-sidebar-border relative border-t"
+                class="border-border relative border-t"
             >
                 <!-- Expanded state -->
                 <div v-if="!isCompact && isOpen" class="p-4">
                     <Menu as="div" class="relative">
                         <MenuButton
                             @click="isUserMenuOpen = !isUserMenuOpen"
-                            class="bg-popover/50 border-border hover:bg-popover group flex w-full cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 transition-all"
+                            class="bg-surface-2 border-border hover:bg-surface-3 group flex w-full cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 transition-all"
                         >
                             <div
-                                class="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold"
+                                class="bg-primary relative flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-on-primary ring-2 ring-transparent transition-all duration-200 group-hover:ring-primary/40"
                             >
                                 {{ user?.name?.charAt(0).toUpperCase() || 'U' }}
                             </div>
                             <div class="min-w-0 flex-1 text-left">
                                 <p
-                                    class="text-foreground truncate text-sm font-medium"
+                                    class="text-ink truncate text-sm font-medium"
                                 >
                                     {{ user?.name }}
                                 </p>
                                 <p
-                                    class="text-muted-foreground/70 truncate text-xs"
+                                    class="text-ink-muted truncate text-xs"
                                 >
                                     {{ user?.email }}
                                 </p>
                             </div>
                             <ChevronUp
                                 :size="14"
-                                class="text-muted-foreground/70 shrink-0 transition-transform duration-200"
+                                class="text-ink-subdued shrink-0 transition-transform duration-200"
                                 :class="{ 'rotate-180': isUserMenuOpen }"
                             />
                         </MenuButton>
@@ -361,7 +378,7 @@ const logout = () => {
                             <MenuItems
                                 v-show="isUserMenuOpen"
                                 static
-                                class="bg-popover border-border shadow-themed/10 absolute right-0 bottom-full left-0 mb-2 overflow-hidden rounded-lg border shadow-lg"
+                                class="bg-surface-1 border-border shadow-popover absolute right-0 bottom-full left-0 mb-2 overflow-hidden rounded-lg border shadow-lg"
                             >
                                 <div class="p-1">
                                     <MenuItem v-slot="{ active: isItemActive }">
@@ -374,8 +391,8 @@ const logout = () => {
                                             class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors"
                                             :class="
                                                 isItemActive
-                                                    ? 'bg-muted text-foreground'
-                                                    : 'text-muted-foreground'
+                                                    ? 'bg-surface-2 text-ink'
+                                                    : 'text-ink-muted'
                                             "
                                         >
                                             <User :size="16" />
@@ -392,8 +409,8 @@ const logout = () => {
                                             class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors"
                                             :class="
                                                 isItemActive
-                                                    ? 'bg-muted text-foreground'
-                                                    : 'text-muted-foreground'
+                                                    ? 'bg-surface-2 text-ink'
+                                                    : 'text-ink-muted'
                                             "
                                         >
                                             <Settings :size="16" />
@@ -407,8 +424,8 @@ const logout = () => {
                                             class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors"
                                             :class="
                                                 isItemActive
-                                                    ? 'bg-destructive/10 text-destructive'
-                                                    : 'text-destructive'
+                                                    ? 'bg-danger/10 text-danger'
+                                                    : 'text-danger'
                                             "
                                         >
                                             <LogOut :size="16" />
@@ -426,7 +443,7 @@ const logout = () => {
                     <Menu as="div" class="relative">
                         <MenuButton
                             @click="isUserMenuOpen = !isUserMenuOpen"
-                            class="bg-primary text-primary-foreground flex size-8 cursor-pointer items-center justify-center rounded-full text-sm font-semibold transition-transform hover:scale-105"
+                            class="bg-primary relative flex size-8 cursor-pointer items-center justify-center rounded-full text-sm font-semibold text-on-primary ring-2 ring-transparent transition-all duration-200 hover:ring-primary/40"
                             :title="user?.name"
                         >
                             {{ user?.name?.charAt(0).toUpperCase() || 'U' }}
@@ -443,19 +460,19 @@ const logout = () => {
                             <MenuItems
                                 v-show="isUserMenuOpen"
                                 static
-                                class="bg-popover border-border shadow-themed/10 absolute bottom-full left-0 z-50 mb-2 w-48 overflow-hidden rounded-lg border shadow-lg"
+                                class="bg-surface-1 border-border shadow-popover absolute bottom-full left-0 z-50 mb-2 w-48 overflow-hidden rounded-lg border shadow-lg"
                             >
                                 <div class="p-2">
                                     <div
                                         class="border-border mb-1 border-b px-3 py-2"
                                     >
                                         <p
-                                            class="text-foreground truncate text-sm font-medium"
+                                            class="text-ink truncate text-sm font-medium"
                                         >
                                             {{ user?.name }}
                                         </p>
                                         <p
-                                            class="text-muted-foreground/70 truncate text-xs"
+                                            class="text-ink-muted truncate text-xs"
                                         >
                                             {{ user?.email }}
                                         </p>
@@ -467,8 +484,8 @@ const logout = () => {
                                             class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors"
                                             :class="
                                                 isItemActive
-                                                    ? 'bg-muted text-foreground'
-                                                    : 'text-muted-foreground'
+                                                    ? 'bg-surface-2 text-ink'
+                                                    : 'text-ink-muted'
                                             "
                                         >
                                             <User :size="16" />
@@ -482,8 +499,8 @@ const logout = () => {
                                             class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors"
                                             :class="
                                                 isItemActive
-                                                    ? 'bg-muted text-foreground'
-                                                    : 'text-muted-foreground'
+                                                    ? 'bg-surface-2 text-ink'
+                                                    : 'text-ink-muted'
                                             "
                                         >
                                             <Settings :size="16" />
@@ -497,8 +514,8 @@ const logout = () => {
                                             class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors"
                                             :class="
                                                 isItemActive
-                                                    ? 'bg-destructive/10 text-destructive'
-                                                    : 'text-destructive'
+                                                    ? 'bg-danger/10 text-danger'
+                                                    : 'text-danger'
                                             "
                                         >
                                             <LogOut :size="16" />
@@ -516,7 +533,7 @@ const logout = () => {
         <!-- Main content -->
         <main class="relative flex flex-1 flex-col overflow-hidden">
             <!-- Page Content -->
-            <div class="flex-1 overflow-auto" data-scroll-root>
+            <div class="flex-1 overflow-auto">
                 <slot />
             </div>
         </main>

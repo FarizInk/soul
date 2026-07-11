@@ -9,7 +9,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import AppLayout from '@/layouts/AppLayout.vue';
+import FluidAppLayout from '@/layouts/FluidAppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { edit } from '@/routes/appearance';
 import { type BreadcrumbItem } from '@/types';
@@ -23,7 +23,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbItems">
+    <FluidAppLayout :breadcrumbs="breadcrumbItems">
         <Head title="Appearance settings" />
 
         <h1 class="sr-only">Appearance Settings</h1>
@@ -54,5 +54,5 @@ const breadcrumbItems: BreadcrumbItem[] = [
                 </CardContent>
             </Card>
         </SettingsLayout>
-    </AppLayout>
+    </FluidAppLayout>
 </template>

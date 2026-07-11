@@ -3,7 +3,7 @@ import { Head, useForm } from '@inertiajs/vue3';
 import { Music, Shield, Lock, Info, ExternalLink } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
 import { generate } from '@/actions/App/Http/Controllers/SpotifyController';
-import AppLayout from '@/layouts/AppLayout.vue';
+import FluidAppLayout from '@/layouts/FluidAppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 
 interface Props {
@@ -77,52 +77,32 @@ const toggleAll = () => {
 <template>
     <Head title="Spotify" />
 
-    <AppLayout :breadcrumbs="breadcrumbs">                <!-- Hero Header -->
-                <header
-                    class="animate-fade-in mb-4 flex items-center gap-4 py-6"
-                >
-                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-[#1DB954] to-[#169c46]">
-                            <Music :size="22" class="text-foreground" />
-                    </div>
-                    <div class="flex-1">
-                        <h1
-                            class="text-2xl font-black tracking-tight sm:text-3xl"
-                        >
-                            <span
-                                class="bg-gradient-to-r from-[#1DB954] via-[#1ed760] to-[#169c46] bg-clip-text text-transparent"
-                                >Spotify</span
-                            >
-                            <span class="text-foreground">
-                                Integration</span
-                            >
-                        </h1>
-                        <p class="text-muted-foreground mt-1">
-                            Connect your account to unlock the music API
-                        </p>
-                    </div>
-                    <div
-                        :class="[
-                            'flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium-sm transition-all',
-                            props.spotify?.connected
-                                ? 'border border-[#1DB954]/30 bg-[#1DB954]/15 text-[#1DB954]'
-                                : 'bg-muted border-border text-muted-foreground/70 border',
-                        ]"
-                    >
-                        <span
-                            :class="[
-                                'h-2 w-2 rounded-full',
-                                props.spotify?.connected
-                                    ? 'animate-status-pulse bg-[#1DB954]'
-                                    : 'bg-muted-foreground/50',
-                            ]"
-                        />
-                        <span>{{
-                            props.spotify?.connected
-                                ? 'Connected'
-                                : 'Not Connected'
-                        }}</span>
-                    </div>
-                </header>
+    <FluidAppLayout :breadcrumbs="breadcrumbs">
+        <!-- Toolbar -->
+        <div class="bg-card mb-4 flex items-center justify-between rounded-lg p-3">
+            <div>
+                <h1 class="text-ink text-lg font-bold">Spotify Integration</h1>
+                <p class="text-ink-muted text-xs">Connect your account to unlock the music API</p>
+            </div>
+            <div
+                :class="[
+                    'flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium transition-all',
+                    props.spotify?.connected
+                        ? 'border border-[#1DB954]/30 bg-[#1DB954]/15 text-[#1DB954]'
+                        : 'bg-muted border-border text-muted-foreground/70 border',
+                ]"
+            >
+                <span
+                    :class="[
+                        'h-2 w-2 rounded-full',
+                        props.spotify?.connected
+                            ? 'bg-[#1DB954]'
+                            : 'bg-muted-foreground/50',
+                    ]"
+                />
+                <span>{{ props.spotify?.connected ? 'Connected' : 'Not Connected' }}</span>
+            </div>
+        </div>
 
                 <!-- Error Alert -->
                 <div
@@ -141,7 +121,7 @@ const toggleAll = () => {
                 <!-- Connection Card (when connected) -->
                 <div
                     v-if="props.spotify?.connected"
-                    class="bg-card border border-border rounded-lg animate-fade-in mb-6 p-5"
+                    class="bg-card rounded-lg animate-fade-in mb-6 p-5"
                     style="--delay: 0.15s"
                 >
                     <div
@@ -202,7 +182,7 @@ const toggleAll = () => {
 
                 <!-- Main Form Card -->
                 <div
-                    class="bg-card border border-border rounded-lg animate-fade-in mb-6 p-6"
+                    class="bg-card rounded-lg animate-fade-in mb-6 p-6"
                     style="--delay: 0.2s"
                 >
                     <div class="mb-6 flex items-start justify-between gap-4">
@@ -319,61 +299,41 @@ const toggleAll = () => {
                     </button>
                 </div>
 
-                <!-- Info Grid -->
-                <div
-                    class="animate-fade-in grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-                    style="--delay: 0.25s"
-                >
-                    <div
-                        class="bg-popover border-border hover:bg-muted hover:border-border -translate-y-0 rounded-xl border p-5 transition-all duration-300"
-                    >
-                        <div
-                            class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/15 text-blue-400"
-                        >
-                            <Lock :size="20" />
-                        </div>
-                        <h3 class="text-foreground mb-1 font-semibold">
-                            OAuth 2.0 Flow
-                        </h3>
-                        <p class="text-muted-foreground/70 text-sm leading-relaxed">
-                            Secure authorization redirect. Your credentials
-                            never touch our servers.
-                        </p>
-                    </div>
-                    <div
-                        class="bg-popover border-border hover:bg-muted hover:border-border -translate-y-0 rounded-xl border p-5 transition-all duration-300"
-                    >
-                        <div
-                            class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#1DB954]/15 text-[#1DB954]"
-                        >
-                            <Shield :size="20" />
-                        </div>
-                        <h3 class="text-foreground mb-1 font-semibold">
-                            Auto Refresh
-                        </h3>
-                        <p class="text-muted-foreground/70 text-sm leading-relaxed">
-                            Tokens refresh automatically. Stay connected without
-                            re-authenticating.
-                        </p>
-                    </div>
-                    <div
-                        class="bg-popover border-border hover:bg-muted hover:border-border -translate-y-0 rounded-xl border p-5 transition-all duration-300 sm:col-span-2 lg:col-span-1"
-                    >
-                        <div
-                            class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-green-500/15 text-green-400"
-                        >
-                            <Info :size="20" />
-                        </div>
-                        <h3 class="text-foreground mb-1 font-semibold">
-                            Admin Access
-                        </h3>
-                        <p class="text-muted-foreground/70 text-sm leading-relaxed">
-                            This page is admin-only. All actions are logged and
-                            monitored.
-                        </p>
-                    </div>
+        <!-- Info Grid -->
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="bg-card hover:border-primary/30 rounded-lg p-4 transition-all">
+                <div class="bg-primary/10 text-primary mb-3 flex h-9 w-9 items-center justify-center rounded-lg">
+                    <Lock :size="16" />
                 </div>
-        </AppLayout>
+                <h3 class="text-foreground mb-1 text-sm font-semibold">
+                    OAuth 2.0 Flow
+                </h3>
+                <p class="text-muted-foreground/70 text-xs leading-relaxed">
+                    Secure authorization redirect. Your credentials never touch our servers.
+                </p>
+            </div>
+            <div class="bg-card hover:border-[#1DB954]/30 rounded-lg p-4 transition-all">
+                <div class="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-[#1DB954]/15 text-[#1DB954]">
+                    <Shield :size="16" />
+                </div>
+                <h3 class="text-foreground mb-1 text-sm font-semibold">
+                    Auto Refresh
+                </h3>
+                <p class="text-muted-foreground/70 text-xs leading-relaxed">
+                    Tokens refresh automatically. Stay connected without re-authenticating.
+                </p>
+            </div>
+            <div class="bg-card hover:border-primary/30 sm:col-span-2 rounded-lg p-4 transition-all lg:col-span-1">
+                <div class="bg-success/10 text-success mb-3 flex h-9 w-9 items-center justify-center rounded-lg">
+                    <Info :size="16" />
+                </div>
+                <h3 class="text-foreground mb-1 text-sm font-semibold">
+                    Admin Access
+                </h3>
+                <p class="text-muted-foreground/70 text-xs leading-relaxed">
+                    This page is admin-only. All actions are logged and monitored.
+                </p>
+            </div>
+        </div>
+    </FluidAppLayout>
 </template>
-                             'flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-all',
-                     class="animate-fade-in mb-6 flex items-center gap-3 rounded-xl border border-red-500/20 bg-red-500/10 p-4"

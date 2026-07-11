@@ -4,11 +4,8 @@ import axios from 'axios';
 import {
     Wallet,
     Plus,
-    DollarSign,
     ArrowUpRight,
     ArrowDownRight,
-    Tag as TagIcon,
-    Calendar,
     Pencil,
     Save,
     X,
@@ -24,7 +21,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import AppLayout from '@/layouts/AppLayout.vue';
+import FluidAppLayout from '@/layouts/FluidAppLayout.vue';
 import finance from '@/routes/finance';
 import { type BreadcrumbItem } from '@/types';
 
@@ -184,319 +181,305 @@ const updateTransaction = async () => {
 <template>
     <Head title="Finance" />
 
-    <AppLayout :breadcrumbs="breadcrumbs">
-                <!-- Header -->
-                <header class="animate-fade-in mb-6 flex items-center justify-between flex-wrap gap-4 py-6">
-                    <div class="flex items-center gap-4">
-                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary">
-                            <Wallet :size="22" class="text-primary-foreground" />
-                        </div>
-                        <div>
-                            <h1 class="text-foreground text-2xl font-black tracking-tight sm:text-3xl">Finance</h1>
-                            <p class="text-muted-foreground">Track your income and expenses</p>
-                        </div>
-                    </div>
-                    <Button @click="openCreateModal">
-                        <Plus class="mr-2 size-4" />
-                        Add Transaction
-                    </Button>
-                </header>
+    <FluidAppLayout :breadcrumbs="breadcrumbs">
+        <!-- Toolbar -->
+        <div class="bg-card mb-4 flex flex-wrap items-center gap-2 rounded-lg p-2.5">
+            <div class="flex items-center gap-2 pr-1">
+                <h1 class="text-ink text-base font-bold">Finance</h1>
+                <span class="text-ink-muted font-mono text-xs tabular-nums">
+                    {{ pagination?.total ?? 0 }}
+                </span>
+            </div>
+            <Button size="sm" @click="openCreateModal" class="ml-auto">
+                <Plus :size="15" />
+                Add Transaction
+            </Button>
+        </div>
 
-                <!-- Summary Cards -->
-                <div v-if="summary" class="animate-fade-in mb-8 grid gap-4 sm:grid-cols-3" style="--delay: 0.05s">
-                    <!-- Income -->
-                    <div class="bg-card border border-border rounded-lg tv-card p-6">
-                        <div class="flex items-center gap-3 mb-3">
-                            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
-                                <ArrowUpRight :size="20" class="text-primary" />
-                            </div>
-                            <span class="text-muted-foreground text-sm font-medium">Total Income</span>
-                        </div>
-                        <p class="text-success font-mono tabular-nums text-2xl font-bold">{{ formatAmount(summary.total_income) }}</p>
-                    </div>
+        <!-- Summary strip (compact, 3 cells) -->
+        <div v-if="summary" class="mb-4 grid grid-cols-3 gap-2">
+            <div class="bg-card rounded-lg p-3">
+                <p class="text-muted-foreground/70 text-[10px] tracking-wider uppercase">Income</p>
+                <p class="text-success font-mono text-base font-bold tracking-tight tabular-nums sm:text-lg">
+                    {{ formatAmount(summary.total_income) }}
+                </p>
+            </div>
+            <div class="bg-card rounded-lg p-3">
+                <p class="text-muted-foreground/70 text-[10px] tracking-wider uppercase">Expense</p>
+                <p class="text-destructive font-mono text-base font-bold tracking-tight tabular-nums sm:text-lg">
+                    {{ formatAmount(summary.total_expense) }}
+                </p>
+            </div>
+            <div class="bg-card rounded-lg p-3">
+                <p class="text-muted-foreground/70 text-[10px] tracking-wider uppercase">Balance</p>
+                <p
+                    class="font-mono text-base font-bold tracking-tight tabular-nums sm:text-lg"
+                    :class="summary.balance >= 0 ? 'text-success' : 'text-destructive'"
+                >
+                    {{ formatAmount(summary.balance) }}
+                </p>
+            </div>
+        </div>
 
-                    <!-- Expense -->
-                    <div class="bg-card border border-border rounded-lg tv-card p-6">
-                        <div class="flex items-center gap-3 mb-3">
-                            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-red-500/10">
-                                <ArrowDownRight :size="20" class="text-gold" />
-                            </div>
-                            <span class="text-muted-foreground text-sm font-medium">Total Expense</span>
-                        </div>
-                        <p class="text-destructive font-mono tabular-nums text-2xl font-bold">{{ formatAmount(summary.total_expense) }}</p>
-                    </div>
+        <!-- Transactions (dense rows) -->
+        <div v-if="transactions && transactions.length > 0" class="divide-border divide-y">
+            <div
+                v-for="transaction in transactions"
+                :key="transaction.id"
+                class="tv-row group flex items-center gap-3 px-1 py-2.5"
+            >
+                <ArrowUpRight v-if="transaction.type === 'income'" :size="16" class="text-success shrink-0" />
+                <ArrowDownRight v-else :size="16" class="text-destructive shrink-0" />
 
-                    <!-- Balance -->
-                    <div class="bg-card border border-border rounded-lg tv-card p-6">
-                        <div class="flex items-center gap-3 mb-3">
-                            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
-                                <DollarSign :size="20" class="text-primary" />
-                            </div>
-                            <span class="text-muted-foreground text-sm font-medium">Balance</span>
-                        </div>
-                        <p class="font-mono tabular-nums text-2xl font-bold" :class="summary.balance >= 0 ? 'text-success' : 'text-destructive'">
-                            {{ formatAmount(summary.balance) }}
-                        </p>
+                <div class="min-w-0 flex-1">
+                    <p class="text-foreground truncate text-sm font-medium">
+                        {{ transaction.description || 'No description' }}
+                    </p>
+                    <div class="flex items-center gap-2">
+                        <span class="text-muted-foreground/70 font-mono text-xs tabular-nums">
+                            {{ formatDate(transaction.transaction_date) }}
+                        </span>
+                        <span
+                            v-for="tag in transaction.tags.slice(0, 2)"
+                            :key="tag.id"
+                            class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium"
+                            :style="{ backgroundColor: tag.color + '18', color: tag.color }"
+                        >
+                            {{ tag.name }}
+                        </span>
+                        <span v-if="transaction.tags.length > 2" class="text-muted-foreground/70 text-[10px]">
+                            +{{ transaction.tags.length - 2 }}
+                        </span>
                     </div>
                 </div>
 
-                <!-- Transactions List -->
-                <div v-if="transactions && transactions.length > 0" class="animate-fade-in space-y-3" style="--delay: 0.1s">
-                    <div
-                        v-for="transaction in transactions"
-                        :key="transaction.id"
-                        class="bg-card border border-border rounded-lg tv-card group flex items-center justify-between flex-wrap gap-4 p-5 transition-all duration-300 hover:bg-muted"
+                <span
+                    class="font-mono text-sm font-bold tabular-nums"
+                    :class="transaction.type === 'income' ? 'text-success' : 'text-destructive'"
+                >
+                    {{ transaction.type === 'income' ? '+' : '-' }}{{ formatAmount(transaction.amount) }}
+                </span>
+
+                <div class="tv-row-actions relative z-10 flex shrink-0 items-center">
+                    <button
+                        @click="openEditModal(transaction)"
+                        class="text-muted-foreground hover:text-foreground hover:bg-popover rounded-md p-1.5 transition-colors"
+                        title="Edit transaction"
                     >
-                        <div class="flex items-center gap-4">
-                            <div
-                                class="flex h-12 w-12 items-center justify-center rounded-xl"
-                                :class="transaction.type === 'income' ? 'bg-primary/10' : 'bg-red-500/10'"
+                        <Pencil :size="13" />
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty state -->
+        <div
+            v-else
+            class="bg-card mt-2 flex flex-col items-center justify-center rounded-lg p-12"
+        >
+            <div class="border-border bg-popover mb-4 flex h-14 w-14 items-center justify-center rounded-lg border">
+                <Wallet :size="26" class="text-muted-foreground/70" />
+            </div>
+            <h3 class="text-foreground mb-1 text-base font-bold">No transactions yet</h3>
+            <p class="text-muted-foreground/70 mb-5 text-sm">Start tracking your finances</p>
+            <Button size="sm" @click="openCreateModal">
+                <Plus :size="15" />
+                Add Transaction
+            </Button>
+        </div>
+
+        <!-- Pagination -->
+        <div
+            v-if="pagination && pagination.totalPages > 1"
+            class="mt-6 flex items-center justify-center gap-1"
+        >
+            <Link
+                v-for="page in pagination.totalPages"
+                :key="page"
+                :href="finance.index({ query: { page } }).url"
+                class="flex h-8 w-8 items-center justify-center rounded-md text-xs font-medium transition-colors"
+                :class="pagination.page === page
+                    ? 'bg-primary text-white'
+                    : ' bg-card text-muted-foreground hover:bg-muted '"
+            >
+                {{ page }}
+            </Link>
+        </div>
+
+        <!-- Create Transaction Modal -->
+        <Dialog :open="isCreateModalOpen" @update:open="isCreateModalOpen = $event">
+            <DialogContent class="bg-card max-w-md rounded-lg">
+                <DialogHeader>
+                    <DialogTitle class="text-foreground">Add Transaction</DialogTitle>
+                    <DialogDescription class="text-muted-foreground">Record a new income or expense</DialogDescription>
+                </DialogHeader>
+
+                <div class="space-y-5 py-2">
+                    <!-- Type -->
+                    <div class="space-y-2">
+                        <label class="text-foreground mb-1.5 block text-sm font-medium">Type *</label>
+                        <div class="flex gap-3">
+                            <button
+                                type="button"
+                                @click="createForm.type = 'income'"
+                                class="flex flex-1 items-center justify-center gap-2 rounded-md border px-4 py-2.5 transition-colors"
+                                :class="createForm.type === 'income'
+                                    ? 'border-primary/40 bg-primary/15 text-primary'
+                                    : 'border-border bg-popover text-muted-foreground hover:bg-muted'"
                             >
-                                <ArrowUpRight v-if="transaction.type === 'income'" :size="22" class="text-primary" />
-                                <ArrowDownRight v-else :size="22" class="text-gold" />
-                            </div>
-                            <div>
-                                <p class="text-foreground font-semibold">
-                                    {{ transaction.description || 'No description' }}
-                                </p>
-                                <div class="flex items-center gap-3 mt-1">
-                                    <span class="text-muted-foreground/70 flex items-center gap-1 text-xs">
-                                        <Calendar :size="12" />
-                                        {{ formatDate(transaction.transaction_date) }}
-                                    </span>
-                                    <span
-                                        v-for="tag in transaction.tags"
-                                        :key="tag.id"
-                                        class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium"
-                                        :style="{ backgroundColor: tag.color + '20', color: tag.color }"
-                                    >
-                                        <TagIcon :size="10" />
-                                        {{ tag.name }}
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-4">
-                            <span
-                                class="font-mono tabular-nums text-lg font-bold"
-                                :class="transaction.type === 'income' ? 'text-success' : 'text-destructive'"
+                                <ArrowUpRight :size="16" />
+                                <span class="text-sm font-medium">Income</span>
+                            </button>
+                            <button
+                                type="button"
+                                @click="createForm.type = 'expense'"
+                                class="flex flex-1 items-center justify-center gap-2 rounded-md border px-4 py-2.5 transition-colors"
+                                :class="createForm.type === 'expense'
+                                    ? 'border-destructive/40 bg-destructive/15 text-destructive'
+                                    : 'border-border bg-popover text-muted-foreground hover:bg-muted'"
                             >
-                                {{ transaction.type === 'income' ? '+' : '-' }}{{ formatAmount(transaction.amount) }}
-                            </span>
-                            <div class="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-                                <button
-                                    @click="openEditModal(transaction)"
-                                    class="hover:bg-muted flex h-8 w-8 items-center justify-center rounded-lg transition-colors"
-                                >
-                                    <Pencil :size="14" class="text-muted-foreground" />
-                                </button>
-                            </div>
+                                <ArrowDownRight :size="16" />
+                                <span class="text-sm font-medium">Expense</span>
+                            </button>
                         </div>
+                    </div>
+
+                    <!-- Amount -->
+                    <div class="space-y-2">
+                        <label class="text-foreground mb-1.5 block text-sm font-medium">Amount (IDR) *</label>
+                        <input
+                            v-model="createForm.amount"
+                            type="number"
+                            min="1"
+                            placeholder="e.g. 50000"
+                            class="border-border bg-popover text-foreground placeholder:text-muted-foreground/70 focus:border-primary/40 focus:ring-primary/15 w-full rounded-md border px-4 py-2.5 transition-colors focus:ring-2 focus:outline-none"
+                            :class="{ 'border-destructive/50': createForm.errors.amount }"
+                        />
+                        <p v-if="createForm.errors.amount" class="text-destructive text-xs">{{ createForm.errors.amount }}</p>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="space-y-2">
+                        <label class="text-foreground mb-1.5 block text-sm font-medium">Description</label>
+                        <input
+                            v-model="createForm.description"
+                            type="text"
+                            placeholder="e.g. Makan siang"
+                            class="border-border bg-popover text-foreground placeholder:text-muted-foreground/70 focus:border-primary/40 focus:ring-primary/15 w-full rounded-md border px-4 py-2.5 transition-colors focus:ring-2 focus:outline-none"
+                            :class="{ 'border-destructive/50': createForm.errors.description }"
+                        />
+                        <p v-if="createForm.errors.description" class="text-destructive text-xs">{{ createForm.errors.description }}</p>
+                    </div>
+
+                    <!-- Date -->
+                    <div class="space-y-2">
+                        <label class="text-foreground mb-1.5 block text-sm font-medium">Date</label>
+                        <input
+                            v-model="createForm.transaction_date"
+                            type="datetime-local"
+                            class="border-border bg-popover text-foreground focus:border-primary/40 focus:ring-primary/15 w-full rounded-md border px-4 py-2.5 transition-colors focus:ring-2 focus:outline-none"
+                        />
                     </div>
                 </div>
 
-                <!-- Empty State -->
-                <div v-else class="bg-card border border-border rounded-lg animate-fade-in flex flex-col items-center justify-center p-12" style="--delay: 0.1s">
-                    <div class="bg-popover border-border mb-4 flex h-16 w-16 items-center justify-center rounded-xl border">
-                        <Wallet :size="32" class="text-muted-foreground/70" />
-                    </div>
-                    <h3 class="text-foreground mb-2 text-xl font-bold">No transactions yet</h3>
-                    <p class="text-muted-foreground/70 mb-6">Start tracking your finances</p>
-                    <Button @click="openCreateModal">
-                        <Plus class="mr-2 size-4" />
-                        Add Transaction
+                <DialogFooter class="gap-2">
+                    <Button type="button" variant="outline" @click="isCreateModalOpen = false">
+                        <X :size="14" class="mr-1.5" />Cancel
                     </Button>
+                    <Button type="button" :disabled="createForm.processing" @click="createTransaction">
+                        <Loader2 v-if="createForm.processing" :size="14" class="mr-1.5 animate-spin" />
+                        <Save v-else :size="14" class="mr-1.5" />
+                        {{ createForm.processing ? 'Adding...' : 'Add Transaction' }}
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+
+        <!-- Edit Transaction Modal -->
+        <Dialog :open="isEditModalOpen" @update:open="isEditModalOpen = $event">
+            <DialogContent class="bg-card max-w-md rounded-lg">
+                <DialogHeader>
+                    <DialogTitle class="text-foreground">Edit Transaction</DialogTitle>
+                    <DialogDescription class="text-muted-foreground">Update transaction details</DialogDescription>
+                </DialogHeader>
+
+                <div class="space-y-5 py-2">
+                    <!-- Type -->
+                    <div class="space-y-2">
+                        <label class="text-foreground mb-1.5 block text-sm font-medium">Type *</label>
+                        <div class="flex gap-3">
+                            <button
+                                type="button"
+                                @click="editForm.type = 'income'"
+                                class="flex flex-1 items-center justify-center gap-2 rounded-md border px-4 py-2.5 transition-colors"
+                                :class="editForm.type === 'income'
+                                    ? 'border-primary/40 bg-primary/15 text-primary'
+                                    : 'border-border bg-popover text-muted-foreground hover:bg-muted'"
+                            >
+                                <ArrowUpRight :size="16" />
+                                <span class="text-sm font-medium">Income</span>
+                            </button>
+                            <button
+                                type="button"
+                                @click="editForm.type = 'expense'"
+                                class="flex flex-1 items-center justify-center gap-2 rounded-md border px-4 py-2.5 transition-colors"
+                                :class="editForm.type === 'expense'
+                                    ? 'border-destructive/40 bg-destructive/15 text-destructive'
+                                    : 'border-border bg-popover text-muted-foreground hover:bg-muted'"
+                            >
+                                <ArrowDownRight :size="16" />
+                                <span class="text-sm font-medium">Expense</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Amount -->
+                    <div class="space-y-2">
+                        <label class="text-foreground mb-1.5 block text-sm font-medium">Amount (IDR) *</label>
+                        <input
+                            v-model="editForm.amount"
+                            type="number"
+                            min="1"
+                            class="border-border bg-popover text-foreground focus:border-primary/40 focus:ring-primary/15 w-full rounded-md border px-4 py-2.5 transition-colors focus:ring-2 focus:outline-none"
+                            :class="{ 'border-destructive/50': editForm.errors.amount }"
+                        />
+                        <p v-if="editForm.errors.amount" class="text-destructive text-xs">{{ editForm.errors.amount }}</p>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="space-y-2">
+                        <label class="text-foreground mb-1.5 block text-sm font-medium">Description</label>
+                        <input
+                            v-model="editForm.description"
+                            type="text"
+                            class="border-border bg-popover text-foreground focus:border-primary/40 focus:ring-primary/15 w-full rounded-md border px-4 py-2.5 transition-colors focus:ring-2 focus:outline-none"
+                            :class="{ 'border-destructive/50': editForm.errors.description }"
+                        />
+                        <p v-if="editForm.errors.description" class="text-destructive text-xs">{{ editForm.errors.description }}</p>
+                    </div>
+
+                    <!-- Date -->
+                    <div class="space-y-2">
+                        <label class="text-foreground mb-1.5 block text-sm font-medium">Date</label>
+                        <input
+                            v-model="editForm.transaction_date"
+                            type="datetime-local"
+                            class="border-border bg-popover text-foreground focus:border-primary/40 focus:ring-primary/15 w-full rounded-md border px-4 py-2.5 transition-colors focus:ring-2 focus:outline-none"
+                        />
+                    </div>
                 </div>
 
-                <!-- Pagination -->
-                <div v-if="pagination && pagination.totalPages > 1" class="animate-fade-in mt-8 flex items-center justify-center gap-2" style="--delay: 0.2s">
-                    <Link
-                        v-for="page in pagination.totalPages"
-                        :key="page"
-                        :href="finance.index({ query: { page } }).url"
-                        class="flex h-10 w-10 items-center justify-center rounded-xl text-sm font-medium transition-all duration-200"
-                        :class="pagination.page === page
-                            ? 'text-white bg-primary'
-                            : 'bg-card border border-border rounded-lg border-border border text-muted-foreground hover:bg-muted'"
-                    >
-                        {{ page }}
-                    </Link>
-                </div>
-
-                <!-- Create Transaction Modal -->
-                <Dialog :open="isCreateModalOpen" @update:open="isCreateModalOpen = $event">
-                    <DialogContent class="bg-card border border-border rounded-lg border-border max-w-md">
-                        <DialogHeader>
-                            <DialogTitle class="text-foreground">Add Transaction</DialogTitle>
-                            <DialogDescription class="text-muted-foreground">Record a new income or expense</DialogDescription>
-                        </DialogHeader>
-
-                        <div class="space-y-5 py-2">
-                            <!-- Type -->
-                            <div class="space-y-2">
-                                <label class="text-foreground text-sm font-medium block mb-1.5">Type *</label>
-                                <div class="flex gap-3">
-                                    <button
-                                        type="button"
-                                        @click="createForm.type = 'income'"
-                                        class="flex flex-1 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 transition-all duration-200"
-                                        :class="createForm.type === 'income'
-                                            ? 'border-primary/30 bg-primary/10 text-primary'
-                                            : 'bg-popover border-border text-muted-foreground hover:bg-muted'"
-                                    >
-                                        <ArrowUpRight :size="16" />
-                                        <span class="text-sm font-medium">Income</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        @click="createForm.type = 'expense'"
-                                        class="flex flex-1 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 transition-all duration-200"
-                                        :class="createForm.type === 'expense'
-                                            ? 'border-red-500/30 bg-red-500/10 text-gold'
-                                            : 'bg-popover border-border text-muted-foreground hover:bg-muted'"
-                                    >
-                                        <ArrowDownRight :size="16" />
-                                        <span class="text-sm font-medium">Expense</span>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Amount -->
-                            <div class="space-y-2">
-                                <label class="text-foreground text-sm font-medium block mb-1.5">Amount (IDR) *</label>
-                                <input
-                                    v-model="createForm.amount"
-                                    type="number"
-                                    min="1"
-                                    placeholder="e.g. 50000"
-                                    class="bg-popover border-border text-foreground placeholder:text-muted-foreground/70 w-full rounded-xl border px-4 py-2.5 transition-all focus:border-primary/30 focus:ring-2 focus:ring-primary/10 focus:outline-none"
-                                    :class="{ 'border-red-500/50': createForm.errors.amount }"
-                                />
-                                <p v-if="createForm.errors.amount" class="text-xs text-red-400">{{ createForm.errors.amount }}</p>
-                            </div>
-
-                            <!-- Description -->
-                            <div class="space-y-2">
-                                <label class="text-foreground text-sm font-medium block mb-1.5">Description</label>
-                                <input
-                                    v-model="createForm.description"
-                                    type="text"
-                                    placeholder="e.g. Makan siang"
-                                    class="bg-popover border-border text-foreground placeholder:text-muted-foreground/70 w-full rounded-xl border px-4 py-2.5 transition-all focus:border-primary/30 focus:ring-2 focus:ring-primary/10 focus:outline-none"
-                                    :class="{ 'border-red-500/50': createForm.errors.description }"
-                                />
-                                <p v-if="createForm.errors.description" class="text-xs text-red-400">{{ createForm.errors.description }}</p>
-                            </div>
-
-                            <!-- Date -->
-                            <div class="space-y-2">
-                                <label class="text-foreground text-sm font-medium block mb-1.5">Date</label>
-                                <input
-                                    v-model="createForm.transaction_date"
-                                    type="datetime-local"
-                                    class="bg-popover border-border text-foreground w-full rounded-xl border px-4 py-2.5 transition-all focus:border-primary/30 focus:ring-2 focus:ring-primary/10 focus:outline-none"
-                                />
-                            </div>
-                        </div>
-
-                        <DialogFooter class="gap-2">
-                            <Button type="button" variant="outline" @click="isCreateModalOpen = false">
-                                <X :size="14" class="mr-1.5" />Cancel
-                            </Button>
-                            <Button type="button" :disabled="createForm.processing" @click="createTransaction">
-                                <Loader2 v-if="createForm.processing" :size="14" class="mr-1.5 animate-spin" />
-                                <Save v-else :size="14" class="mr-1.5" />
-                                {{ createForm.processing ? 'Adding...' : 'Add Transaction' }}
-                            </Button>
-                        </DialogFooter>
-                    </DialogContent>
-                </Dialog>
-
-                <!-- Edit Transaction Modal -->
-                <Dialog :open="isEditModalOpen" @update:open="isEditModalOpen = $event">
-                    <DialogContent class="bg-card border border-border rounded-lg border-border max-w-md">
-                        <DialogHeader>
-                            <DialogTitle class="text-foreground">Edit Transaction</DialogTitle>
-                            <DialogDescription class="text-muted-foreground">Update transaction details</DialogDescription>
-                        </DialogHeader>
-
-                        <div class="space-y-5 py-2">
-                            <!-- Type -->
-                            <div class="space-y-2">
-                                <label class="text-foreground text-sm font-medium block mb-1.5">Type *</label>
-                                <div class="flex gap-3">
-                                    <button
-                                        type="button"
-                                        @click="editForm.type = 'income'"
-                                        class="flex flex-1 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 transition-all duration-200"
-                                        :class="editForm.type === 'income'
-                                            ? 'border-primary/30 bg-primary/10 text-primary'
-                                            : 'bg-popover border-border text-muted-foreground hover:bg-muted'"
-                                    >
-                                        <ArrowUpRight :size="16" />
-                                        <span class="text-sm font-medium">Income</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        @click="editForm.type = 'expense'"
-                                        class="flex flex-1 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 transition-all duration-200"
-                                        :class="editForm.type === 'expense'
-                                            ? 'border-red-500/30 bg-red-500/10 text-gold'
-                                            : 'bg-popover border-border text-muted-foreground hover:bg-muted'"
-                                    >
-                                        <ArrowDownRight :size="16" />
-                                        <span class="text-sm font-medium">Expense</span>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Amount -->
-                            <div class="space-y-2">
-                                <label class="text-foreground text-sm font-medium block mb-1.5">Amount (IDR) *</label>
-                                <input
-                                    v-model="editForm.amount"
-                                    type="number"
-                                    min="1"
-                                    class="bg-popover border-border text-foreground w-full rounded-xl border px-4 py-2.5 transition-all focus:border-primary/30 focus:ring-2 focus:ring-primary/10 focus:outline-none"
-                                    :class="{ 'border-red-500/50': editForm.errors.amount }"
-                                />
-                                <p v-if="editForm.errors.amount" class="text-xs text-red-400">{{ editForm.errors.amount }}</p>
-                            </div>
-
-                            <!-- Description -->
-                            <div class="space-y-2">
-                                <label class="text-foreground text-sm font-medium block mb-1.5">Description</label>
-                                <input
-                                    v-model="editForm.description"
-                                    type="text"
-                                    class="bg-popover border-border text-foreground w-full rounded-xl border px-4 py-2.5 transition-all focus:border-primary/30 focus:ring-2 focus:ring-primary/10 focus:outline-none"
-                                    :class="{ 'border-red-500/50': editForm.errors.description }"
-                                />
-                                <p v-if="editForm.errors.description" class="text-xs text-red-400">{{ editForm.errors.description }}</p>
-                            </div>
-
-                            <!-- Date -->
-                            <div class="space-y-2">
-                                <label class="text-foreground text-sm font-medium block mb-1.5">Date</label>
-                                <input
-                                    v-model="editForm.transaction_date"
-                                    type="datetime-local"
-                                    class="bg-popover border-border text-foreground w-full rounded-xl border px-4 py-2.5 transition-all focus:border-primary/30 focus:ring-2 focus:ring-primary/10 focus:outline-none"
-                                />
-                            </div>
-                        </div>
-
-                        <DialogFooter class="gap-2">
-                            <Button type="button" variant="outline" @click="isEditModalOpen = false">
-                                <X :size="14" class="mr-1.5" />Cancel
-                            </Button>
-                            <Button type="button" :disabled="editForm.processing" @click="updateTransaction">
-                                <Loader2 v-if="editForm.processing" :size="14" class="mr-1.5 animate-spin" />
-                                <Save v-else :size="14" class="mr-1.5" />
-                                {{ editForm.processing ? 'Saving...' : 'Save Changes' }}
-                            </Button>
-                        </DialogFooter>
-                    </DialogContent>
-                </Dialog>
-        </AppLayout>
+                <DialogFooter class="gap-2">
+                    <Button type="button" variant="outline" @click="isEditModalOpen = false">
+                        <X :size="14" class="mr-1.5" />Cancel
+                    </Button>
+                    <Button type="button" :disabled="editForm.processing" @click="updateTransaction">
+                        <Loader2 v-if="editForm.processing" :size="14" class="mr-1.5 animate-spin" />
+                        <Save v-else :size="14" class="mr-1.5" />
+                        {{ editForm.processing ? 'Saving...' : 'Save Changes' }}
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    </FluidAppLayout>
 </template>
