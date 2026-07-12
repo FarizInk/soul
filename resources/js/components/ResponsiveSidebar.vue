@@ -7,7 +7,6 @@ import {
     Music,
     Database,
     Sparkles,
-    ChevronLeft,
     ChevronRight,
     LogOut,
     Ghost,
@@ -32,7 +31,8 @@ import tempUpload from '@/routes/temp-upload';
 // Inject state from FluidAppLayout
 const isMobile = inject<Ref<boolean>>('isMobile', ref(false));
 const isDesktop = inject<Ref<boolean>>('isDesktop', ref(false));
-const sidebarCollapsed = inject<Ref<boolean>>('sidebarCollapsed', ref(false));
+// Collapse mode is disabled (no toggle) — sidebar is permanently expanded.
+const collapsed = false;
 
 const page = usePage();
 const currentUrl = computed(() => page.url);
@@ -109,16 +109,6 @@ const quickActions = [
                     <span class="text-ink-muted text-[10px] font-medium">Personal CMS</span>
                 </div>
             </Link>
-
-            <!-- Collapse toggle (desktop) -->
-            <button
-                v-if="isDesktop"
-                @click="sidebarCollapsed = !sidebarCollapsed"
-                class="border-border bg-surface-2 text-ink-muted hover:text-ink hover:bg-surface-3 absolute top-1/2 -right-3 z-50 hidden size-6 -translate-y-1/2 items-center justify-center rounded-full border transition-all hover:shadow-md lg:flex"
-            >
-                <ChevronLeft v-if="!collapsed" :size="12" />
-                <ChevronRight v-else :size="12" />
-            </button>
         </div>
 
         <!-- Navigation -->
