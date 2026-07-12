@@ -145,7 +145,7 @@ return [
 
     'features' => [
         // Features::registration(), // Disabled - no public registration
-        Features::resetPasswords(),
+        // Features::resetPasswords(), // Disabled - forgot/reset password removed
         Features::emailVerification(),
         Features::twoFactorAuthentication([
             'confirm' => true,
