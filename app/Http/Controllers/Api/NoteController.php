@@ -58,6 +58,7 @@ class NoteController extends Controller
             'description' => ['nullable', 'string'],
             'is_public' => ['nullable', 'boolean'],
             'is_favorite' => ['nullable', 'boolean'],
+            'is_pinned' => ['nullable', 'boolean'],
             'tag_ids' => ['nullable', 'array'],
             'tag_ids.*' => ['string'],
             'files' => ['nullable', 'array', 'max:10'],
@@ -109,6 +110,7 @@ class NoteController extends Controller
             'description' => ['nullable', 'string'],
             'is_public' => ['nullable', 'boolean'],
             'is_favorite' => ['nullable', 'boolean'],
+            'is_pinned' => ['nullable', 'boolean'],
             'tag_ids' => ['nullable', 'array'],
             'tag_ids.*' => ['string'],
             'files' => ['nullable', 'array', 'max:10'],
@@ -126,6 +128,16 @@ class NoteController extends Controller
         return response()->json([
             'success' => true,
             'data' => $result['note']->toArray(),
+        ]);
+    }
+
+    public function togglePin(Note $note): JsonResponse
+    {
+        $note->update(['is_pinned' => ! $note->is_pinned]);
+
+        return response()->json([
+            'success' => true,
+            'data' => $note->fresh()->toArray(),
         ]);
     }
 

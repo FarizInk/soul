@@ -38,6 +38,11 @@ class GetNotes
             $query->where('is_favorite', $request->boolean('is_favorite'));
         }
 
+        // Filter by is_pinned
+        if ($request->has('is_pinned')) {
+            $query->where('is_pinned', $request->boolean('is_pinned'));
+        }
+
         // Filter by tag
         if ($request->has('tag')) {
             $query->whereHas('tags', fn ($q) => $q->where('tags.id', $request->input('tag')));
@@ -59,7 +64,9 @@ class GetNotes
             });
         }
 
-        // Sorting
+        // Sorting — pinned notes always float to the top, then the requested sort.
+        $query->orderBy('is_pinned', 'desc');
+
         $sortBy = $request->input('sort_by', 'created_at');
         $sortOrder = $request->input('sort_order', 'desc');
         if (in_array($sortBy, ['created_at', 'updated_at', 'name'])) {

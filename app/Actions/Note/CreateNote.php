@@ -26,6 +26,7 @@ class CreateNote
         $note->description = $validated['description'] ?? null;
         $note->is_public = $validated['is_public'] ?? false;
         $note->is_favorite = $validated['is_favorite'] ?? false;
+        $note->is_pinned = $validated['is_pinned'] ?? false;
 
         // Generate link_summarize if link is provided
         if (! empty($validated['link'])) {

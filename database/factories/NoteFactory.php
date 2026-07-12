@@ -23,6 +23,7 @@ class NoteFactory extends Factory
             'description' => fake()->optional(30)->text(),
             'is_public' => fake()->boolean(),
             'is_favorite' => fake()->boolean(20),
+            'is_pinned' => fake()->boolean(20),
         ];
     }
 }

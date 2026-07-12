@@ -26,6 +26,7 @@ class Note extends Model
         'description',
         'is_public',
         'is_favorite',
+        'is_pinned',
     ];
 
     public function tags(): BelongsToMany
@@ -48,6 +49,7 @@ class Note extends Model
         return [
             'is_public' => 'boolean',
             'is_favorite' => 'boolean',
+            'is_pinned' => 'boolean',
         ];
     }
 }

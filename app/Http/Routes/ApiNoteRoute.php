@@ -26,6 +26,7 @@ class ApiNoteRoute extends BaseRoute
             $this->router->get('/deleted', [NoteController::class, 'deleted'])->name('api.notes.deleted');
             $this->router->put('/{note}', [NoteController::class, 'update'])->name('api.notes.update');
             $this->router->patch('/{note}', [NoteController::class, 'update'])->name('api.notes.patch');
+            $this->router->patch('/{note}/toggle-pin', [NoteController::class, 'togglePin'])->name('api.notes.toggle-pin');
             $this->router->delete('/{note}', [NoteController::class, 'destroy'])->name('api.notes.destroy');
             $this->router->post('/{noteId}/restore', [NoteController::class, 'restore'])->name('api.notes.restore');
             $this->router->delete('/{noteId}/permanent', [NoteController::class, 'permanentDestroy'])->name('api.notes.permanentDestroy');

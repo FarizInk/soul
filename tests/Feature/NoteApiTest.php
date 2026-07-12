@@ -215,6 +215,62 @@ test('can filter notes by is_favorite', function () {
     expect($notes[0]['is_favorite'])->toBeTrue();
 })->skip($skipWithoutS3, 'S3 not configured - presigned URL generation will fail');
 
+test('can filter notes by is_pinned', function () {
+    Note::factory()->create(['is_pinned' => true]);
+    Note::factory()->create(['is_pinned' => false]);
+
+    $user = User::factory()->create();
+
+    $response = actingAs($user)
+        ->get(route('api.notes.index', ['is_pinned' => 'true']))
+        ->assertOk()
+        ->assertJsonPath('success', true);
+
+    $notes = $response->json('data.notes');
+    expect($notes)->toHaveCount(1);
+    expect($notes[0]['is_pinned'])->toBeTrue();
+})->skip($skipWithoutS3, 'S3 not configured - presigned URL generation will fail');
+
+test('lists pinned notes first regardless of created_at', function () {
+    // Older note that is pinned should sort above a newer unpinned note.
+    Note::factory()->create(['name' => 'Pinned', 'is_pinned' => true, 'created_at' => now()->subDay()]);
+    Note::factory()->create(['name' => 'Unpinned', 'is_pinned' => false, 'created_at' => now()]);
+
+    $user = User::factory()->create();
+
+    $response = actingAs($user)
+        ->get(route('api.notes.index'))
+        ->assertOk()
+        ->assertJsonPath('success', true);
+
+    $notes = $response->json('data.notes');
+    expect($notes)->toHaveCount(2);
+    expect($notes[0]['name'])->toBe('Pinned');
+    expect($notes[0]['is_pinned'])->toBeTrue();
+    expect($notes[1]['name'])->toBe('Unpinned');
+})->skip($skipWithoutS3, 'S3 not configured - presigned URL generation will fail');
+
+test('can toggle pin on a note', function () {
+    $user = User::factory()->create();
+    $note = Note::factory()->create(['is_pinned' => false]);
+
+    actingAs($user)
+        ->patch(route('api.notes.toggle-pin', $note))
+        ->assertOk()
+        ->assertJsonPath('success', true)
+        ->assertJsonPath('data.is_pinned', true);
+
+    expect($note->fresh()->is_pinned)->toBeTrue();
+
+    // Toggle back off
+    actingAs($user)
+        ->patch(route('api.notes.toggle-pin', $note))
+        ->assertOk()
+        ->assertJsonPath('data.is_pinned', false);
+
+    expect($note->fresh()->is_pinned)->toBeFalse();
+});
+
 test('can create note with files', function () {
     $user = User::factory()->create();
 

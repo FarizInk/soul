@@ -10,6 +10,7 @@ import {
     Lock,
     X,
     Pencil,
+    Pin,
     Trash2,
 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
@@ -30,6 +31,7 @@ const props = defineProps<{
         description: string | null;
         is_public: boolean;
         is_favorite: boolean;
+        is_pinned: boolean;
         created_at: string;
         updated_at: string;
         tags: Array<{ id: string; name: string; color: string }>;
@@ -149,6 +151,13 @@ const deleteNote = (note: { id: string; name: string }) => {
     if (confirm(`Delete "${note.name}"? This cannot be undone.`)) {
         router.delete(notesRoute.destroy(note.id).url, { preserveScroll: true });
     }
+};
+
+const togglePin = (note: { id: string; is_pinned: boolean }) => {
+    router.patch(notesRoute.togglePin(note.id).url, {}, {
+        preserveScroll: true,
+        preserveState: true,
+    });
 };
 </script>
 
@@ -279,6 +288,7 @@ const deleteNote = (note: { id: string; name: string }) => {
                                 </Link>
                             </h3>
                             <Globe v-if="note.is_public" :size="11" class="text-primary shrink-0" />
+                            <Pin v-if="note.is_pinned" :size="12" class="text-primary shrink-0" />
                         </div>
                         <p class="text-muted-foreground/70 truncate text-xs mt-1">
                             {{ stripHtml(note.description) || 'No description' }}
@@ -312,6 +322,17 @@ const deleteNote = (note: { id: string; name: string }) => {
                         >
                             <Pencil :size="14" />
                         </Link>
+                        <button
+                            type="button"
+                            @click="togglePin(note)"
+                            class="rounded-md p-1.5 transition-colors"
+                            :class="note.is_pinned
+                                ? 'text-primary hover:bg-primary/10'
+                                : 'text-muted-foreground hover:text-foreground hover:bg-muted'"
+                            :title="note.is_pinned ? 'Unpin note' : 'Pin note'"
+                        >
+                            <Pin :size="14" />
+                        </button>
                         <button
                             type="button"
                             @click="deleteNote(note)"

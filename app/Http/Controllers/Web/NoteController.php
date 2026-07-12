@@ -38,7 +38,9 @@ class NoteController extends Controller
             $query->whereHas('tags', fn ($q) => $q->where('tags.id', $tagId));
         }
 
-        // Sorting
+        // Sorting — pinned notes always float to the top, then the requested sort.
+        $query->orderBy('is_pinned', 'desc');
+
         $sortBy = $request->input('sort_by', 'created_at');
         $sortOrder = $request->input('sort_order', 'desc');
         if (in_array($sortBy, ['created_at', 'updated_at', 'name'])) {
@@ -84,6 +86,7 @@ class NoteController extends Controller
             'description' => ['nullable', 'string', 'max:10000'],
             'is_public' => ['nullable', 'boolean'],
             'is_favorite' => ['nullable', 'boolean'],
+            'is_pinned' => ['nullable', 'boolean'],
             'tag_ids' => ['nullable', 'array'],
             'tag_ids.*' => ['string'],
         ]);
@@ -123,6 +126,7 @@ class NoteController extends Controller
             'description' => ['nullable', 'string', 'max:10000'],
             'is_public' => ['nullable', 'boolean'],
             'is_favorite' => ['nullable', 'boolean'],
+            'is_pinned' => ['nullable', 'boolean'],
             'tag_ids' => ['nullable', 'array'],
             'tag_ids.*' => ['string'],
         ]);
@@ -130,6 +134,16 @@ class NoteController extends Controller
         (new NoteActions\UpdateNote)->execute($note, $request, $validated);
 
         return redirect()->route('notes.index')->with('success', 'Note updated successfully.');
+    }
+
+    public function togglePin(Note $note): \Symfony\Component\HttpFoundation\Response
+    {
+        $note->update(['is_pinned' => ! $note->is_pinned]);
+
+        return redirect()->back()->with(
+            'success',
+            $note->fresh()->is_pinned ? 'Note pinned.' : 'Note unpinned.'
+        );
     }
 
     public function summarize(Note $note): \Symfony\Component\HttpFoundation\Response

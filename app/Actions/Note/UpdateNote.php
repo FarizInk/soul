@@ -36,6 +36,7 @@ class UpdateNote
             'description' => $validated['description'] ?? $note->description,
             'is_public' => $validated['is_public'] ?? $note->is_public,
             'is_favorite' => $validated['is_favorite'] ?? $note->is_favorite,
+            'is_pinned' => $validated['is_pinned'] ?? $note->is_pinned,
         ]);
 
         // Handle link_summarize if link changed

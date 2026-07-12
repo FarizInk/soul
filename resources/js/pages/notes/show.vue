@@ -7,6 +7,7 @@ import {
     Loader2,
     RotateCcw,
     Star,
+    Pin,
     Tag as TagIcon,
     Calendar,
     Clock,
@@ -35,6 +36,7 @@ const pageProps = defineProps<{
         description: string | null;
         is_public: boolean;
         is_favorite: boolean;
+        is_pinned: boolean;
         created_at: string;
         updated_at: string;
         tags: Array<{
@@ -66,6 +68,12 @@ const deleteNote = async () => {
     if (confirm('Are you sure you want to delete this note?')) {
         await router.delete(notesRoute.destroy(pageProps.note.id).url);
     }
+};
+
+const togglePin = () => {
+    router.patch(notesRoute.togglePin(pageProps.note.id).url, {}, {
+        preserveScroll: true,
+    });
 };
 
 const formatFileSize = (bytes: number): string => {
@@ -170,6 +178,16 @@ const retrySummarize = () => {
                     <Button
                         variant="ghost"
                         size="sm"
+                        class="h-8 px-2.5"
+                        :class="pageProps.note.is_pinned ? 'text-primary' : 'hover:bg-muted'"
+                        :title="pageProps.note.is_pinned ? 'Unpin' : 'Pin'"
+                        @click="togglePin"
+                    >
+                        <Pin :size="14" />
+                    </Button>
+                    <Button
+                        variant="ghost"
+                        size="sm"
                         class="text-destructive hover:bg-destructive/10 h-8 px-2.5"
                         @click="deleteNote"
                     >
@@ -202,6 +220,11 @@ const retrySummarize = () => {
                         v-if="pageProps.note.is_favorite"
                         :size="13"
                         class="fill-gold text-gold"
+                    />
+                    <Pin
+                        v-if="pageProps.note.is_pinned"
+                        :size="13"
+                        class="text-primary"
                     />
                     <template v-if="pageProps.note.tags && pageProps.note.tags.length > 0">
                         <span class="text-ink-subdued">·</span>
