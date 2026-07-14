@@ -53,7 +53,11 @@ class UpdateNote
             } else {
                 $note->link_summarize = null;
                 $note->save();
-                SummarizeLinkJob::dispatch($note->id, $newLink);
+
+                // Auto-summarize only public notes — private notes require a manual trigger.
+                if ($note->is_public) {
+                    SummarizeLinkJob::dispatch($note->id, $newLink);
+                }
             }
         }
 

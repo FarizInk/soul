@@ -42,8 +42,10 @@ class CreateNote
 
         $note->save();
 
-        // Dispatch async job for summarization if no existing summary found
-        if (! empty($validated['link']) && ! $note->link_summarize) {
+        // Dispatch async job for summarization if no existing summary found.
+        // Auto-summarize only public notes — private notes are never sent to
+        // the AI without an explicit manual trigger.
+        if (! empty($validated['link']) && ! $note->link_summarize && $note->is_public) {
             SummarizeLinkJob::dispatch($note->id, $validated['link']);
         }
 

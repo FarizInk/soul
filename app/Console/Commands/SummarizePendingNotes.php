@@ -31,6 +31,7 @@ class SummarizePendingNotes extends Command
         $notes = Note::whereNotNull('link')
             ->where('link', '!=', '')
             ->whereNull('link_summarize')
+            ->where('is_public', true) // Auto-summarize only public notes
             ->orderBy('created_at')
             ->get(['id', 'link', 'name']);
 
