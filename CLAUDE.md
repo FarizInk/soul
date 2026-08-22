@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**Soul** is a Laravel 12 + Vue 3 personal platform using Inertia.js v2. It serves as:
+**Soul** is a Laravel 13 + Vue 3 personal platform using Inertia.js 3. It serves as:
 
 1. **Hub Backend API** — central backend serving multiple external applications via REST API + API keys
-2. **Admin Panel** — Filament v3 admin dashboard at `/filament` for monitoring and personal management
-3. **Personal Web App** — Inertia.js web interface with Notes, Finance, Drawings, Tags, Backups, and more
+2. **Admin Panel** — Filament 5 admin dashboard at `/filament` for monitoring and personal management
+3. **Personal Web App** — Inertia.js 3 web interface with Notes, Finance, Drawings, Tags, Backups, and more
 
 The philosophy: one Laravel instance for all personal needs — no need to deploy separate Laravel apps for each use case.
 
@@ -24,19 +24,20 @@ API consumers authenticate via API keys (`auth.orApiKey` middleware) or Sanctum 
 
 ### Backend (PHP/Laravel)
 - `composer dev` - Start development server with Vite, queue worker, and logs in parallel
-- `composer test` - Run Pint linting and Pest tests
-- `composer lint` - Run Laravel Pint code formatter
+- `composer dev:ssr` - Same as `dev` but also builds and runs the Inertia SSR server
+- `composer test` - Clear config, run Pint linting (test mode), and Pest tests
+- `composer lint` - Run Laravel Pint code formatter (`pint --parallel`)
 - `./mayo artisan <command>` - Run artisan commands (Docker-aware wrapper script)
 
 ### Frontend (Node/Vue)
 - `npm run dev` - Start Vite dev server (port 5172)
 - `npm run build` - Build for production
-- `npm run build:ssr` - Build with SSR
-- `npm run lint` - Run ESLint
-- `npm run format` - Run Prettier
+- `npm run build:ssr` - Build with SSR (`vite build && vite build --ssr`)
+- `npm run lint` - Run ESLint with auto-fix
+- `npm run format` - Run Prettier on `resources/`
 
 ### Testing
-- Tests use **Pest 4** (not PHPUnit)
+- Tests use **Pest 4** (not PHPUnit), running on PHPUnit 12
 - Run single test: `./mayo artisan test --filter <testName>`
 - Test file: `phpunit.xml` - uses SQLite in-memory for testing
 
@@ -44,12 +45,26 @@ API consumers authenticate via API keys (`auth.orApiKey` middleware) or Sanctum 
 - Development: `docker-compose.yml`
 - Production: `docker-compose.prod.yml`
 - The `mayo` script automatically detects environment from `.env` APP_ENV
+- A supervisord-managed `queue-worker` runs inside `soul-app-1` for queued jobs (host `queue:listen` from `composer dev` does not apply to the Docker container)
+
+## Routing (Dentro YALR Class-Based Routes)
+
+Routes are **not** defined in `routes/web.php` or `routes/api.php`. This project uses the
+**Dentro YALR** package (`dentro/yalr`) for class-based routing.
+
+- Each route group lives in its own class under `app/Http/Routes/*.php`, extending `Dentro\Yalr\BaseRoute` and implementing `register(): void`.
+- All route classes are registered declaratively in **`config/routes.php`** under the `web` and `api` arrays.
+- Group middleware/prefixes are configured in the `groups` section of `config/routes.php` (`web` → `web` middleware, `api` → `api` middleware + `/api` prefix).
+- To add a route: create (or edit) a `*Route` class in `app/Http/Routes/`, then add its FQCN to the correct group array in `config/routes.php`.
+- After changing routes, regenerate Wayfinder typings for the frontend (see Frontend section).
+
+Existing route classes include: `WebHomeRoute`, `WebNoteRoute`, `WebFinanceRoute`, `WebTagRoute`, `WebBackupRoute`, `WebSpotifyRoute`, `WebSummarizerRoute`, `WebSettingsRoute`, `WebDrawingRoute`, `WebDashboardRoute`, `WebFileShareRoute`, `WebTempUploadRoute`, and their `Api*` counterparts (`ApiAuthRoute`, `ApiNoteRoute`, `ApiFinanceRoute`, `ApiTagRoute`, `ApiFileRoute`, `ApiDrawingRoute`, `ApiSpotifyRoute`, `ApiTempUploadRoute`, `ApiHealthRoute`).
 
 ## Architecture
 
 ### Actions Pattern
 Business logic is organized in `app/Actions/` by domain:
-- `app/Actions/Note/` - Note CRUD operations, soft deletes, file helpers
+- `app/Actions/Note/` - Note CRUD operations, soft deletes, pinning, file helpers, summarize/regenerate
 - `app/Actions/Tag/` - Tag CRUD operations
 - `app/Actions/Finance/` - Transaction CRUD, summaries, recalculation
 - `app/Actions/TempUpload/` - Temporary file uploads with 24h expiry
@@ -70,11 +85,11 @@ Controllers are thin — they delegate to Actions. Follow this pattern when addi
   - `TempUploadController` - Public temp file uploads + shortlinks
   - `HealthController` - Public health check
 - `app/Http/Controllers/Web/` - Inertia page controllers
-- Routes defined in `routes/api.php` and `routes/web.php`
+- Routes are registered via YALR classes in `app/Http/Routes/` (see Routing section above)
 
 ### Models
 - `User`, `Role` - Authentication and authorization
-- `Note` - Content notes with soft deletes, AI summarization
+- `Note` - Content notes with soft deletes, pinning, AI summarization
 - `Tag`, `TaggableRelation` - Polymorphic tagging system
 - `Transaction` - Personal finance tracking (income/expenses)
 - `File` - Polymorphic file attachments
@@ -94,25 +109,36 @@ All models use ULID strings as primary keys (not auto-incrementing).
 - **Sanctum tokens** — for API token auth
 - **OptionalAuth** — public endpoints that grant extra access when authenticated
 - Middleware: `auth`, `auth:sanctum`, `IsAdmin`, `OptionalAuth`, `auth.orApiKey`
+- The Filament admin panel is restricted to admin users (`is_admin = true`); the `User` model implements `FilamentUser` with `canAccessPanel()`.
 
 ### Frontend
-- **Inertia.js v2** with Vue 3 + TypeScript
+- **Inertia.js 3** (`@inertiajs/vue3`) with Vue 3 + TypeScript
+- The public home page is rendered by the `Index` Inertia page (served by `WebHomeRoute` at `/`, without the `Authenticate` middleware).
 - **Wayfinder** generates type-safe route functions at `resources/js/routes.ts`
 - Import routes: `import { route } from '@/routes'`
+- After changing backend routes, regenerate Wayfinder typings.
 - Pages in `resources/js/pages/` mirror Laravel routes:
-  - `Home.vue`, `Dashboard.vue`, `Welcome.vue`, `Spotify.vue`
+  - `Index.vue` (public home), `Dashboard.vue`, `Welcome.vue`, `Spotify.vue`
   - `notes/`, `finance/`, `tags/`, `settings/`
   - `api-keys/`, `auth/`, `backups/`
   - `temp-upload/`, `file-share/`, `summarizer/`
 - Components use shadcn-vue style (Reka UI primitives in `resources/js/components/ui/`)
 
 ### Styling
-- **Tailwind CSS v4** with Vite plugin
+- **Tailwind CSS v4** with the Vite plugin (`@tailwindcss/vite`)
 - `class-variance-authority` for component variants
 - `tailwind-merge` for conditional classes
 - `clsx` for utilities
+- `tw-animate-css` for animations
 
 ### Key Features
+
+#### Notes Module
+- Notes support soft deletes, pinning, and AI summarization.
+- Link summarization is queued: `Web\NoteController` dispatches `App\Jobs\SummarizeLinkJob`, which calls `App\Services\SummarizerService` (link summarization is routed through the "9router" gateway).
+- A queue worker (supervisord-managed in Docker, or `composer dev`'s `queue:listen` on host) must be running for summarization jobs to process.
+- Auto-summarize applies to public notes only; private notes require a manual trigger.
+- Summarization status can be polled via `App\Actions\Note\GetNoteSummarizeStatus`.
 
 #### Spotify Integration
 - OAuth flow with token refresh via `SpotifyService`
@@ -127,7 +153,7 @@ All models use ULID strings as primary keys (not auto-incrementing).
 
 #### Finance Tracker
 - Income/expense transactions with soft deletes
-- Summary aggregation and recalculation endpoints
+- Summary aggregation and recalculation endpoints (queued via `RecalculateFinanceSummaryJob`)
 - Both API (`/api/finance/*`) and web interface (`/finance`)
 
 #### AI Summarizer
@@ -135,7 +161,7 @@ All models use ULID strings as primary keys (not auto-incrementing).
 - Note summarization with regeneration support
 
 #### Backup System
-- Database and file backup management
+- Database and file backup management (`spatie/laravel-backup`)
 - S3 backup storage with separate config (AWS_BACKUP_* env vars)
 - Download and restore capabilities
 
@@ -145,7 +171,7 @@ All models use ULID strings as primary keys (not auto-incrementing).
 - Public file share page at `/files/{code}`
 
 ### Filament Admin Panel
-- **Filament v3** admin panel at `/filament`
+- **Filament 5** admin panel at `/filament`
 - Access restricted to admin users only (`is_admin = true`)
 - User model implements `FilamentUser` interface with `canAccessPanel()` method
 - Resources in `app/Filament/Resources/`:
@@ -156,7 +182,7 @@ All models use ULID strings as primary keys (not auto-incrementing).
 - After modifying Filament resources: `php artisan filament:upgrade`
 
 ## File Storage
-- S3 via Flysystem AWS S3 adapter
+- S3 via Flysystem AWS S3 adapter (`league/flysystem-aws-s3-v3`)
 - Presigned URLs generated in `FileHelper::attachPresignedUrls()`
 - Separate backup S3 configuration (AWS_BACKUP_* env vars)
 

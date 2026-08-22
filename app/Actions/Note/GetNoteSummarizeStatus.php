@@ -10,7 +10,7 @@ class GetNoteSummarizeStatus
     /**
      * Determine the summarization status of a note's link.
      *
-     * @return string|null  'pending' | 'idle' | 'done' | null
+     * @return string|null 'pending' | 'idle' | 'done' | null
      */
     public function execute(Note $note): ?string
     {

@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 
 use function Pest\Laravel\actingAs;
-use function Pest\Laravel\post;
 
 test('show note page includes summarize_status prop', function () {
     // File-less note => attachPresignedUrls no-ops => no S3 needed.
