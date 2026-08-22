@@ -12,7 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('metadata', function (Blueprint $table) {
-            $table->id();
+            // UUID string PK — the Metadata model uses HasUuids ($incrementing=false,
+            // keyType=string). Using id() (auto-increment integer) causes a
+            // datatype mismatch on SQLite when a UUID string is inserted.
+            $table->uuid('id')->primary();
             $table->string('name')->unique();
             $table->text('data');
             $table->timestamp('created_at')->useCurrent()->nullable(false);
