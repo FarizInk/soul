@@ -9,17 +9,23 @@ class UserSeeder extends Seeder
 {
     /**
      * Run the database seeds for admin and regular users.
+     *
+     * Uses firstOrCreate so re-seeding on an existing database (e.g. when
+     * start-container runs db:seed --force after a recreate) does not throw
+     * a UNIQUE constraint violation on users.email.
      */
     public function run(): void
     {
         // Create Admin User
-        User::create([
-            'name' => 'Fariz',
-            'email' => 'me@fariz.dev',
-            'password' => bcrypt('password'),
-            'is_admin' => true,
-            'role' => 'admin',
-        ]);
+        User::firstOrCreate(
+            ['email' => 'me@fariz.dev'],
+            [
+                'name' => 'Fariz',
+                'password' => bcrypt('password'),
+                'is_admin' => true,
+                'role' => 'admin',
+            ],
+        );
 
         // Create Regular Users (multiple users)
         $users = [
@@ -47,7 +53,10 @@ class UserSeeder extends Seeder
         ];
 
         foreach ($users as $user) {
-            User::create($user);
+            User::firstOrCreate(
+                ['email' => $user['email']],
+                $user,
+            );
         }
     }
 }

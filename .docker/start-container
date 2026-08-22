@@ -39,6 +39,18 @@ else
         php artisan migrate --force
         php artisan db:seed --force
         echo "✓ Bootstrap complete (schema + admin user)"
+    else
+        # File exists and is non-empty — run migrations to keep schema current,
+        # but only seed if the users table is actually empty. This avoids a
+        # UNIQUE constraint violation when db:seed re-runs on existing data
+        # (the seeder itself is idempotent via firstOrCreate, but skipping it
+        # entirely when users already exist is cleaner and faster).
+        php artisan migrate --force
+        if ! php artisan tinker --execute="echo \App\Models\User::count() > 0 ? 'has-users' : 'empty';" 2>/dev/null | grep -q 'has-users'; then
+            echo "→ Users table empty — seeding"
+            php artisan db:seed --force
+            echo "✓ Seed complete"
+        fi
     fi
 
     # Start supervisord

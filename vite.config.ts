@@ -60,6 +60,27 @@ export default defineConfig({
             host: 'localhost',
         },
     },
+    build: {
+        // Group per-icon lucide chunks and Reka UI primitives into single
+        // shared chunks. Default Vite splitting emits one chunk per icon
+        // (e.g. _pin, _folder, _check, _trash-2…), which inflates the
+        // modulepreload <Link> header on chunk-heavy pages past nginx's
+        // proxy_buffer_size (4k) → 502 "upstream sent too big header".
+        // Consolidating them cuts preload count and request waterfall
+        // while keeping shared-chunk caching benefits.
+        rollupOptions: {
+            output: {
+                manualChunks(id) {
+                    if (id.includes('node_modules/lucide-vue-next')) {
+                        return 'lucide';
+                    }
+                    if (id.includes('node_modules/reka-ui')) {
+                        return 'reka-ui';
+                    }
+                },
+            },
+        },
+    },
     // Set base to /build/ for production assets
     // base: '/build/',
 });
