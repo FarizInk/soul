@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -e
 
 # Get user from environment or default to sail
 DOCKER_USER=${DOCKER_USER:-sail}
@@ -20,6 +21,26 @@ if [ $# -gt 0 ]; then
         exec gosu $DOCKER_USER "$@"
     fi
 else
+    # --- SQLite auto-bootstrap (first deploy) ---
+    # Only runs when the DB file is missing or empty — never overwrites existing data.
+    # NOTE: this entrypoint runs as root, but supervisord runs the app as a non-root
+    # user (user=app). A plain touch/chown-less create would leave the DB file
+    # root-owned and read-only for the app user ("attempt to write a readonly
+    # database"). The file must be world-writable (666) and the directory too (777)
+    # — SQLite also creates -wal/-shm sidecar files beside the DB at runtime, which
+    # requires write access to the directory itself.
+    if [ ! -f database/database.sqlite ] || [ ! -s database/database.sqlite ]; then
+        echo "→ SQLite DB not found/empty — bootstrapping (first deploy)"
+        mkdir -p database
+        touch database/database.sqlite
+        chmod 666 database/database.sqlite
+        chmod 777 database
+
+        php artisan migrate --force
+        php artisan db:seed --force
+        echo "✓ Bootstrap complete (schema + admin user)"
+    fi
+
     # Start supervisord
     exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
 fi

@@ -16,9 +16,9 @@ ENV SUPERVISOR_PHP_COMMAND="/usr/bin/php -d variables_order=EGPCS /var/www/html/
 ENV SUPERVISOR_PHP_USER="${DOCKER_USER}"
 ENV PHP_IDE_CONFIG=serverName=dokar
 
-# Install supervisor, mysql-client, and xdebug for development
+# Install supervisor and xdebug for development
 RUN apt update \
-    && apt install -y --no-install-recommends build-essential ghostscript supervisor mysql-client \
+    && apt install -y --no-install-recommends build-essential ghostscript supervisor \
     && pecl channel-update https://pecl.php.net/channel.xml \
     && pecl install xdebug \
     && echo "zend_extension=xdebug.so" > /etc/php/8.4/cli/conf.d/20-xdebug.ini \
