@@ -12,6 +12,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 The philosophy: one Laravel instance for all personal needs — no need to deploy separate Laravel apps for each use case.
 
+The database is a single **SQLite** file (`database/database.sqlite`) — there is no MySQL/external database server to run or configure (see the Database section below).
+
 ### Connected Applications
 
 | Application | Type | URL | Description |
@@ -39,13 +41,16 @@ API consumers authenticate via API keys (`auth.orApiKey` middleware) or Sanctum 
 ### Testing
 - Tests use **Pest 4** (not PHPUnit), running on PHPUnit 12
 - Run single test: `./mayo artisan test --filter <testName>`
-- Test file: `phpunit.xml` - uses SQLite in-memory for testing
+- Test file: `phpunit.xml` - tests run on SQLite `:memory:` (same SQLite driver that production uses)
 
 ### Docker
 - Development: `docker-compose.yml`
 - Production: `docker-compose.prod.yml`
+- Only one service/container runs: `soul-app-1` (Octane Swoole + supervisord-managed queue worker + scheduler). There is no MySQL container — the database is the SQLite file.
+- Production bind-mounts `./database:/var/www/database` so the SQLite file persists across deploys (dev mounts the whole source tree, so the file lives in the repo's `database/` directory).
+- First deploy auto-bootstraps: `.docker/start-container` creates `database/database.sqlite` and runs `migrate --force` + `db:seed --force` when the file is missing or empty, then starts supervisord.
 - The `mayo` script automatically detects environment from `.env` APP_ENV
-- A supervisord-managed `queue-worker` runs inside `soul-app-1` for queued jobs (host `queue:listen` from `composer dev` does not apply to the Docker container)
+- A supervisord-managed `queue-worker` runs inside `soul-app-1` for queued jobs (host `queue:listen` from `composer dev` does not apply to the Docker container); jobs live in the SQLite-backed `jobs` table
 
 ## Routing (Dentro YALR Class-Based Routes)
 
@@ -97,7 +102,15 @@ Controllers are thin — they delegate to Actions. Follow this pattern when addi
 - `Metadata` - Key-value store (Spotify tokens, settings)
 - `ApiKey` - API key management for external consumers
 
-All models use ULID strings as primary keys (not auto-incrementing).
+All models use ULID strings as primary keys (not auto-incrementing). All data lives in the single SQLite database file (see the Database section below).
+
+### Database
+- Single **SQLite** database at `database/database.sqlite` — no MySQL server. The `mysql` connection block in `config/database.php` is kept only as a legacy reference (marked legacy in `.env.example`).
+- Tuned in `config/database.php` (sqlite connection): WAL journal mode, `busy_timeout` 5000 ms, `synchronous` NORMAL — safe for the concurrent access from Octane + queue worker + scheduler.
+- Open a shell on the DB: `./mayo sqlite` (`./mayo mysql` is a deprecated alias that just points here).
+- Queue, cache, and sessions use the `database` driver — i.e. the SQLite `jobs`/`cache`/`sessions` tables.
+- First deploy auto-migrates + seeds via `.docker/start-container` (see Docker section).
+- Backups: `spatie/laravel-backup --only-db` auto-detects SQLite (dumps a `.sql` under `db-dumps/` in the backup zip). `./mayo db:restore` imports SQLite dumps **and legacy MySQL `.sql` dumps** — the `db:restore` command (`app/Console/Commands/RestoreDatabase.php`) transforms the latter (strips `ENGINE=`/`AUTO_INCREMENT`/`UNSIGNED`/`COMMENT`/`ON UPDATE CURRENT_TIMESTAMP`/`KEY` lines, maps types) before importing via PDO; pass `--skip-runtime-tables` to skip the sessions/cache/jobs/events tables.
 
 ### Polymorphic Relations
 - **Tags**: Many-to-many polymorphic via `TaggableRelation` pivot
@@ -135,7 +148,7 @@ All models use ULID strings as primary keys (not auto-incrementing).
 
 #### Notes Module
 - Notes support soft deletes, pinning, and AI summarization.
-- Link summarization is queued: `Web\NoteController` dispatches `App\Jobs\SummarizeLinkJob`, which calls `App\Services\SummarizerService` (link summarization is routed through the "9router" gateway).
+- Link summarization is queued (jobs are stored in the SQLite-backed `jobs` table): `Web\NoteController` dispatches `App\Jobs\SummarizeLinkJob`, which calls `App\Services\SummarizerService` (link summarization is routed through the "9router" gateway).
 - A queue worker (supervisord-managed in Docker, or `composer dev`'s `queue:listen` on host) must be running for summarization jobs to process.
 - Auto-summarize applies to public notes only; private notes require a manual trigger.
 - Summarization status can be polled via `App\Actions\Note\GetNoteSummarizeStatus`.

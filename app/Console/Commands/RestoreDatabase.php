@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use ZipArchive;
@@ -12,7 +13,8 @@ class RestoreDatabase extends Command
     protected $signature = 'db:restore
                             {backup? : Backup filename or index number from db:list}
                             {--path= : Direct path to backup file}
-                            {--disk= : Backup disk to use (default: from BACKUP_DISK env)}';
+                            {--disk= : Backup disk to use (default: from BACKUP_DISK env)}
+                            {--skip-runtime-tables : Skip sessions/cache/jobs/events tables during import}';
 
     protected $description = 'Restore database from backup (supports local and S3)';
 
@@ -279,64 +281,349 @@ class RestoreDatabase extends Command
         $this->info('Importing SQL dump...');
 
         $config = config('database.connections.'.config('database.default'));
-        $database = $config['database'];
-        $username = $config['username'];
-        $password = $config['password'];
+        $dbPath = ($config['database'] === ':memory:') ? ':memory:' : database_path('database.sqlite');
 
-        $containerName = $this->getMysqlContainerName();
+        $sql = file_get_contents($sqlFile);
 
-        if ($containerName) {
-            $this->info("Using Docker container: {$containerName}");
-            $containerSqlPath = '/tmp/restore.sql';
-            system("docker cp {$sqlFile} {$containerName}:{$containerSqlPath}", $returnCode);
+        try {
+            // An in-memory database cannot be reopened through a new PDO handle —
+            // reuse the active connection so the import lands in the same database.
+            $pdo = ($dbPath === ':memory:')
+                ? DB::connection()->getPdo()
+                : new \PDO('sqlite:'.$dbPath);
+            $pdo->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION);
 
-            if ($returnCode !== 0) {
-                $this->error('Failed to copy SQL file to container.');
-
-                return false;
+            // Transform legacy MySQL dumps into SQLite-compatible SQL
+            if ($this->looksLikeMysqlDump($sql)) {
+                $this->info('Detected MySQL dump — converting to SQLite-compatible SQL...');
+                $sql = $this->transformMysqlToSqlite($sql, $this->option('skip-runtime-tables'));
             }
 
-            $command = sprintf(
-                'docker exec -i %s mysql -u %s -p%s %s < %s 2>&1',
-                $containerName,
-                $username,
-                $password,
-                $database,
-                $containerSqlPath
-            );
-        } else {
-            $host = $config['host'] ?? '127.0.0.1';
-            $port = $config['port'] ?? 3306;
-            $command = sprintf(
-                'mysql -h %s -P %s -u %s -p%s %s < %s 2>&1',
-                $host,
-                $port,
-                $username,
-                $password,
-                $database,
-                $sqlFile
-            );
-        }
+            $pdo->exec('PRAGMA foreign_keys = OFF');
 
-        $output = [];
-        exec($command, $output, $returnCode);
+            // Only wrap in our own transaction if the handle is not already inside
+            // one (e.g. the test harness wraps every test in a transaction).
+            $alreadyInTransaction = $pdo->inTransaction();
+            if (! $alreadyInTransaction) {
+                $pdo->exec('BEGIN');
+            }
 
-        if ($returnCode !== 0) {
-            $this->error('MySQL import failed!');
-            $this->error(implode("\n", $output));
+            $pdo->exec($sql);
+
+            if (! $alreadyInTransaction) {
+                $pdo->exec('COMMIT');
+            }
+
+            return true;
+        } catch (\Throwable $e) {
+            $this->error('SQLite import failed: '.$e->getMessage());
 
             return false;
         }
-
-        return true;
     }
 
-    private function getMysqlContainerName(): ?string
+    private function looksLikeMysqlDump(string $sql): bool
     {
-        $output = [];
-        exec('docker ps --filter "name=mysql" --format "{{.Names}}" 2>/dev/null', $output, $returnCode);
+        return str_contains($sql, 'ENGINE=')
+            || str_contains($sql, 'AUTO_INCREMENT')
+            || str_contains($sql, 'SET NAMES')
+            || str_contains($sql, 'LOCK TABLES')
+            || str_contains($sql, 'UNLOCK TABLES');
+    }
 
-        return $returnCode === 0 && ! empty($output) ? $output[0] : null;
+    private function transformMysqlToSqlite(string $sql, ?bool $skipRuntime = null): string
+    {
+        $runtimeTables = ['sessions', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'events'];
+
+        // Decode MySQL backslash escapes inside string literals and re-quote them
+        // the SQLite way BEFORE splitting: MySQL's \' and \\ otherwise make the
+        // splitter's quote tracking desync (a value ending in \\ swallows the
+        // closing quote and merges the following statements).
+        $sql = $this->unescapeMysqlStringLiterals($sql);
+
+        // Split into statements, respecting single-quoted string literals.
+        $statements = $this->splitSqlStatements($sql);
+        $out = [];
+
+        foreach ($statements as $stmt) {
+            $trimmed = trim($stmt);
+            if ($trimmed === '') {
+                continue;
+            }
+
+            // Drop MySQL session/lock/control statements
+            if (preg_match('/^(SET|LOCK\s+TABLES|UNLOCK\s+TABLES|START\s+TRANSACTION|COMMIT|ROLLBACK|DELIMITER|USE\s|GRANT|REVOKE)/i', $trimmed)) {
+                continue;
+            }
+
+            // Skip runtime tables if requested
+            if ($skipRuntime) {
+                if ($this->statementTargetsTable($trimmed, $runtimeTables)) {
+                    continue;
+                }
+            }
+
+            // Transform CREATE TABLE
+            if (preg_match('/^\s*CREATE\s+TABLE/i', $trimmed)) {
+                $trimmed = $this->transformCreateTable($trimmed);
+            }
+
+            // Backtick quoting -> double-quote (only for structure; INSERT values handled below)
+            // For INSERT statements, strip backticks around identifiers only.
+            if (preg_match('/^\s*INSERT\s+INTO/i', $trimmed)) {
+                $trimmed = $this->transformInsert($trimmed);
+            } else {
+                $trimmed = preg_replace('/`([^`]+)`/', '"$1"', $trimmed);
+            }
+
+            $out[] = $trimmed;
+        }
+
+        return implode(";\n", $out).';';
+    }
+
+    /**
+     * Rewrite MySQL string literals to SQLite quoting, preserving exact bytes.
+     *
+     * MySQL interprets backslash escape sequences inside single-quoted literals
+     * ('don\'t', 'a\\b', 'line\nbreak'); SQLite does not — a backslash is an
+     * ordinary character there and the only escape is a doubled '' for an
+     * embedded quote. Left as-is, a real mysqldump either aborts the import
+     * (\' is a syntax error in SQLite) or silently corrupts values
+     * (App\\Models\\User stays doubled, breaking Sanctum morph lookups; \" and
+     * \n inside JSON payloads are stored literally).
+     *
+     * Each literal is decoded with MySQL's escape rules into the exact bytes
+     * MySQL stored, then re-emitted with SQLite quoting: embedded quotes are
+     * doubled and no backslash escaping is added. JSON payloads survive
+     * byte-for-byte — a stored \" becomes \\\" in the dump, decodes back to \",
+     * and is re-emitted literally. Content outside single-quoted literals is
+     * passed through untouched, so SQL structure is never affected.
+     */
+    private function unescapeMysqlStringLiterals(string $sql): string
+    {
+        $out = '';
+        $len = strlen($sql);
+        $i = 0;
+
+        while ($i < $len) {
+            $quote = strpos($sql, "'", $i);
+
+            if ($quote === false) {
+                $out .= substr($sql, $i);
+
+                break;
+            }
+
+            // Structure between literals is copied verbatim
+            $out .= substr($sql, $i, $quote - $i);
+
+            $i = $quote + 1; // consume the opening quote
+            $value = '';
+
+            while ($i < $len) {
+                // Bulk-copy up to the next ' or \ — the only interesting characters
+                $run = strcspn($sql, "'\\", $i);
+
+                if ($run > 0) {
+                    $value .= substr($sql, $i, $run);
+                    $i += $run;
+                }
+
+                if ($i >= $len) {
+                    break;
+                }
+
+                $c = $sql[$i];
+
+                if ($c === "'") {
+                    // '' is an escaped quote in MySQL too
+                    if ($i + 1 < $len && $sql[$i + 1] === "'") {
+                        $value .= "'";
+                        $i += 2;
+
+                        continue;
+                    }
+
+                    $i++; // closing quote
+
+                    break;
+                }
+
+                // $c is a backslash: a MySQL escape sequence
+                if ($i + 1 >= $len) {
+                    $value .= '\\';
+                    $i++;
+
+                    break;
+                }
+
+                $value .= match ($sql[$i + 1]) {
+                    '0' => "\0",
+                    "'" => "'",
+                    '"' => '"',
+                    'b' => "\x08",
+                    'n' => "\n",
+                    'r' => "\r",
+                    't' => "\t",
+                    'Z' => "\x1A",
+                    '\\' => '\\',
+                    // MySQL keeps the backslash for \% and \_ (LIKE wildcards)
+                    '%', '_' => '\\'.$sql[$i + 1],
+                    // For anything else MySQL just drops the backslash
+                    default => $sql[$i + 1],
+                };
+                $i += 2;
+            }
+
+            // Re-quote for SQLite: double embedded quotes, no backslash escaping
+            $out .= "'".str_replace("'", "''", $value)."'";
+        }
+
+        return $out;
+    }
+
+    /**
+     * Split SQL into individual statements, not splitting inside single-quoted strings.
+     * The delimiter ';' is NOT included in the returned statements (so the caller can
+     * rejoin with a single ';' via implode(";\n", ...) without producing ';;').
+     *
+     * Literals are read with SQLite quoting rules: the only escape inside a string
+     * is a doubled '' (embedded quote) and a backslash is an ordinary character.
+     * This is correct because unescapeMysqlStringLiterals() has already rewritten
+     * any MySQL backslash escapes before this runs.
+     */
+    private function splitSqlStatements(string $sql): array
+    {
+        $statements = [];
+        $current = '';
+        $inString = false;
+        $len = strlen($sql);
+
+        for ($i = 0; $i < $len; $i++) {
+            $ch = $sql[$i];
+
+            if ($inString) {
+                $current .= $ch;
+
+                if ($ch === "'") {
+                    // A doubled '' is an escaped quote, not a terminator
+                    if ($i + 1 < $len && $sql[$i + 1] === "'") {
+                        $current .= $sql[$i + 1];
+                        $i++;
+                    } else {
+                        $inString = false;
+                    }
+                }
+
+                continue;
+            }
+
+            if ($ch === "'") {
+                $inString = true;
+                $current .= $ch;
+
+                continue;
+            }
+
+            if ($ch === ';') {
+                $statements[] = $current;
+                $current = '';
+
+                continue; // drop the delimiter
+            }
+
+            $current .= $ch;
+        }
+        if (trim($current) !== '') {
+            $statements[] = $current;
+        }
+
+        return $statements;
+    }
+
+    /**
+     * Does this CREATE/INSERT/DROP statement target one of the given tables?
+     */
+    private function statementTargetsTable(string $stmt, array $tables): bool
+    {
+        foreach ($tables as $t) {
+            if (preg_match('/^(CREATE\s+TABLE|INSERT\s+INTO|DROP\s+TABLE(?:\s+IF\s+EXISTS)?)\s+[`"]?'.preg_quote($t, '/').'\b/i', $stmt)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function transformCreateTable(string $stmt): string
+    {
+        // Strip trailing table options: ENGINE=, DEFAULT CHARSET=, COLLATE=, AUTO_INCREMENT=N
+        $stmt = preg_replace('/\)\s*ENGINE=.*$/s', ')', $stmt);
+        $stmt = preg_replace('/AUTO_INCREMENT=\d+/i', '', $stmt);
+
+        // MariaDB (and some MySQL configurations) emit the function-call form
+        // current_timestamp()/current_timestamp(6) for defaults; SQLite only
+        // accepts the bare keyword. Done before the ON UPDATE strip below so
+        // `ON UPDATE current_timestamp()` becomes strippable as well.
+        $stmt = preg_replace('/current_timestamp\s*\(\s*\d*\s*\)/i', 'CURRENT_TIMESTAMP', $stmt);
+
+        // Per-column transforms inside the body
+        // Remove UNSIGNED, COMMENT '...', CHARACTER SET ..., ON UPDATE CURRENT_TIMESTAMP
+        $stmt = preg_replace('/\bUNSIGNED\b/i', '', $stmt);
+        // Embedded quotes appear as '' after the literal-unescape pass, so allow
+        // doubled quotes inside the comment text
+        $stmt = preg_replace("/\sCOMMENT\s+'(?:[^']|'')*'/i", '', $stmt);
+        $stmt = preg_replace('/\sCHARACTER\s+SET\s+\w+/i', '', $stmt);
+        $stmt = preg_replace('/\sON\s+UPDATE\s+CURRENT_TIMESTAMP/i', '', $stmt);
+        $stmt = preg_replace('/\sCOLLATE\s+\w+/i', '', $stmt);
+
+        // Remove AUTO_INCREMENT keyword on columns
+        $stmt = preg_replace('/\bAUTO_INCREMENT\b/i', '', $stmt);
+
+        // Strip MySQL index declarations (KEY / UNIQUE KEY / FULLTEXT KEY / SPATIAL KEY) —
+        // SQLite has no inline index syntax inside CREATE TABLE. PRIMARY KEY is a table
+        // constraint and survives: its line starts with "PRIMARY", which this
+        // optional-prefix pattern does not match.
+        $stmt = preg_replace('/^\s*(UNIQUE\s+)?(FULLTEXT\s+|SPATIAL\s+)?KEY\b.*$/im', '', $stmt);
+
+        // Drop the dangling comma left when stripped index lines were the last entries
+        // before the closing paren (mysqldump emits: PRIMARY KEY (...), KEY (...)\n))
+        $stmt = preg_replace('/,(\s*\))/s', '$1', $stmt);
+
+        // Type mapping: order matters (longtext/mediumtext before text, bigint before int).
+        // The parenthesized length is optional: MySQL text types never carry one, and
+        // MySQL 8.0.19+ dumps omit integer display widths (bare `bigint`, `int`).
+        $stmt = preg_replace('/\b(bigint|int|smallint|tinyint|mediumint)\b(?:\(\d+\))?/i', 'INTEGER', $stmt);
+        $stmt = preg_replace('/\b(longtext|mediumtext|tinytext|varchar)\b(?:\(\d*\))?/i', 'TEXT', $stmt);
+        $stmt = preg_replace('/\btext\b/i', 'TEXT', $stmt);
+        $stmt = preg_replace('/\bdatetime\b/i', 'TEXT', $stmt);
+        $stmt = preg_replace('/\btimestamp\b/i', 'TEXT', $stmt);
+        $stmt = preg_replace('/\bjson\b/i', 'TEXT', $stmt);
+        $stmt = preg_replace('/\benum\([^)]*\)/i', 'TEXT', $stmt);
+        $stmt = preg_replace('/\b(char)\(\d+\)/i', 'TEXT', $stmt);
+
+        // Backticks -> double quotes for identifiers
+        $stmt = preg_replace('/`([^`]+)`/', '"$1"', $stmt);
+
+        // Tidy doubled spaces left by removals
+        $stmt = preg_replace('/[ \t]{2,}/', ' ', $stmt);
+
+        return trim($stmt);
+    }
+
+    private function transformInsert(string $stmt): string
+    {
+        // Only strip backticks around the table/column identifiers (before VALUES)
+        $parts = preg_split('/\bVALUES\b/i', $stmt, 2);
+        if (count($parts) === 2) {
+            $parts[0] = preg_replace('/`([^`]+)`/', '"$1"', $parts[0]);
+            $stmt = $parts[0].'VALUES'.$parts[1];
+        } else {
+            $stmt = preg_replace('/`([^`]+)`/', '"$1"', $stmt);
+        }
+
+        return $stmt;
     }
 
     private function formatSize(int $bytes): string

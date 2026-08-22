@@ -23,7 +23,7 @@ ENV OCTANE_SERVER=swoole
 
 # Install supervisor and additional packages for production
 RUN apt update \
-    && apt install -y --no-install-recommends ghostscript supervisor mysql-client \
+    && apt install -y --no-install-recommends ghostscript supervisor \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* /usr/share/doc/*
 
@@ -43,7 +43,7 @@ RUN mkdir -p storage/framework/cache \
     bootstrap/cache
 
 # Set permissions for cache directories
-RUN chmod -R 775 storage bootstrap/cache
+RUN chmod -R 775 storage bootstrap/cache database
 
 # Install composer dependencies (production only)
 RUN composer install --no-dev --no-interaction --no-progress --optimize-autoloader

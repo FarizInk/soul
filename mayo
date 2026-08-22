@@ -27,13 +27,11 @@ if [ "$APP_ENV" = "production" ] || [ "$APP_ENV" = "prod" ]; then
     COMPOSE_FILE="docker-compose.prod.yml"
     APP_CONTAINER="soul-app"
     APP_SERVICE="app"
-    MYSQL_CONTAINER="soul-mysql"
     WORK_DIR="/var/www"
 else
     COMPOSE_FILE="docker-compose.yml"
     APP_CONTAINER="soul-app-1"
     APP_SERVICE="app"
-    MYSQL_CONTAINER="soul-mysql"
     WORK_DIR="/var/www/html"
 fi
 
@@ -47,7 +45,7 @@ show_help() {
     echo "Commands:"
     echo "  compose <args>     Pass-through to docker compose"
     echo "  artisan <command>  Run Laravel artisan command"
-    echo "  mysql              Open MySQL shell"
+    echo "  sqlite             Open SQLite shell"
     echo "  db:export          Export/backup database (local/S3)"
     echo "  db:restore         Restore database from backup (local/S3)"
     echo "  db:list            List available backups (local/S3)"
@@ -70,7 +68,7 @@ show_help() {
     echo "Examples:"
     echo "  ./mayo compose ps"
     echo "  ./mayo artisan migrate"
-    echo "  ./mayo mysql"
+    echo "  ./mayo sqlite"
     echo "  ./mayo db:export         # Backup to configured disk (local or S3)"
     echo "  ./mayo db:list            # List backups from configured disk"
     echo "  ./mayo db:restore backup.zip --disk=s3  # Restore from S3"
@@ -212,23 +210,22 @@ case "$COMMAND" in
         fi
         ;;
 
-    mysql)
-        ACTUAL_CONTAINER=$(get_container_name "$MYSQL_CONTAINER")
+    sqlite)
+        ACTUAL_CONTAINER=$(get_container_name "$APP_CONTAINER")
         if [ -z "$ACTUAL_CONTAINER" ]; then
-            echo "MySQL container not running"
+            echo "App container not running"
             exit 1
         fi
 
-        # Get DB credentials from .env
-        DB_USER=$(grep "^DB_USERNAME=" .env 2>/dev/null | cut -d '=' -f2 | tr -d ' ')
-        DB_PASS=$(grep "^DB_PASSWORD=" .env 2>/dev/null | cut -d '=' -f2 | tr -d ' ')
+        # DB path from .env (default: database/database.sqlite)
         DB_NAME=$(grep "^DB_DATABASE=" .env 2>/dev/null | cut -d '=' -f2 | tr -d ' ')
+        DB_NAME=${DB_NAME:-database/database.sqlite}
 
-        DB_USER=${DB_USER:-soul}
-        DB_PASS=${DB_PASS:-secret}
-        DB_NAME=${DB_NAME:-soul}
+        docker exec $TTY "$ACTUAL_CONTAINER" sqlite3 "$DB_NAME"
+        ;;
 
-        docker exec $TTY "$ACTUAL_CONTAINER" mysql -u"$DB_USER" -p"$DB_PASS" "$DB_NAME"
+    mysql)
+        echo "MySQL has been removed. Use: ./mayo sqlite"
         ;;
 
     db:export|backup)
@@ -403,12 +400,17 @@ case "$COMMAND" in
         ;;
 
     reset)
-        echo "⚠️  WARNING: This will delete all data (MySQL volume, etc.)!"
+        echo "⚠️  WARNING: This will delete all data, including the SQLite database file (database/database.sqlite)!"
         echo ""
         read -p "Are you sure? (yes/no): " -r
         if [ "$REPLY" = "yes" ]; then
             echo "→ Stopping and removing containers and volumes..."
             docker compose -f "$COMPOSE_FILE" down -v
+
+            # down -v no longer wipes the DB (SQLite lives in the source tree / ./database
+            # bind mount, not a named volume) — delete the file (+ WAL sidecars) explicitly.
+            echo "→ Deleting SQLite database..."
+            rm -f database/database.sqlite database/database.sqlite-wal database/database.sqlite-shm
 
             echo "→ Rebuilding Docker images..."
             docker compose -f "$COMPOSE_FILE" build
@@ -416,10 +418,16 @@ case "$COMMAND" in
             echo "→ Starting containers (fresh install)..."
             docker compose -f "$COMPOSE_FILE" up -d
 
-            echo "→ Waiting for MySQL to be ready..."
-            sleep 15
+            # Wait for start-container's first-deploy bootstrap (migrate + seed) to write
+            # the schema, so the manual migrate below doesn't race it.
+            echo "→ Waiting for first-deploy bootstrap (auto migrate + seed)..."
+            WAIT_TRIES=0
+            until [ -s database/database.sqlite ] || [ "$WAIT_TRIES" -ge 60 ]; do
+                sleep 2
+                WAIT_TRIES=$((WAIT_TRIES + 1))
+            done
 
-            echo "→ Running migrations..."
+            echo "→ Running migrations (no-op if bootstrap already finished)..."
             docker compose -f "$COMPOSE_FILE" exec -T -u "$(id -u):$(id -g)" "$APP_SERVICE" php artisan migrate --force
 
             echo "→ Clearing caches..."
@@ -429,7 +437,7 @@ case "$COMMAND" in
             docker compose -f "$COMPOSE_FILE" exec -T -u "$(id -u):$(id -g)" "$APP_SERVICE" php artisan view:clear
 
             echo ""
-            echo "✓ Reset completed! Fresh install ready."
+            echo "✓ Reset completed! Fresh install ready (DB migrated + seeded)."
         else
             echo "Aborted."
         fi
