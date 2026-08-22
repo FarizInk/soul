@@ -1,11 +1,8 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { Home, BookOpen, Wallet, Folder, Menu } from 'lucide-vue-next';
+import { Menu } from 'lucide-vue-next';
 import { computed, inject } from 'vue';
-import { dashboard } from '@/routes';
-import finance from '@/routes/finance';
-import notes from '@/routes/notes';
-import tags from '@/routes/tags';
+import { mobilePrimary } from '@/config/nav';
 
 const page = usePage();
 const currentUrl = computed(() => page.url);
@@ -14,13 +11,9 @@ const openMobileNav = inject<() => void>('openMobileNav', () => {});
 const isActive = (href: string) =>
     currentUrl.value === href || currentUrl.value.startsWith(href + '/');
 
-// Primary nav items — "More" opens the mobile drawer (full nav + tools)
-const primaryItems = [
-    { title: 'Home', href: dashboard().url, icon: Home },
-    { title: 'Notes', href: notes.index().url, icon: BookOpen },
-    { title: 'Finance', href: finance.index().url, icon: Wallet },
-    { title: 'Tags', href: tags.index().url, icon: Folder },
-];
+// Primary items come from the single nav config (first four chapters).
+// "More" opens the mobile drawer (full nav + tools).
+const primaryItems = mobilePrimary;
 </script>
 
 <template>

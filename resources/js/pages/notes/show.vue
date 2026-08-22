@@ -24,6 +24,7 @@ import {
 import { ref, onUnmounted, watch } from 'vue';
 import { Button } from '@/components/ui/button';
 import FluidAppLayout from '@/layouts/FluidAppLayout.vue';
+import { resolveTagColor } from '@/lib/tagColor';
 import notesRoute from '@/routes/notes';
 import { type BreadcrumbItem } from '@/types';
 
@@ -163,7 +164,7 @@ const retrySummarize = () => {
             <div class="flex items-center justify-between gap-4 py-4">
                 <Link
                     :href="notesRoute.index().url"
-                    class="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-sm transition-colors"
+                    class="text-ink-muted hover:text-ink inline-flex items-center gap-1.5 text-sm transition-colors"
                 >
                     <ArrowLeft :size="14" />
                     Notes
@@ -171,7 +172,7 @@ const retrySummarize = () => {
 
                 <div class="flex items-center gap-1">
                     <Link :href="notesRoute.edit(pageProps.note.id).url">
-                        <Button variant="ghost" size="sm" class="hover:bg-muted h-8 px-2.5">
+                        <Button variant="ghost" size="sm" class="hover:bg-surface-2 h-8 px-2.5">
                             <Edit :size="14" />
                         </Button>
                     </Link>
@@ -179,7 +180,7 @@ const retrySummarize = () => {
                         variant="ghost"
                         size="sm"
                         class="h-8 px-2.5"
-                        :class="pageProps.note.is_pinned ? 'text-primary' : 'hover:bg-muted'"
+                        :class="pageProps.note.is_pinned ? 'text-primary' : 'hover:bg-surface-2'"
                         :title="pageProps.note.is_pinned ? 'Unpin' : 'Pin'"
                         @click="togglePin"
                     >
@@ -188,7 +189,7 @@ const retrySummarize = () => {
                     <Button
                         variant="ghost"
                         size="sm"
-                        class="text-destructive hover:bg-destructive/10 h-8 px-2.5"
+                        class="text-danger hover:bg-danger/10 h-8 px-2.5"
                         @click="deleteNote"
                     >
                         <Trash2 :size="14" />
@@ -198,7 +199,7 @@ const retrySummarize = () => {
 
             <!-- Title block (no border) -->
             <header class="pb-2">
-                <h1 class="text-ink text-2xl font-bold tracking-tight sm:text-3xl">
+                <h1 class="text-ink text-2xl font-display font-medium tracking-tight sm:text-3xl">
                     {{ pageProps.note.name }}
                 </h1>
 
@@ -209,7 +210,7 @@ const retrySummarize = () => {
                         :class="
                             pageProps.note.is_public
                                 ? 'bg-primary/10 text-primary'
-                                : 'bg-muted text-muted-foreground/70'
+                                : 'bg-surface-2 text-ink-muted'
                         "
                     >
                         <Globe v-if="pageProps.note.is_public" :size="9" />
@@ -232,30 +233,30 @@ const retrySummarize = () => {
                             v-for="tag in pageProps.note.tags"
                             :key="tag.id"
                             class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium"
-                            :style="{ backgroundColor: tag.color + '1a', color: tag.color }"
+                            :style="{ backgroundColor: resolveTagColor(tag.color) + '1a', color: resolveTagColor(tag.color) }"
                         >
                             <TagIcon :size="9" />
                             {{ tag.name }}
                         </span>
                     </template>
-                    <span class="text-muted-foreground/60 ml-auto text-xs">
+                    <span class="text-ink-subdued ml-auto text-xs">
                         {{ formatDate(pageProps.note.updated_at) }}
                     </span>
                 </div>
             </header>
 
             <!-- Body: prose-forward, no borders -->
-            <div class="prose prose-invert prose-p:text-muted-foreground/80 max-w-none py-8">
+            <div class="prose max-w-none py-8">
                 <!-- Source link as an elevated chip (no border) -->
                 <a
                     v-if="pageProps.note.link"
                     :href="pageProps.note.link"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="bg-card hover:bg-muted mb-8 flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm transition-colors"
+                    class="bg-card hover:bg-surface-2 mb-8 flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm transition-colors"
                 >
                     <ExternalLink :size="14" class="text-primary shrink-0" />
-                    <span class="text-muted-foreground truncate">{{ pageProps.note.link }}</span>
+                    <span class="text-ink-muted truncate">{{ pageProps.note.link }}</span>
                 </a>
 
                 <!-- Description (reading prose) -->
@@ -267,7 +268,7 @@ const retrySummarize = () => {
                 <!-- AI Summary (done) -->
                 <div
                     v-if="pageProps.note.link_summarize"
-                    class="border-l-2 border-primary bg-muted/30 my-6 rounded-r-lg p-4"
+                    class="border-l-2 border-primary bg-surface-2/40 my-6 rounded-r-lg p-4"
                 >
                     <div class="mb-2 flex items-center gap-1.5">
                         <Sparkles :size="12" class="text-primary" />
@@ -276,7 +277,7 @@ const retrySummarize = () => {
                         </span>
                     </div>
                     <div
-                        class="prose prose-invert prose-sm text-muted-foreground/70 max-w-none"
+                        class="prose prose-sm text-ink-muted max-w-none"
                         v-html="pageProps.note.link_summarize"
                     />
                 </div>
@@ -284,20 +285,20 @@ const retrySummarize = () => {
                 <!-- Summarizing (pending) -->
                 <div
                     v-else-if="pageProps.note.link && pageProps.summarize_status === 'pending'"
-                    class="border-l-2 border-primary/40 bg-muted/20 my-6 flex items-center gap-2 rounded-r-lg p-4"
+                    class="border-l-2 border-primary/40 bg-surface-2/30 my-6 flex items-center gap-2 rounded-r-lg p-4"
                 >
                     <Loader2 :size="14" class="text-primary animate-spin" />
-                    <span class="text-muted-foreground text-sm">Summarizing…</span>
+                    <span class="text-ink-muted text-sm">Summarizing…</span>
                 </div>
 
                 <!-- Idle: not ready, retry -->
                 <div
                     v-else-if="pageProps.note.link && pageProps.summarize_status === 'idle'"
-                    class="border-border bg-muted/20 my-6 flex items-center justify-between gap-3 rounded-lg border p-4"
+                    class="border-border bg-surface-2/30 my-6 flex items-center justify-between gap-3 rounded-lg border p-4"
                 >
                     <div class="flex items-center gap-2">
-                        <Sparkles :size="14" class="text-muted-foreground/60" />
-                        <span class="text-muted-foreground text-sm">Summary not ready</span>
+                        <Sparkles :size="14" class="text-ink-subdued" />
+                        <span class="text-ink-muted text-sm">Summary not ready</span>
                     </div>
                     <Button
                         variant="ghost"
@@ -317,9 +318,9 @@ const retrySummarize = () => {
                     v-if="pageProps.note.files && pageProps.note.files.length > 0"
                     class="mt-8"
                 >
-                    <h3 class="text-foreground mb-2 text-sm font-semibold">
+                    <h3 class="text-ink mb-2 text-sm font-semibold">
                         Attachments
-                        <span class="text-muted-foreground/60 font-normal">({{ pageProps.note.files.length }})</span>
+                        <span class="text-ink-subdued font-normal">({{ pageProps.note.files.length }})</span>
                     </h3>
                     <div class="space-y-1">
                         <a
@@ -328,20 +329,20 @@ const retrySummarize = () => {
                             :href="file.presigned_url || '#'"
                             :target="file.presigned_url ? '_blank' : undefined"
                             rel="noopener noreferrer"
-                            class="hover:bg-muted flex items-center gap-3 rounded-lg p-2.5 transition-colors"
+                            class="hover:bg-surface-2 flex items-center gap-3 rounded-lg p-2.5 transition-colors"
                         >
-                            <span class="bg-muted flex size-8 shrink-0 items-center justify-center rounded-lg">
+                            <span class="bg-surface-2 flex size-8 shrink-0 items-center justify-center rounded-lg">
                                 <component
                                     :is="getFileIcon(file.mime_type)"
                                     :size="14"
-                                    class="text-muted-foreground"
+                                    class="text-ink-muted"
                                 />
                             </span>
                             <div class="min-w-0 flex-1">
-                                <p class="text-foreground truncate text-sm">{{ file.original_name }}</p>
-                                <p class="text-muted-foreground/60 text-xs">{{ formatFileSize(file.size) }}</p>
+                                <p class="text-ink truncate text-sm">{{ file.original_name }}</p>
+                                <p class="text-ink-subdued text-xs">{{ formatFileSize(file.size) }}</p>
                             </div>
-                            <ExternalLink :size="13" class="text-muted-foreground/60 shrink-0" />
+                            <ExternalLink :size="13" class="text-ink-subdued shrink-0" />
                         </a>
                     </div>
                 </div>
@@ -357,7 +358,7 @@ const retrySummarize = () => {
                     "
                     class="py-16 text-center"
                 >
-                    <p class="text-muted-foreground/70 text-sm">
+                    <p class="text-ink-muted text-sm">
                         No additional details for this note
                     </p>
                     <Link
@@ -370,7 +371,7 @@ const retrySummarize = () => {
             </div>
 
             <!-- Footer meta (no border-t, just muted text) -->
-            <footer class="text-muted-foreground/50 flex flex-wrap gap-x-4 gap-y-1 py-6 text-xs">
+            <footer class="text-ink-subdued flex flex-wrap gap-x-4 gap-y-1 py-6 text-xs">
                 <span class="inline-flex items-center gap-1">
                     <Calendar :size="10" />
                     Created {{ formatDate(pageProps.note.created_at) }}

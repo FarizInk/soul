@@ -146,18 +146,18 @@ const externalLinks = computed(() => {
     <FluidAppLayout :breadcrumbs="breadcrumbs">
         <!-- Quick Actions Rail -->
         <div class="mb-6">
-            <p class="text-ink-subdued mb-2 text-xs font-bold tracking-wider uppercase">Quick Actions</p>
+            <p class="text-ink-subdued mb-2 font-display text-xs italic">Quick Actions</p>
             <div class="flex flex-wrap gap-2">
                 <Link
                     :href="notesRoute.create().url"
-                    class="bg-gradient-to-r from-primary to-primary-hover hover:shadow-[0_0_20px_rgba(83,58,221,0.4)] flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-on-primary transition-all"
+                    class="bg-primary hover:bg-primary-hover flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-on-primary transition-colors"
                 >
                     <Plus :size="15" />
                     New Note
                 </Link>
                 <Link
                     :href="financeRoute.create().url"
-                    class="bg-gradient-to-r from-success/80 to-success hover:shadow-[0_0_20px_rgba(0,177,115,0.3)] flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-white transition-all"
+                    class="bg-success hover:opacity-90 flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white transition-opacity"
                 >
                     <Wallet :size="15" />
                     Add Transaction
@@ -188,7 +188,7 @@ const externalLinks = computed(() => {
                 <div class="flex items-center justify-between gap-3">
                     <div class="flex items-center gap-2">
                         <Wallet :size="14" class="text-primary" />
-                        <span class="text-ink-muted text-xs font-medium tracking-wider uppercase">Balance</span>
+                        <span class="text-ink-muted font-display text-xs italic">Balance</span>
                     </div>
                     <button
                         @click="toggleAmounts"
@@ -211,7 +211,7 @@ const externalLinks = computed(() => {
                 <!-- This Month (compact, inside hero) -->
                 <div v-if="thisMonth" class="border-border mt-4 border-t pt-4">
                     <div class="mb-3 flex items-center justify-between">
-                        <span class="text-ink text-xs font-semibold tracking-wider uppercase">This Month</span>
+                        <span class="text-ink font-display text-xs italic">This Month</span>
                         <span class="text-ink-muted font-mono text-xs tabular-nums">
                             {{ thisMonth.transactions }} transactions
                         </span>
@@ -286,7 +286,7 @@ const externalLinks = computed(() => {
             <!-- NOTES ACTIVITY: 7-day bar chart (col-span-2) -->
             <BentoCell class="md:col-span-2 lg:col-span-2 p-5">
                 <div class="mb-4 flex items-center justify-between">
-                    <span class="text-ink text-xs font-semibold tracking-wider uppercase">Notes Activity</span>
+                    <span class="text-ink font-display text-xs italic">Notes Activity</span>
                     <span class="text-ink-muted text-xs">Last 7 days</span>
                 </div>
 
@@ -298,7 +298,7 @@ const externalLinks = computed(() => {
                     >
                         <div class="bg-surface-2 relative w-full overflow-hidden rounded-t-sm" style="height: 100px">
                             <div
-                                class="bg-gradient-to-t from-primary-pressed to-primary absolute bottom-0 w-full rounded-t-sm transition-all duration-500 group-hover:from-primary-hover group-hover:to-primary"
+                                class="bg-primary absolute bottom-0 w-full rounded-t-sm transition-all duration-500 group-hover:bg-primary-hover"
                                 :style="{ height: (count / chartMax) * 100 + '%' }"
                             />
                         </div>
@@ -310,7 +310,7 @@ const externalLinks = computed(() => {
             <!-- NOTES BREAKDOWN (col-span-2): stat chips + New Note -->
             <BentoCell class="md:col-span-2 lg:col-span-2 p-5">
                 <div class="mb-3 flex items-center justify-between">
-                    <span class="text-ink text-xs font-semibold tracking-wider uppercase">Notes</span>
+                    <span class="text-ink font-display text-xs italic">Notes</span>
                     <Link
                         :href="notesRoute.index().url"
                         class="text-primary hover:text-primary-hover flex items-center gap-1 text-xs font-medium transition-colors"
@@ -322,35 +322,35 @@ const externalLinks = computed(() => {
 
                 <div class="grid grid-cols-2 gap-2">
                     <div class="bg-surface-2 rounded-md p-2.5">
-                        <p class="text-ink-muted text-[10px] tracking-wider uppercase">Total</p>
-                        <p class="text-ink font-mono text-xl font-bold tabular-nums">{{ notesData?.total ?? 0 }}</p>
+                        <p class="text-ink-muted text-[10px] italic">Total</p>
+                        <p class="text-ink font-mono text-xl font-medium tabular-nums">{{ notesData?.total ?? 0 }}</p>
                     </div>
                     <div class="bg-surface-2 rounded-md p-2.5">
-                        <div class="text-ink-muted mb-0.5 flex items-center gap-1 text-[10px] tracking-wider uppercase">
+                        <div class="text-ink-muted mb-0.5 flex items-center gap-1 text-[10px] italic">
                             <Star :size="9" class="text-channel-points" />
                             Favorites
                         </div>
-                        <p class="text-channel-points font-mono text-xl font-bold tabular-nums">{{ notesData?.favorite ?? 0 }}</p>
+                        <p class="text-channel-points font-mono text-xl font-medium tabular-nums">{{ notesData?.favorite ?? 0 }}</p>
                     </div>
                     <div class="bg-surface-2 rounded-md p-2.5">
-                        <div class="text-ink-muted mb-0.5 flex items-center gap-1 text-[10px] tracking-wider uppercase">
+                        <div class="text-ink-muted mb-0.5 flex items-center gap-1 text-[10px] italic">
                             <Globe :size="9" class="text-primary" />
                             Public
                         </div>
-                        <p class="text-ink font-mono text-xl font-bold tabular-nums">{{ notesData?.public ?? 0 }}</p>
+                        <p class="text-ink font-mono text-xl font-medium tabular-nums">{{ notesData?.public ?? 0 }}</p>
                     </div>
                     <div class="bg-surface-2 rounded-md p-2.5">
-                        <div class="text-ink-muted mb-0.5 flex items-center gap-1 text-[10px] tracking-wider uppercase">
+                        <div class="text-ink-muted mb-0.5 flex items-center gap-1 text-[10px] italic">
                             <Trash2 :size="9" class="text-ink-subdued" />
                             Trashed
                         </div>
-                        <p class="text-ink font-mono text-xl font-bold tabular-nums">{{ notesData?.deleted ?? 0 }}</p>
+                        <p class="text-ink font-mono text-xl font-medium tabular-nums">{{ notesData?.deleted ?? 0 }}</p>
                     </div>
                 </div>
 
                 <Link
                     :href="notesRoute.create().url"
-                    class="bg-gradient-to-r from-primary to-primary-hover hover:shadow-[0_0_20px_rgba(83,58,221,0.3)] mt-3 flex w-full items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold text-on-primary transition-all"
+                    class="bg-primary hover:bg-primary-hover mt-3 flex w-full items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium text-on-primary transition-colors"
                 >
                     <Plus :size="15" />
                     New Note
@@ -361,7 +361,7 @@ const externalLinks = computed(() => {
             <BentoCell v-if="storage" class="p-5">
                 <div class="mb-3 flex items-center gap-2">
                     <HardDrive :size="14" class="text-primary" />
-                    <span class="text-ink text-xs font-semibold tracking-wider uppercase">Storage</span>
+                    <span class="text-ink font-display text-xs italic">Storage</span>
                 </div>
                 <div class="space-y-2">
                     <div class="flex items-baseline justify-between">
@@ -379,7 +379,7 @@ const externalLinks = computed(() => {
             <BentoCell v-if="apiKeys" class="p-5">
                 <div class="mb-3 flex items-center gap-2">
                     <Key :size="14" class="text-primary" />
-                    <span class="text-ink text-xs font-semibold tracking-wider uppercase">API Keys</span>
+                    <span class="text-ink font-display text-xs italic">API Keys</span>
                 </div>
                 <div class="space-y-2">
                     <div class="flex items-baseline justify-between">
@@ -397,7 +397,7 @@ const externalLinks = computed(() => {
             <div v-if="externalLinks.length > 0" class="md:col-span-2 lg:col-span-4">
                 <div class="mb-2 flex items-center gap-2">
                     <Settings :size="14" class="text-primary" />
-                    <span class="text-ink text-xs font-semibold tracking-wider uppercase">Quick Links</span>
+                    <span class="text-ink font-display text-xs italic">Quick Links</span>
                 </div>
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                     <a

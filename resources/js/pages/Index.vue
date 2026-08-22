@@ -52,69 +52,60 @@ onUnmounted(() => {
     <Head title="Soul" />
 
     <div class="bg-background relative flex min-h-[100dvh] flex-col">
-        <!-- Gradient-mesh backdrop (upper third) — DESIGN.md signature.
-             Layered radial blobs: cream → sherbet → lavender → indigo → ruby. -->
+        <!-- Ambient frost glow — quiet, low, off-center. Replaces the Stripe gradient mesh. -->
         <div
-            class="pointer-events-none absolute inset-x-0 top-0 h-[65vh] overflow-hidden"
+            class="pointer-events-none absolute inset-0 overflow-hidden"
             aria-hidden="true"
         >
             <div
-                class="absolute inset-0"
-                style="background:
-                    radial-gradient(38% 60% at 12% 22%, #f5e9d4 0%, transparent 60%),
-                    radial-gradient(34% 55% at 31% 32%, #f5a623 0%, transparent 55%),
-                    radial-gradient(40% 60% at 54% 26%, #b9b9f9 0%, transparent 60%),
-                    radial-gradient(46% 65% at 76% 30%, #533afd 0%, transparent 60%),
-                    radial-gradient(34% 55% at 93% 36%, #ea2261 0%, transparent 55%);
-                    filter: blur(48px); opacity: 0.5;"
+                class="absolute left-1/2 top-1/3 h-[60vh] w-[60vh] -translate-x-1/2 -translate-y-1/2 rounded-full"
+                style="background: radial-gradient(circle, rgba(62, 107, 140, 0.10) 0%, transparent 70%); filter: blur(60px);"
             />
         </div>
 
         <div class="relative z-10 flex flex-1 flex-col">
-            <!-- Hero -->
+            <!-- Hero — the thesis: silence is the point, not empty space. -->
             <section class="flex flex-1 flex-col items-center justify-center px-6 py-16">
-                <div class="animate-fade-in mx-auto max-w-4xl text-center">
+                <div class="mx-auto flex max-w-4xl flex-col items-center text-center">
                     <Link
                         :href="isLoggedIn ? '/dashboard' : '/login'"
-                        class="group relative mb-8 inline-flex cursor-pointer items-center justify-center"
+                        class="group relative mb-10 inline-flex cursor-pointer items-center justify-center"
                     >
+                        <!-- Ghost sits low-opacity in the fog. It is the room's single presence. -->
                         <div
-                            class="bg-primary absolute inset-0 rounded-3xl opacity-20 blur-xl transition-opacity duration-300 group-hover:opacity-40"
-                        />
-                        <div
-                            class="bg-primary relative flex h-24 w-24 items-center justify-center rounded-3xl transition-all duration-300 group-hover:scale-110"
+                            class="text-ink/30 group-hover:text-primary/50 flex h-28 w-28 items-center justify-center transition-colors duration-500"
                         >
-                            <Ghost :size="48" class="text-primary-foreground" />
+                            <Ghost :size="72" :stroke-width="1.25" />
                         </div>
                     </Link>
 
-                    <h1 class="text-ink text-5xl font-light tracking-tight sm:text-7xl">
+                    <h1 class="font-display text-ink text-4xl sm:text-6xl">
                         Domain of
-                        <span class="text-primary-gradient">Silence</span>
+                        <span class="font-display italic text-primary">Silence</span>
                     </h1>
 
                     <p
-                        class="text-muted-foreground mx-auto mb-10 flex min-h-[4.5rem] max-w-2xl items-center justify-center text-xl sm:text-2xl"
+                        class="text-muted-foreground mx-auto mt-8 flex min-h-[4.5rem] max-w-2xl items-center justify-center text-lg sm:text-xl"
                     >
                         <transition
                             enter-active-class="transition-all duration-500 ease-out"
-                            enter-from-class="opacity-0 translate-y-8"
+                            enter-from-class="opacity-0 translate-y-6"
                             enter-to-class="opacity-100 translate-y-0"
                             leave-active-class="transition-all duration-500 ease-in"
                             leave-from-class="opacity-100 translate-y-0"
-                            leave-to-class="opacity-0 -translate-y-8"
+                            leave-to-class="opacity-0 -translate-y-6"
                         >
-                            <span v-if="isVisible" key="sentence" class="block">
+                            <span v-if="isVisible" key="sentence" class="block font-display italic">
                                 {{ sentences[currentIndex] }}
                             </span>
                         </transition>
                     </p>
 
                     <!-- CTA -->
-                    <div class="flex items-center justify-center gap-3">
+                    <div class="mt-12 flex items-center justify-center gap-3">
                         <Link
                             :href="isLoggedIn ? '/dashboard' : '/login'"
-                            class="group bg-primary text-primary-foreground inline-flex items-center gap-2 rounded-pill px-6 py-3 text-sm font-medium shadow-sm transition-all hover:bg-primary-hover active:translate-y-px"
+                            class="group bg-primary text-primary-foreground inline-flex items-center gap-2 rounded-pill px-6 py-3 text-sm font-medium transition-all hover:bg-primary-hover active:translate-y-px"
                         >
                             {{ isLoggedIn ? 'Dashboard' : 'Get Started' }}
                             <ArrowRight :size="18" class="transition-transform group-hover:translate-x-1" />
@@ -127,35 +118,35 @@ onUnmounted(() => {
             <section v-if="stats" class="border-border border-t px-6 py-12">
                 <div class="mx-auto max-w-4xl">
                     <div class="grid gap-4 sm:grid-cols-2">
-                        <div class="bg-card rounded-lg p-6 border border-border">
+                        <div class="bg-card border-border rounded-lg p-6 border">
                             <div class="flex items-center gap-3">
-                                <div class="bg-primary/10 flex h-10 w-10 items-center justify-center rounded-lg">
-                                    <BookOpen :size="18" class="text-primary" />
+                                <div class="text-primary flex h-10 w-10 items-center justify-center rounded-lg">
+                                    <BookOpen :size="18" />
                                 </div>
                                 <div>
                                     <p class="text-muted-foreground text-xs font-medium tracking-wider uppercase">Notes</p>
-                                    <p class="text-foreground font-mono text-2xl font-bold tabular-nums">{{ stats.notesCount || 0 }}</p>
+                                    <p class="text-foreground font-mono text-2xl tabular-nums">{{ stats.notesCount || 0 }}</p>
                                 </div>
                             </div>
                         </div>
-                        <div class="bg-card rounded-lg p-6 border border-border">
+                        <div class="bg-card border-border rounded-lg p-6 border">
                             <div class="flex items-center gap-3">
-                                <div class="bg-primary/10 flex h-10 w-10 items-center justify-center rounded-lg">
-                                    <Folder :size="18" class="text-primary" />
+                                <div class="text-primary flex h-10 w-10 items-center justify-center rounded-lg">
+                                    <Folder :size="18" />
                                 </div>
                                 <div>
                                     <p class="text-muted-foreground text-xs font-medium tracking-wider uppercase">Tags</p>
-                                    <p class="text-foreground font-mono text-2xl font-bold tabular-nums">{{ stats.tagsCount || 0 }}</p>
+                                    <p class="text-foreground font-mono text-2xl tabular-nums">{{ stats.tagsCount || 0 }}</p>
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     <div v-if="stats.recentNotes && stats.recentNotes.length > 0" class="mt-6">
-                        <h2 class="text-foreground mb-4 text-base font-bold">Recent Notes</h2>
+                        <h2 class="text-foreground mb-4 font-display text-base">Recent Notes</h2>
                         <div class="grid gap-3 sm:grid-cols-2">
-                            <div v-for="note in stats.recentNotes.slice(0, 4)" :key="note.id" class="bg-card rounded-lg p-4 border border-border">
-                                <h3 class="text-foreground mb-1 text-sm font-semibold">{{ note.name }}</h3>
+                            <div v-for="note in stats.recentNotes.slice(0, 4)" :key="note.id" class="bg-card border-border rounded-lg p-4 border">
+                                <h3 class="text-foreground mb-1 text-sm font-medium">{{ note.name }}</h3>
                                 <p class="text-muted-foreground mb-2 line-clamp-2 text-xs">
                                     {{ note.description || 'No description' }}
                                 </p>

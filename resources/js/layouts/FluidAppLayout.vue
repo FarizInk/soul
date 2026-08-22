@@ -73,7 +73,7 @@ function onKeydown(e: KeyboardEvent) {
     if (e.key === 'Escape' && mobileNavOpen.value) closeMobileNav();
 }
 
-// Current page title for the mobile top bar
+// Current page title for the mobile top bar + folio
 const mobileTitle = computed(() => {
     const crumbs = props.breadcrumbs;
     return crumbs.length > 0 ? crumbs[crumbs.length - 1].title : 'Soul';
@@ -81,42 +81,53 @@ const mobileTitle = computed(() => {
 </script>
 
 <template>
-    <div class="flex h-screen flex-col">
-        <!-- Mobile: Top Bar -->
-        <header class="bg-surface-1 border-border flex h-14 shrink-0 items-center justify-between border-b px-3 lg:hidden">
-            <button
-                @click="openMobileNav"
-                class="text-ink-muted hover:text-ink hover:bg-surface-2 rounded-lg p-2 transition-colors"
-                aria-label="Open menu"
+    <!-- Body scrolls naturally (document scroll). The sidebar is a fixed
+         thin icon-rail; content flows beside it with a left offset. -->
+    <div>
+        <!-- Desktop/Tablet: fixed thin icon rail (the "book spine") -->
+        <aside
+            class="bg-surface-1/80 border-border fixed left-0 top-0 z-40 hidden h-svh w-14 flex-col border-r backdrop-blur-sm lg:flex"
+        >
+            <ResponsiveSidebar />
+        </aside>
+
+        <!-- Content offset for the fixed rail -->
+        <div class="lg:pl-14">
+            <main
+                class="mx-auto flex min-h-svh w-full max-w-6xl flex-col px-6 pb-20 pt-4 lg:px-12 lg:pb-12 lg:pt-6 xl:pr-72"
+                :class="{ 'xl:pr-72': showMetaPanel }"
             >
-                <Menu :size="22" />
-            </button>
-            <span class="text-ink text-sm font-semibold truncate">{{ mobileTitle }}</span>
-            <div class="flex items-center gap-1">
-                <button
-                    @click="openPalette"
-                    class="text-ink-muted hover:text-ink hover:bg-surface-2 rounded-lg p-2 transition-colors"
-                    aria-label="Search"
+                <!-- Mobile top bar (sticky) -->
+                <header
+                    class="bg-surface-1/80 border-border sticky top-0 z-30 mb-2 flex h-14 shrink-0 items-center justify-between rounded-lg px-3 backdrop-blur-sm lg:hidden"
                 >
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <path d="m21 21-4.3-4.3"></path>
-                    </svg>
-                </button>
-                <ThemeToggle />
-            </div>
-        </header>
+                    <button
+                        @click="openMobileNav"
+                        class="text-ink-muted hover:text-ink hover:bg-surface-2 rounded-lg p-2 transition-colors"
+                        aria-label="Open menu"
+                    >
+                        <Menu :size="22" />
+                    </button>
+                    <span class="text-ink text-sm font-medium truncate">{{ mobileTitle }}</span>
+                    <div class="flex items-center gap-1">
+                        <button
+                            @click="openPalette"
+                            class="text-ink-muted hover:text-ink hover:bg-surface-2 rounded-lg p-2 transition-colors"
+                            aria-label="Search"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.3-4.3"></path>
+                            </svg>
+                        </button>
+                        <ThemeToggle />
+                    </div>
+                </header>
 
-        <div class="flex flex-1 overflow-hidden">
-            <!-- Desktop/Tablet: Sidebar (fixed) -->
-            <aside class="bg-surface-1 hidden w-60 shrink-0 lg:block">
-                <ResponsiveSidebar />
-            </aside>
-
-            <!-- Main Content Area -->
-            <main class="flex min-w-0 flex-1 flex-col overflow-hidden bg-canvas">
-                <!-- Desktop top bar with breadcrumbs -->
-                <header class="bg-card border-border sticky top-0 z-10 hidden h-14 shrink-0 items-center justify-between border-b px-4 sm:px-6 lg:flex">
+                <!-- Desktop top bar with breadcrumbs (sticky) -->
+                <header
+                    class="bg-surface-1/80 border-border sticky top-0 z-30 mb-4 hidden h-14 shrink-0 items-center justify-between rounded-lg px-4 backdrop-blur-sm lg:mb-6 lg:flex"
+                >
                     <div class="flex items-center gap-2">
                         <template v-if="breadcrumbs.length > 0">
                             <template v-for="(crumb, index) in breadcrumbs" :key="index">
@@ -134,11 +145,14 @@ const mobileTitle = computed(() => {
                                 </component>
                             </template>
                         </template>
-                        <h1 v-else class="text-ink text-lg font-bold">Soul</h1>
+                        <h1 v-else class="text-ink font-display text-lg">Soul</h1>
                     </div>
 
-                    <!-- Right side: actions -->
-                    <div class="flex items-center gap-2">
+                    <!-- Right side: folio signature + search + theme -->
+                    <div class="flex items-center gap-3">
+                        <span class="text-ink-subdued hidden font-mono text-[10px] tracking-wide lg:block">
+                            soul · {{ mobileTitle }}
+                        </span>
                         <button
                             @click="openPalette"
                             class="text-ink-muted hover:text-ink hover:bg-surface-2 border-border hidden items-center gap-2 rounded-md border px-3 py-1.5 text-xs transition-colors sm:flex"
@@ -150,32 +164,32 @@ const mobileTitle = computed(() => {
                     </div>
                 </header>
 
-                <!-- Page Content -->
-                <div class="tv-page flex-1 overflow-auto">
-                    <div class="p-4 sm:p-6 lg:p-8">
-                        <slot />
-                    </div>
+                <!-- Page content. NO overflow-auto — body scrolls the document.
+                     .tv-page keeps view-transition-name for the Inertia transition. -->
+                <div class="tv-page min-h-0 flex-1">
+                    <slot />
                 </div>
 
-                <!-- Mobile Bottom Nav -->
-                <MobileBottomNav class="shrink-0 lg:hidden" />
+                <!-- Mobile bottom nav (fixed) -->
+                <MobileBottomNav class="fixed bottom-0 inset-x-0 z-30 lg:hidden" />
             </main>
-
-            <!-- Desktop: Meta Panel (right, fixed width) -->
-            <aside
-                v-if="showMetaPanel"
-                class="bg-surface-1 border-border hidden w-70 shrink-0 border-l xl:block"
-            >
-                <div class="flex h-full flex-col">
-                    <div class="border-border flex items-center justify-between border-b px-4 py-3">
-                        <span class="text-ink text-sm font-semibold">{{ metaPanelTitle }}</span>
-                    </div>
-                    <div class="flex-1 overflow-auto p-4">
-                        <slot name="metaPanel" />
-                    </div>
-                </div>
-            </aside>
         </div>
+
+        <!-- Meta panel: fixed right rail (xl+). Floats over the right margin;
+             content reserves space via xl:pr-72 on <main> when shown. -->
+        <aside
+            v-if="showMetaPanel"
+            class="bg-surface-1/80 border-border fixed right-0 top-0 z-30 hidden h-svh w-72 flex-col border-l backdrop-blur-sm xl:flex"
+        >
+            <div class="flex h-full flex-col">
+                <div class="border-border flex h-14 shrink-0 items-center border-b px-4">
+                    <span class="text-ink text-sm font-medium">{{ metaPanelTitle }}</span>
+                </div>
+                <div class="flex-1 overflow-auto p-4">
+                    <slot name="metaPanel" />
+                </div>
+            </div>
+        </aside>
 
         <!-- Mobile drawer (overlay + sliding panel) -->
         <Teleport to="body">
@@ -185,7 +199,7 @@ const mobileTitle = computed(() => {
                     class="fixed inset-0 z-[90] lg:hidden"
                 >
                     <div
-                        class="absolute inset-0 bg-black/60 backdrop-blur-sm"
+                        class="bg-black/60 absolute inset-0 backdrop-blur-sm"
                         @click="closeMobileNav"
                     />
                     <aside
@@ -214,10 +228,6 @@ const mobileTitle = computed(() => {
 </template>
 
 <style scoped>
-.w-70 {
-    width: 17.5rem; /* 280px */
-}
-
 .drawer-enter-active,
 .drawer-leave-active {
     transition: opacity 0.2s ease;

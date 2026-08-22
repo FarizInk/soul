@@ -5,9 +5,11 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
         {{-- Set theme class + canvas bg before CSS loads to avoid a flash --}}
+        {{-- Pre-paint canvas bg must match --background in app.css (fog / dusk-fog).
+             Avoids a flash of the wrong canvas before the CSS + tokens load. --}}
         <style>
-            html { background-color: #ffffff; }
-            html.dark { background-color: #0a0a0c; }
+            html { background-color: #e9eae8; }
+            html.dark { background-color: #16181a; }
         </style>
         <script>
             (function () {

@@ -17,8 +17,8 @@
         Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-display:
-        'Inter Tight Variable', 'Inter Tight', 'Inter Variable', 'Inter',
-        -apple-system, system-ui, sans-serif;
+        'Fraunces Variable', 'Fraunces', 'Inter Variable', 'Inter',
+        -apple-system, system-ui, serif;
     --font-mono:
         'JetBrains Mono Variable', 'JetBrains Mono', SFMono-Regular, Menlo,
         Monaco, Consolas, monospace;
@@ -120,72 +120,72 @@
    defined so legacy shadcn `dark:` utilities remain valid (no-ops).
    ============================================ */
 :root {
-    /* Surfaces */
-    --background: #ffffff;          /* canvas — page bg */
-    --foreground: #0d253d;          /* ink — deep navy body text */
-    --card: #ffffff;                /* canvas — cards (defined by hairline + shadow) */
-    --card-foreground: #0d253d;
-    --popover: #ffffff;             /* canvas — dropdowns/dialogs (hairline + shadow) */
-    --popover-foreground: #0d253d;
-    --secondary: #f6f9fc;           /* canvas-soft */
-    --secondary-foreground: #0d253d;
-    --muted: #f6f9fc;               /* canvas-soft — hover fills */
-    --muted-foreground: #64748d;    /* ink-mute */
-    --subdued: #61718a;             /* ink-mute-2 — disabled / tertiary */
-    --ink-secondary: #273951;
+    /* Surfaces — fog cool, not cream, not Stripe-white */
+    --background: #e9eae8;          /* fog — page bg, cool overcast */
+    --foreground: #1b1d20;          /* ink — cool near-black, not navy */
+    --card: #f4f5f3;                /* paper — slightly lighter than fog */
+    --card-foreground: #1b1d20;
+    --popover: #f4f5f3;             /* paper — dropdowns/dialogs */
+    --popover-foreground: #1b1d20;
+    --secondary: #e1e2e0;           /* fog-deep — secondary fill */
+    --secondary-foreground: #1b1d20;
+    --muted: #e1e2e0;               /* hover fills */
+    --muted-foreground: #7a828a;    /* mute — caption / helper */
+    --subdued: #9aa0a6;             /* disabled / tertiary */
+    --ink-secondary: #3a3d41;
 
-    /* Warm/cool interlude bands (DESIGN.md) */
-    --canvas-soft: #f6f9fc;
-    --canvas-cream: #f5e9d4;
+    /* Interlude surfaces (kept aliases; re-tinted to fog family) */
+    --canvas-soft: #e1e2e0;
+    --canvas-cream: #e9eae8;
 
-    /* Brand action — indigo */
-    --primary: #533afd;             /* indigo — CTA + links */
-    --primary-foreground: #ffffff;  /* on-primary */
-    --primary-hover: #4434d4;       /* primary-deep */
-    --primary-pressed: #2e2b8c;     /* primary-press */
-    --primary-deep: #4434d4;        /* gradient mid-stop */
-    --primary-soft: #665efd;        /* chart/product accent */
-    --primary-subdued: #b9b9f9;     /* soft tag background */
+    /* Brand action — frost (glacial blue), used sparingly */
+    --primary: #3e6b8c;             /* frost — CTA + links */
+    --primary-foreground: #f4f5f3;  /* paper on frost */
+    --primary-hover: #345f7d;       /* frost-deep */
+    --primary-pressed: #2a536c;     /* frost-press */
+    --primary-deep: #345f7d;
+    --primary-soft: #5a85a3;        /* chart/product accent */
+    --primary-subdued: #c4d2db;     /* soft tag background */
 
     /* Accent mirrors primary (hover fills / toggles) */
-    --accent: #533afd;
-    --accent-foreground: #ffffff;
+    --accent: #3e6b8c;
+    --accent-foreground: #f4f5f3;
 
-    /* Gradient-mesh stops + dark navy chrome (never buttons) */
-    --brand-dark-900: #1c1e54;      /* deep navy — featured tier / dashboard chrome */
-    --ruby: #ea2261;                /* gradient + chart accent */
-    --magenta: #f96bee;             /* gradient stop */
-    --lemon: #9b6829;               /* warm sherbet stop */
+    /* Chrome (kept aliases; re-tinted to ink family, never buttons) */
+    --brand-dark-900: #1b1d20;      /* ink — featured / dashboard chrome */
+    --ruby: #b85c5c;                /* muted accent */
+    --magenta: #9a6b8c;
+    --lemon: #9b8b5e;
 
-    /* Semantic (kept; spec has no semantic palette — these stay for app states) */
-    --destructive: #d4365a;         /* delete / error */
-    --destructive-foreground: #ffffff;
-    --gold: #ffca28;                /* favorites */
-    --success: #00b173;
-    --warning: #ffb000;
+    /* Semantic */
+    --destructive: #b8534a;         /* muted brick, not candy red */
+    --destructive-foreground: #f4f5f3;
+    --gold: #c9a44a;                /* muted brass — favorites */
+    --success: #5a8a6a;
+    --warning: #c9a44a;
 
     /* Lines / focus */
-    --border: #e3e8ee;              /* hairline */
-    --input: #a8c3de;               /* hairline-input (cooler) */
-    --ring: #533afd;                /* indigo focus */
+    --border: #d2d3d1;              /* hairline on fog */
+    --input: #9aa0a6;               /* hairline-input */
+    --ring: #3e6b8c;                /* frost focus */
 
-    /* Charts */
-    --chart-1: #533afd;
-    --chart-2: #ea2261;
-    --chart-3: #00b173;
-    --chart-4: #ffca28;
-    --chart-5: #665efd;
+    /* Charts — fog-tinted, not candy */
+    --chart-1: #3e6b8c;
+    --chart-2: #b85c5c;
+    --chart-3: #5a8a6a;
+    --chart-4: #c9a44a;
+    --chart-5: #5a85a3;
 
-    /* Sidebar (light) */
-    --sidebar-background: #ffffff;
-    --sidebar-foreground: #0d253d;
-    --sidebar-primary: #533afd;
-    --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #f6f9fc;
-    --sidebar-accent-foreground: #0d253d;
-    --sidebar-border: #e3e8ee;
-    --sidebar-ring: #533afd;
-    --sidebar: #ffffff;
+    /* Sidebar — paper, quiet */
+    --sidebar-background: #f4f5f3;
+    --sidebar-foreground: #1b1d20;
+    --sidebar-primary: #3e6b8c;
+    --sidebar-primary-foreground: #f4f5f3;
+    --sidebar-accent: #e1e2e0;
+    --sidebar-accent-foreground: #1b1d20;
+    --sidebar-border: #d2d3d1;
+    --sidebar-ring: #3e6b8c;
+    --sidebar: #f4f5f3;
 }
 
 /* ============================================
@@ -194,55 +194,55 @@
    Toggled by useTheme() composable + pre-paint script in app.blade.php.
    ============================================ */
 .dark {
-    --background: #0a0a0c;          /* canvas (near-black) */
-    --foreground: #efeff1;          /* ink (light on dark) */
-    --card: #161619;                /* surface-1 */
-    --card-foreground: #efeff1;
-    --popover: #1c1c20;             /* surface-2 — elevated */
-    --popover-foreground: #efeff1;
-    --secondary: #1c1c20;
-    --secondary-foreground: #efeff1;
-    --muted: #232328;               /* hover fill */
-    --muted-foreground: #adadb8;
-    --subdued: #7d7d88;
-    --ink-secondary: #c9c9d2;
+    --background: #16181a;          /* fog after dusk */
+    --foreground: #e4e5e1;          /* ink (light on dark) */
+    --card: #1c1e20;                /* paper-dark */
+    --card-foreground: #e4e5e1;
+    --popover: #212326;             /* elevated */
+    --popover-foreground: #e4e5e1;
+    --secondary: #212326;
+    --secondary-foreground: #e4e5e1;
+    --muted: #232628;               /* hover fill */
+    --muted-foreground: #9aa0a0;
+    --subdued: #6e7474;
+    --ink-secondary: #c4c6c2;
 
-    --canvas-soft: #121215;
-    --canvas-cream: #211d14;
+    --canvas-soft: #181a1c;
+    --canvas-cream: #1c1e20;
 
-    /* Indigo stays the brand; lighten hover for visibility on dark */
-    --primary: #533afd;
-    --primary-hover: #665efd;
-    --primary-pressed: #4434d4;
+    /* Frost lightened for dark visibility */
+    --primary: #6a93b0;
+    --primary-hover: #7ba3bf;
+    --primary-pressed: #5a85a3;
 
-    --accent: #533afd;
-    --accent-foreground: #ffffff;
+    --accent: #6a93b0;
+    --accent-foreground: #1b1d20;
 
-    --destructive: #ff5470;
-    --destructive-foreground: #ffffff;
-    --gold: #ffca28;
-    --success: #16c784;
-    --warning: #ffb000;
+    --destructive: #d97770;
+    --destructive-foreground: #1b1d20;
+    --gold: #d4b25c;
+    --success: #7aa884;
+    --warning: #d4b25c;
 
-    --border: #2a2a2e;              /* dark hairline */
-    --input: #3a3a3d;
-    --ring: #665efd;
+    --border: #2c2e30;              /* dark hairline */
+    --input: #3a3d3f;
+    --ring: #6a93b0;
 
-    --chart-1: #665efd;
-    --chart-2: #ff5470;
-    --chart-3: #16c784;
-    --chart-4: #ffca28;
-    --chart-5: #b9b9f9;
+    --chart-1: #6a93b0;
+    --chart-2: #d97770;
+    --chart-3: #7aa884;
+    --chart-4: #d4b25c;
+    --chart-5: #7ba3bf;
 
-    --sidebar-background: #0d0d0f;
-    --sidebar-foreground: #efeff1;
-    --sidebar-primary: #533afd;
-    --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #232328;
-    --sidebar-accent-foreground: #efeff1;
-    --sidebar-border: #2a2a2e;
-    --sidebar-ring: #665efd;
-    --sidebar: #0d0d0f;
+    --sidebar-background: #131517;
+    --sidebar-foreground: #e4e5e1;
+    --sidebar-primary: #6a93b0;
+    --sidebar-primary-foreground: #1b1d20;
+    --sidebar-accent: #232628;
+    --sidebar-accent-foreground: #e4e5e1;
+    --sidebar-border: #2c2e30;
+    --sidebar-ring: #6a93b0;
+    --sidebar: #131517;
 }
 
 @layer base {
@@ -271,25 +271,35 @@
         @apply bg-background text-foreground;
         font-family: var(--font-sans);
         line-height: 1.5;
-        /* DESIGN.md: ss01 stylistic set globally on */
         font-feature-settings: 'ss01';
     }
 
-    /* DESIGN.md: thin weight (300) display tier with negative tracking.
-       Headings render font-light; letter-spacing scales tighter at larger sizes. */
+    /* Display tier: Fraunces serif. Characterful, used with restraint.
+       Light weight on large sizes; serif carries the page personality. */
     h1, h2, h3 {
-        font-weight: 300;
+        font-family: var(--font-display);
+        font-weight: 400;
+        letter-spacing: -0.015em;
     }
     h1, .text-4xl, .text-5xl, .text-6xl, .text-7xl {
-        letter-spacing: -0.035em;
-    }
-    h1, .text-2xl, .text-3xl {
+        font-weight: 350;
         letter-spacing: -0.02em;
+    }
+    /* Fraunces optical sizing: large display gets softer, more contrasted forms */
+    h1, .text-5xl, .text-6xl, .text-7xl {
+        font-optical-sizing: auto;
     }
 
     .tabular-nums {
         font-variant-numeric: tabular-nums;
         font-feature-settings: 'tnum' 1, 'ss01';
+    }
+
+    /* Sticky header (~h-14) overlaps anchor targets under document scroll.
+       Give in-page anchors room so they land below the bar. */
+    :target,
+    main [id] {
+        scroll-margin-top: 5rem;
     }
 }
 
@@ -312,8 +322,8 @@
 }
 
 @keyframes statusPulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(83, 58, 221, 0.4); }
-    50% { box-shadow: 0 0 0 8px rgba(83, 58, 221, 0); }
+    0%, 100% { box-shadow: 0 0 0 0 rgba(62, 107, 140, 0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(62, 107, 140, 0); }
 }
 
 @keyframes scaleIn {
@@ -344,14 +354,14 @@
    ============================================ */
 
 .text-primary-gradient {
-    background: linear-gradient(to right, #665efd, #533afd, #4434d4);
+    background: linear-gradient(to right, #5a85a3, #3e6b8c, #345f7d);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
 }
 
 .bg-primary-gradient {
-    background: linear-gradient(to bottom right, #ffffff, #f6f9fc, #ffffff);
+    background: linear-gradient(to bottom right, #f4f5f3, #e1e2e0, #f4f5f3);
 }
 
 /* ============================================
@@ -360,7 +370,7 @@
 
 .scrollbar-thin {
     scrollbar-width: thin;
-    scrollbar-color: rgba(13, 37, 61, 0.18) transparent;
+    scrollbar-color: rgba(27, 29, 32, 0.16) transparent;
 }
 
 .scrollbar-thin::-webkit-scrollbar {
@@ -368,7 +378,7 @@
 }
 
 .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: rgba(13, 37, 61, 0.18);
+    background: rgba(27, 29, 32, 0.16);
     border-radius: 3px;
 }
 

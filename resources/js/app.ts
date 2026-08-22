@@ -6,6 +6,8 @@ import { createApp, h } from 'vue';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/inter-tight';
 import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/fraunces/full-italic.css';
 import '../css/app.css';
 import '../css/motion.css';
 import FlashMessage from './components/FlashMessage.vue';
@@ -38,7 +40,7 @@ createInertiaApp({
             .mount(el);
     },
     progress: {
-        color: '#533afd',
+        color: '#3e6b8c',
     },
     defaults: {
         visitOptions: (_href: string, options: VisitOptions) => {

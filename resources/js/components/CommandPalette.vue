@@ -1,17 +1,6 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
 import {
-    LayoutGrid,
-    BookOpen,
-    Wallet,
-    Folder,
-    Key,
-    Database,
-    Music,
-    Sparkles,
-    Upload,
-    User,
-    Plus,
     Search,
     CornerDownLeft,
     Loader2,
@@ -20,20 +9,13 @@ import {
 import { FocusScope } from 'reka-ui';
 import { computed, nextTick, ref, watch, onUnmounted } from 'vue';
 import { useCommandPalette } from '@/composables/useCommandPalette';
-import { dashboard, spotify } from '@/routes';
+import { navGroups, paletteItems, settingsItem } from '@/config/nav';
 import apiNotesIndex from '@/routes/api/notes';
-import apiKeysRoute from '@/routes/api-keys';
-import backupsRoute from '@/routes/backups';
-import financeRoute from '@/routes/finance';
 import notesRoute from '@/routes/notes';
-import profileRoute from '@/routes/profile';
-import summarizerRoute from '@/routes/summarizer';
-import tagsRoute from '@/routes/tags';
-import tempUploadRoute from '@/routes/temp-upload';
 
 const { isOpen, close } = useCommandPalette();
 
-type Icon = typeof LayoutGrid;
+type Icon = typeof Search;
 
 interface CmdItem {
     id: string;
@@ -43,22 +25,17 @@ interface CmdItem {
     href: string;
 }
 
+// Build the static palette list from the single nav config.
+// "Chapters" + "Tools" collapse into "Navigate"; "New" → "Create".
+// Settings is appended to Navigate.
 const staticItems: CmdItem[] = [
-    // Navigate
-    { id: 'nav-dashboard', label: 'Dashboard', group: 'Navigate', icon: LayoutGrid, href: dashboard().url },
-    { id: 'nav-notes', label: 'Notes', group: 'Navigate', icon: BookOpen, href: notesRoute.index().url },
-    { id: 'nav-finance', label: 'Finance', group: 'Navigate', icon: Wallet, href: financeRoute.index().url },
-    { id: 'nav-tags', label: 'Tags', group: 'Navigate', icon: Folder, href: tagsRoute.index().url },
-    { id: 'nav-api-keys', label: 'API Keys', group: 'Navigate', icon: Key, href: apiKeysRoute.index().url },
-    { id: 'nav-backups', label: 'Backups', group: 'Navigate', icon: Database, href: backupsRoute.index().url },
-    { id: 'nav-spotify', label: 'Spotify', group: 'Navigate', icon: Music, href: spotify().url },
-    { id: 'nav-summarizer', label: 'Summarize Link', group: 'Navigate', icon: Sparkles, href: summarizerRoute.index().url },
-    { id: 'nav-temp-upload', label: 'Temp Upload', group: 'Navigate', icon: Upload, href: tempUploadRoute.index().url },
-    { id: 'nav-settings', label: 'Settings', group: 'Navigate', icon: User, href: profileRoute.edit().url },
-    // Create
-    { id: 'qa-new-note', label: 'New Note', group: 'Create', icon: Plus, href: notesRoute.create().url },
-    { id: 'qa-new-transaction', label: 'New Transaction', group: 'Create', icon: Plus, href: financeRoute.create().url },
-    { id: 'qa-new-tag', label: 'New Tag', group: 'Create', icon: Plus, href: tagsRoute.create().url },
+    ...paletteItems
+        .filter((i) => i.group !== 'New')
+        .map((i) => ({ ...i, group: 'Navigate' })),
+    { id: settingsItem.id, label: settingsItem.title, group: 'Navigate', icon: settingsItem.icon, href: settingsItem.href },
+    ...navGroups
+        .find((g) => g.id === 'new')!
+        .items.map((i) => ({ id: i.id, label: i.title, group: 'Create', icon: i.icon, href: i.href })),
 ];
 
 const query = ref('');

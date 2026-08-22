@@ -1,45 +1,20 @@
 <script setup lang="ts">
 import { Link, usePage, router } from '@inertiajs/vue3';
-import {
-    BookOpen,
-    Folder,
-    LayoutGrid,
-    Music,
-    Database,
-    Sparkles,
-    ChevronRight,
-    LogOut,
-    Ghost,
-    Upload,
-    Wallet,
-    Key,
-    ChevronDown,
-    Plus,
-} from 'lucide-vue-next';
+import { Ghost, LogOut, ChevronRight } from 'lucide-vue-next';
 import type { Ref } from 'vue';
 import { ref, computed, inject } from 'vue';
-import { dashboard, home, spotify } from '@/routes';
-import apiKeys from '@/routes/api-keys';
-import backups from '@/routes/backups';
-import finance from '@/routes/finance';
-import notes from '@/routes/notes';
-import profile from '@/routes/profile';
-import summarizer from '@/routes/summarizer';
-import tags from '@/routes/tags';
-import tempUpload from '@/routes/temp-upload';
+import { navGroups, settingsItem } from '@/config/nav';
+import { home } from '@/routes';
 
-// Inject state from FluidAppLayout
+// Inject state from FluidAppLayout. `isMobile` decides rail (desktop) vs
+// drawer (mobile) rendering. `rail` (Task #7) toggles the thin icon-rail mode.
 const isMobile = inject<Ref<boolean>>('isMobile', ref(false));
-const isDesktop = inject<Ref<boolean>>('isDesktop', ref(false));
-// Collapse mode is disabled (no toggle) — sidebar is permanently expanded.
-const collapsed = false;
 
 const page = usePage();
 const currentUrl = computed(() => page.url);
 const isActive = (href: string) =>
     currentUrl.value === href || currentUrl.value.startsWith(href + '/');
 
-// User
 const user = computed(
     () => page.props.auth.user as unknown as { name?: string; email?: string },
 );
@@ -48,348 +23,130 @@ const logout = () => {
     router.post('/logout');
 };
 
-// Accordion state
-const mainExpanded = ref(true);
-const toolsExpanded = ref(true);
-const quickActionsExpanded = ref(true);
-
-const toggleMain = () => {
-    mainExpanded.value = !mainExpanded.value;
-};
-
-const toggleTools = () => {
-    toolsExpanded.value = !toolsExpanded.value;
-};
-
-const toggleQuickActions = () => {
-    quickActionsExpanded.value = !quickActionsExpanded.value;
-};
-
-// Navigation sections
-const mainNav = [
-    { title: 'Dashboard', href: dashboard().url, icon: LayoutGrid },
-    { title: 'Notes', href: notes.index().url, icon: BookOpen },
-    { title: 'Tags', href: tags.index().url, icon: Folder },
-    { title: 'Finance', href: finance.index().url, icon: Wallet },
-    { title: 'API Keys', href: apiKeys.index().url, icon: Key },
-];
-
-const toolsNav = [
-    { title: 'Backups', href: backups.index().url, icon: Database },
-    { title: 'Spotify', href: spotify().url, icon: Music },
-    { title: 'Summarize Link', href: summarizer.index().url, icon: Sparkles },
-    { title: 'Temp Upload', href: tempUpload.index().url, icon: Upload },
-];
-
-const quickActions = [
-    { title: 'New Note', href: notes.create().url, icon: Plus },
-    { title: 'New Tag', href: tags.create().url, icon: Plus },
-    { title: 'Add Transaction', href: finance.create().url, icon: Plus },
-];
+// In the desktop icon rail we only show the Chapters + Tools groups (the
+// "New" quick-actions are not icon-rail entries — they live in the drawer /
+// palette / dashboard). The drawer shows all groups with labels.
+const railGroups = navGroups.filter((g) => g.id !== 'new');
 </script>
 
 <template>
-    <!-- Desktop/Tablet: Full Sidebar -->
+    <!-- Desktop/Tablet: icon rail (fixed by FluidAppLayout) -->
     <template v-if="!isMobile">
-        <!-- Header -->
-        <div class="border-border flex h-16 shrink-0 items-center justify-between border-b px-4">
-            <Link
-                :href="home().url"
-                class="group flex items-center gap-3 overflow-hidden"
-                :class="{ 'w-full justify-center': collapsed }"
+        <!-- Masthead -->
+        <Link :href="home().url" class="group flex h-14 shrink-0 items-center justify-center" title="Soul">
+            <div
+                class="text-primary flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-card transition-colors group-hover:border-primary/40"
             >
+                <Ghost :size="20" />
+            </div>
+        </Link>
+
+        <!-- Chapters + Tools (icon-only rail) -->
+        <nav class="flex-1 overflow-y-auto px-2 py-3">
+            <template v-for="group in railGroups" :key="group.id">
                 <div
-                    class="bg-primary relative flex size-10 shrink-0 items-center justify-center rounded-lg transition-all duration-200 group-hover:opacity-90 group-hover:shadow-[0_0_20px_rgba(83,58,221,0.3)]"
-                >
-                    <span class="absolute inset-0 rounded-lg ring-2 ring-primary/0 transition-all duration-200 group-hover:ring-primary/30" />
-                    <Ghost :size="22" class="text-on-primary" />
-                </div>
-                <div v-if="!collapsed" class="flex flex-col items-start gap-0.5">
-                    <span class="text-ink text-sm font-bold tracking-tight">Soul</span>
-                    <span class="text-ink-muted text-[10px] font-medium">Personal CMS</span>
-                </div>
-            </Link>
-        </div>
-
-        <!-- Navigation -->
-        <nav class="flex-1 space-y-4 overflow-y-auto px-3 py-4">
-            <!-- Main Section -->
-            <div>
-                <button
-                    @click="toggleMain"
-                    class="text-ink-subdued hover:text-ink flex w-full items-center gap-2 px-3 py-2 text-[11px] font-bold tracking-wider uppercase transition-colors"
-                    :class="{ 'justify-center': collapsed }"
-                >
-                    <span class="bg-primary/40 h-1 w-1 rounded-full" />
-                    <span v-if="!collapsed">Main</span>
-                    <ChevronDown
-                        v-if="!collapsed"
-                        :size="12"
-                        class="ml-auto transition-transform"
-                        :class="{ 'rotate-180': !mainExpanded }"
-                    />
-                </button>
-
-                <div v-if="mainExpanded || collapsed" class="space-y-1">
+                    v-if="group.id === 'tools' && railGroups[0]"
+                    class="bg-border mx-2 my-3 h-px"
+                />
+                <div class="space-y-0.5">
                     <Link
-                        v-for="item in mainNav"
-                        :key="item.title"
+                        v-for="item in group.items"
+                        :key="item.id"
                         :href="item.href"
-                        class="nav-item group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200"
-                        :class="[
+                        class="group relative flex h-10 items-center justify-center rounded-md transition-colors"
+                        :class="
                             isActive(item.href)
-                                ? 'bg-primary/15 text-primary shadow-[0_0_0_1px_rgba(83,58,221,0.3)]'
-                                : 'text-ink-muted hover:text-ink hover:bg-surface-2',
-                            { 'justify-center px-2': collapsed },
-                        ]"
-                        :title="collapsed ? item.title : undefined"
-                    >
-                        <!-- Active indicator -->
-                        <span
-                            v-if="isActive(item.href) && !collapsed"
-                            class="absolute left-0 top-1/2 h-8 w-0.5 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_8px_rgba(83,58,221,0.8)]"
-                        />
-                        <component
-                            :is="item.icon"
-                            class="size-4 shrink-0"
-                            :class="isActive(item.href) ? 'text-primary' : ''"
-                        />
-                        <span v-if="!collapsed" class="font-medium">{{ item.title }}</span>
-                    </Link>
-                </div>
-            </div>
-
-            <!-- Tools Section -->
-            <div>
-                <button
-                    @click="toggleTools"
-                    class="text-ink-subdued hover:text-ink flex w-full items-center gap-2 px-3 py-2 text-[11px] font-bold tracking-wider uppercase transition-colors"
-                    :class="{ 'justify-center': collapsed }"
-                >
-                    <span class="bg-ink-subdued/60 h-1 w-1 rounded-full" />
-                    <span v-if="!collapsed">Tools</span>
-                    <ChevronDown
-                        v-if="!collapsed"
-                        :size="12"
-                        class="ml-auto transition-transform"
-                        :class="{ 'rotate-180': !toolsExpanded }"
-                    />
-                </button>
-
-                <div v-if="toolsExpanded || collapsed" class="space-y-1">
-                    <Link
-                        v-for="item in toolsNav"
-                        :key="item.title"
-                        :href="item.href"
-                        class="nav-item group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200"
-                        :class="[
-                            isActive(item.href)
-                                ? 'bg-primary/15 text-primary shadow-[0_0_0_1px_rgba(83,58,221,0.3)]'
-                                : 'text-ink-muted hover:text-ink hover:bg-surface-2',
-                            { 'justify-center px-2': collapsed },
-                        ]"
-                        :title="collapsed ? item.title : undefined"
+                                ? 'text-primary bg-surface-2'
+                                : 'text-ink-muted hover:text-ink hover:bg-surface-2'
+                        "
+                        :title="item.title"
                     >
                         <span
-                            v-if="isActive(item.href) && !collapsed"
-                            class="absolute left-0 top-1/2 h-8 w-0.5 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_8px_rgba(83,58,221,0.8)]"
+                            v-if="isActive(item.href)"
+                            class="bg-primary absolute left-0 top-1/2 h-5 w-px -translate-y-1/2"
                         />
-                        <component
-                            :is="item.icon"
-                            class="size-4 shrink-0"
-                            :class="isActive(item.href) ? 'text-primary' : ''"
-                        />
-                        <span v-if="!collapsed" class="font-medium">{{ item.title }}</span>
+                        <component :is="item.icon" class="size-4 shrink-0" />
                     </Link>
                 </div>
-            </div>
-
-            <!-- Quick Actions (desktop only, expanded) -->
-            <div v-if="!collapsed && isDesktop">
-                <button
-                    @click="toggleQuickActions"
-                    class="text-channel-points hover:text-channel-points/80 flex w-full items-center gap-2 px-3 py-2 text-[11px] font-bold tracking-wider uppercase transition-colors"
-                >
-                    <Plus :size="12" />
-                    <span>Quick Actions</span>
-                    <ChevronDown
-                        :size="12"
-                        class="ml-auto transition-transform"
-                        :class="{ 'rotate-180': !quickActionsExpanded }"
-                    />
-                </button>
-
-                <div v-if="quickActionsExpanded" class="mt-1 space-y-1">
-                    <Link
-                        v-for="action in quickActions"
-                        :key="action.title"
-                        :href="action.href"
-                        class="bg-surface-2 hover:bg-surface-3 text-ink-muted hover:text-ink flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-colors"
-                    >
-                        <Plus :size="13" />
-                        {{ action.title }}
-                    </Link>
-                </div>
-            </div>
+            </template>
         </nav>
 
-        <!-- Footer / User Menu -->
-        <div class="border-border relative border-t">
+        <!-- Reader -->
+        <div class="shrink-0 p-2">
             <Link
-                v-if="collapsed && isDesktop"
-                :href="profile.edit().url"
-                class="bg-primary relative flex size-8 cursor-pointer items-center justify-center rounded-full text-sm font-semibold text-on-primary ring-2 ring-transparent transition-all duration-200 hover:ring-primary/40 mx-auto mt-3"
+                :href="settingsItem.href"
+                class="hover:bg-surface-2 group flex h-10 items-center justify-center rounded-md transition-colors"
                 :title="user?.name"
             >
-                {{ user?.name?.charAt(0).toUpperCase() || 'U' }}
-            </Link>
-
-            <div v-else class="p-4">
-                <Link
-                    :href="profile.edit().url"
-                    class="bg-surface-2 hover:bg-surface-3 group flex w-full items-center gap-3 rounded-lg border px-3 py-2.5 transition-all"
-                >
-                    <div
-                        class="bg-primary relative flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-on-primary ring-2 ring-transparent transition-all duration-200 group-hover:ring-primary/40"
-                    >
-                        {{ user?.name?.charAt(0).toUpperCase() || 'U' }}
-                    </div>
-                    <div class="min-w-0 flex-1 text-left">
-                        <p class="text-ink truncate text-sm font-medium">{{ user?.name }}</p>
-                        <p class="text-ink-muted truncate text-xs">{{ user?.email }}</p>
-                    </div>
-                    <ChevronRight :size="14" class="text-ink-subdued" />
-                </Link>
-
-                <!-- Logout -->
-                <button
-                    @click="logout"
-                    class="text-danger hover:text-danger/80 mt-2 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors"
-                >
-                    <LogOut :size="16" />
-                    Logout
-                </button>
-            </div>
-        </div>
-    </template>
-
-    <!-- Mobile: Drawer Content -->
-    <template v-else>
-        <!-- Header -->
-        <div class="border-border flex h-16 shrink-0 items-center justify-between border-b px-4">
-            <div class="flex items-center gap-3">
                 <div
-                    class="bg-primary relative flex size-10 shrink-0 items-center justify-center rounded-lg"
-                >
-                    <Ghost :size="22" class="text-on-primary" />
-                </div>
-                <div>
-                    <span class="text-ink text-sm font-bold tracking-tight">Soul</span>
-                    <p class="text-ink-muted text-[10px]">Personal CMS</p>
-                </div>
-            </div>
-            <!-- Close button handled by parent overlay -->
-        </div>
-
-        <!-- Navigation (mobile style - expanded by default) -->
-        <nav class="flex-1 space-y-4 overflow-y-auto px-3 py-4">
-            <!-- Main -->
-            <div>
-                <p class="text-ink-subdued px-3 py-2 text-[11px] font-bold tracking-wider uppercase">
-                    Main
-                </p>
-                <div class="space-y-1">
-                    <Link
-                        v-for="item in mainNav"
-                        :key="item.title"
-                        :href="item.href"
-                        class="nav-item group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200"
-                        :class="[
-                            isActive(item.href)
-                                ? 'bg-primary/15 text-primary shadow-[0_0_0_1px_rgba(83,58,221,0.3)]'
-                                : 'text-ink-muted hover:text-ink hover:bg-surface-2',
-                        ]"
-                    >
-                        <span
-                            v-if="isActive(item.href)"
-                            class="absolute left-0 top-1/2 h-8 w-0.5 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_8px_rgba(83,58,221,0.8)]"
-                        />
-                        <component :is="item.icon" class="size-4 shrink-0" :class="isActive(item.href) ? 'text-primary' : ''" />
-                        <span class="font-medium">{{ item.title }}</span>
-                    </Link>
-                </div>
-            </div>
-
-            <!-- Tools -->
-            <div>
-                <p class="text-ink-subdued px-3 py-2 text-[11px] font-bold tracking-wider uppercase">
-                    Tools
-                </p>
-                <div class="space-y-1">
-                    <Link
-                        v-for="item in toolsNav"
-                        :key="item.title"
-                        :href="item.href"
-                        class="nav-item group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200"
-                        :class="[
-                            isActive(item.href)
-                                ? 'bg-primary/15 text-primary shadow-[0_0_0_1px_rgba(83,58,221,0.3)]'
-                                : 'text-ink-muted hover:text-ink hover:bg-surface-2',
-                        ]"
-                    >
-                        <span
-                            v-if="isActive(item.href)"
-                            class="absolute left-0 top-1/2 h-8 w-0.5 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_8px_rgba(83,58,221,0.8)]"
-                        />
-                        <component :is="item.icon" class="size-4 shrink-0" :class="isActive(item.href) ? 'text-primary' : ''" />
-                        <span class="font-medium">{{ item.title }}</span>
-                    </Link>
-                </div>
-            </div>
-
-            <!-- Quick Actions (mobile) -->
-            <div>
-                <p class="text-channel-points px-3 py-2 text-[11px] font-bold tracking-wider uppercase">
-                    Quick Actions
-                </p>
-                <div class="space-y-1">
-                    <Link
-                        v-for="action in quickActions"
-                        :key="action.title"
-                        :href="action.href"
-                        class="bg-surface-2 hover:bg-surface-3 text-ink-muted hover:text-ink flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-colors"
-                    >
-                        <Plus :size="13" />
-                        {{ action.title }}
-                    </Link>
-                </div>
-            </div>
-        </nav>
-
-        <!-- Footer -->
-        <div class="border-border border-t p-4">
-            <Link
-                :href="profile.edit().url"
-                class="bg-surface-2 hover:bg-surface-3 group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-all"
-            >
-                <div
-                    class="bg-primary relative flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-on-primary ring-2 ring-transparent transition-all duration-200 group-hover:ring-primary/40"
+                    class="text-primary-foreground bg-primary flex size-8 items-center justify-center rounded-full text-xs font-medium"
                 >
                     {{ user?.name?.charAt(0).toUpperCase() || 'U' }}
                 </div>
+            </Link>
+            <button
+                @click="logout"
+                class="text-ink-muted hover:text-danger mt-1 flex h-9 w-full items-center justify-center rounded-md transition-colors"
+                title="Sign out"
+            >
+                <LogOut :size="16" />
+            </button>
+        </div>
+    </template>
+
+    <!-- Mobile: drawer (full labels, all groups) -->
+    <template v-else>
+        <div class="border-border flex h-16 shrink-0 items-center border-b px-5">
+            <div class="flex items-center gap-3">
+                <div
+                    class="text-primary flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-card"
+                >
+                    <Ghost :size="20" />
+                </div>
+                <div class="flex flex-col leading-none">
+                    <span class="text-ink font-display text-base">Soul</span>
+                    <span class="text-ink-subdued mt-0.5 font-mono text-[10px]">personal cms</span>
+                </div>
+            </div>
+        </div>
+
+        <nav class="flex-1 space-y-6 overflow-y-auto px-3 py-5">
+            <div v-for="group in navGroups" :key="group.id">
+                <p class="text-ink-subdued mb-1 px-3 font-display text-xs italic">{{ group.label }}</p>
+                <div class="space-y-0.5">
+                    <Link
+                        v-for="item in group.items"
+                        :key="item.id"
+                        :href="item.href"
+                        class="group relative flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors"
+                        :class="
+                            isActive(item.href)
+                                ? 'text-ink bg-surface-2'
+                                : 'text-ink-muted hover:text-ink hover:bg-surface-2'
+                        "
+                    >
+                        <span v-if="isActive(item.href)" class="bg-primary absolute left-0 top-1/2 h-5 w-px -translate-y-1/2" />
+                        <component :is="item.icon" class="size-4 shrink-0" :class="isActive(item.href) ? 'text-primary' : ''" />
+                        <span :class="isActive(item.href) ? 'font-medium' : ''">{{ item.title }}</span>
+                    </Link>
+                </div>
+            </div>
+        </nav>
+
+        <div class="border-border border-t p-3">
+            <Link :href="settingsItem.href" class="hover:bg-surface-2 group flex items-center gap-3 rounded-md px-2 py-2 transition-colors">
+                <div class="text-primary-foreground bg-primary flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-medium">
+                    {{ user?.name?.charAt(0).toUpperCase() || 'U' }}
+                </div>
                 <div class="min-w-0 flex-1">
-                    <p class="text-ink text-sm font-medium">{{ user?.name }}</p>
-                    <p class="text-ink-muted text-xs">{{ user?.email }}</p>
+                    <p class="text-ink truncate text-sm">{{ user?.name }}</p>
+                    <p class="text-ink-muted truncate text-xs">{{ user?.email }}</p>
                 </div>
                 <ChevronRight :size="14" class="text-ink-subdued" />
             </Link>
-
-            <button
-                @click="logout"
-                class="text-danger hover:text-danger/80 mt-3 flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors"
-            >
-                <LogOut :size="16" />
-                Logout
+            <button @click="logout" class="text-ink-muted hover:text-danger mt-1 flex w-full items-center gap-2 px-2 py-2 text-sm transition-colors">
+                <LogOut :size="15" />
+                Sign out
             </button>
         </div>
     </template>
