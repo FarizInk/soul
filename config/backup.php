@@ -15,10 +15,12 @@ return [
 
     'backup' => [
         /*
-         * The name of this application. You can use this name to monitor
-         * the backups.
+         * The name used as the backup folder/prefix in the destination disk.
+         * Defaults to APP_NAME for backwards compatibility. Set BACKUP_NAME
+         * to decouple the backup path from the app display name (so backups
+         * stay findable even if APP_NAME changes or differs in case).
          */
-        'name' => env('APP_NAME', 'laravel-backup'),
+        'name' => env('BACKUP_NAME', env('APP_NAME', 'laravel-backup')),
 
         'source' => [
             'files' => [

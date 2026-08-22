@@ -105,7 +105,10 @@ db_export() {
 
     # Only copy to host for local disk in development
     if [ "$APP_ENV" = "dev" ] && [ "$BACKUP_DISK" = "local" ]; then
-        local app_name=$(grep "^APP_NAME=" .env 2>/dev/null | cut -d '=' -f2 | tr -d ' ')
+        local app_name=$(grep "^BACKUP_NAME=" .env 2>/dev/null | cut -d '=' -f2 | tr -d ' ')
+        if [ -z "$app_name" ]; then
+            app_name=$(grep "^APP_NAME=" .env 2>/dev/null | cut -d '=' -f2 | tr -d ' ')
+        fi
         if [ -z "$app_name" ]; then
             app_name="laravel-backup"
         fi
