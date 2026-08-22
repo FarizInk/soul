@@ -14,6 +14,8 @@ ENV DEBIAN_FRONTEND=noninteractive
 ENV TZ=Asia/Jakarta
 ENV DOCKER_ENV=production
 ENV DOCKER_WORKERS=auto
+ENV SUPERVISOR_PHP_USER=${DOCKER_USER}
+ENV SUPERVISOR_PHP_COMMAND="/usr/bin/php -d variables_order=EGPCS /var/www/artisan octane:start --server=swoole --host=0.0.0.0 --port=80 --workers=${DOCKER_WORKERS} --task-workers=${DOCKER_WORKERS}"
 ENV APP_ENV=production
 ENV APP_DEBUG=false
 ENV APP_NAME=${APP_NAME}
