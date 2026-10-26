@@ -3,7 +3,7 @@ import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
 import laravel from 'laravel-vite-plugin';
 import { defineConfig, type Plugin } from 'vite';
-import { transformWithEsbuild } from 'vite';
+import { transformWithOxc } from 'vite';
 
 // Custom plugin to handle React TSX files alongside Vue
 function reactTsxCli(): Plugin {
@@ -11,10 +11,12 @@ function reactTsxCli(): Plugin {
         name: 'react-tsx',
         async transform(code, id) {
             if (!id.match(/\.tsx$/)) return null;
-            const result = await transformWithEsbuild(code, id, {
-                loader: 'tsx',
-                jsx: 'automatic',
-                jsxImportSource: 'react',
+            const result = await transformWithOxc(code, id, {
+                lang: 'tsx',
+                jsx: {
+                    runtime: 'automatic',
+                    importSource: 'react',
+                },
             });
             return { code: result.code, map: result.map };
         },
@@ -68,15 +70,13 @@ export default defineConfig({
         // proxy_buffer_size (4k) → 502 "upstream sent too big header".
         // Consolidating them cuts preload count and request waterfall
         // while keeping shared-chunk caching benefits.
-        rollupOptions: {
+        rolldownOptions: {
             output: {
-                manualChunks(id) {
-                    if (id.includes('node_modules/lucide-vue-next')) {
-                        return 'lucide';
-                    }
-                    if (id.includes('node_modules/reka-ui')) {
-                        return 'reka-ui';
-                    }
+                codeSplitting: {
+                    groups: [
+                        { name: 'lucide', test: /node_modules[\\/]lucide-vue-next/ },
+                        { name: 'reka-ui', test: /node_modules[\\/]reka-ui/ },
+                    ],
                 },
             },
         },
