@@ -13,7 +13,7 @@ test('can list tags', function () {
     Tag::factory()->count(3)->create();
 
     actingAs(User::factory()->create())
-        ->get(route('tags.index'))
+        ->get(route('api.tags.index'))
         ->assertOk()
         ->assertJsonCount(3, 'data');
 });
@@ -22,7 +22,7 @@ test('can create tag', function () {
     $user = User::factory()->create();
 
     $response = actingAs($user)
-        ->post(route('tags.store'), [
+        ->post(route('api.tags.store'), [
             'tag' => 'important',
             'name' => 'Important Items',
             'color' => '#ff0000',
@@ -42,7 +42,7 @@ test('can create tag with minimal data', function () {
     $user = User::factory()->create();
 
     actingAs($user)
-        ->post(route('tags.store'), [
+        ->post(route('api.tags.store'), [
             'tag' => 'work',
         ])
         ->assertCreated()
@@ -54,7 +54,7 @@ test('can update tag column', function () {
     $tag = Tag::factory()->create(['tag' => 'old-tag', 'name' => 'Old Name']);
 
     actingAs($user)
-        ->put(route('tags.update', $tag), [
+        ->put(route('api.tags.update', $tag), [
             'tag' => 'new-tag',
         ])
         ->assertOk()
@@ -72,7 +72,7 @@ test('can show single tag', function () {
     ]);
 
     actingAs($user)
-        ->get(route('tags.show', $tag))
+        ->get(route('api.tags.show', $tag))
         ->assertOk()
         ->assertJsonPath('tag', 'showme')
         ->assertJsonPath('name', 'Show Me Tag');
@@ -86,7 +86,7 @@ test('can update tag properties', function () {
     ]);
 
     actingAs($user)
-        ->put(route('tags.update', $tag), [
+        ->put(route('api.tags.update', $tag), [
             'name' => 'Updated Name',
             'color' => '#ffffff',
         ])
@@ -103,52 +103,52 @@ test('can delete tag', function () {
     $tag = Tag::factory()->create(['tag' => 'deleteme']);
 
     actingAs($user)
-        ->delete(route('tags.destroy', $tag))
+        ->delete(route('api.tags.destroy', $tag))
         ->assertNoContent();
 
     expect($tag->fresh()->deleted_at)->not->toBeNull();
 });
 
 test('requires authentication for index', function () {
-    get(route('tags.index'))
-        ->assertFound();
+    get(route('api.tags.index'))
+        ->assertUnauthorized();
 });
 
 test('requires authentication for store', function () {
-    post(route('tags.store'), [
+    post(route('api.tags.store'), [
         'tag' => 'test',
     ])
-        ->assertFound();
+        ->assertUnauthorized();
 });
 
 test('requires authentication for show', function () {
     $tag = Tag::factory()->create();
 
-    get(route('tags.show', $tag))
-        ->assertFound();
+    get(route('api.tags.show', $tag))
+        ->assertUnauthorized();
 });
 
 test('requires authentication for update', function () {
     $tag = Tag::factory()->create();
 
-    put(route('tags.update', $tag), [
+    put(route('api.tags.update', $tag), [
         'name' => 'Updated',
     ])
-        ->assertFound();
+        ->assertUnauthorized();
 });
 
 test('requires authentication for destroy', function () {
     $tag = Tag::factory()->create();
 
-    delete(route('tags.destroy', $tag))
-        ->assertFound();
+    delete(route('api.tags.destroy', $tag))
+        ->assertUnauthorized();
 });
 
 test('validates required field on store', function () {
     $user = User::factory()->create();
 
     actingAs($user)
-        ->post(route('tags.store'), [])
+        ->post(route('api.tags.store'), [])
         ->assertStatus(302);
 });
 
@@ -157,7 +157,7 @@ test('validates tag is unique', function () {
     Tag::factory()->create(['tag' => 'taken']);
 
     actingAs($user)
-        ->post(route('tags.store'), [
+        ->post(route('api.tags.store'), [
             'tag' => 'taken',
             'name' => 'Some Name',
         ])
@@ -170,7 +170,7 @@ test('validates tag is unique except self on update', function () {
     Tag::factory()->create(['tag' => 'tag2']);
 
     actingAs($user)
-        ->put(route('tags.update', $tag1), [
+        ->put(route('api.tags.update', $tag1), [
             'tag' => 'tag2',
         ])
         ->assertStatus(302);
@@ -180,7 +180,7 @@ test('validates max length on store', function () {
     $user = User::factory()->create();
 
     actingAs($user)
-        ->post(route('tags.store'), [
+        ->post(route('api.tags.store'), [
             'tag' => str_repeat('a', 51),
             'name' => str_repeat('b', 256),
             'color' => '#12345678',
@@ -192,7 +192,7 @@ test('validates hex color format', function () {
     $user = User::factory()->create();
 
     actingAs($user)
-        ->post(route('tags.store'), [
+        ->post(route('api.tags.store'), [
             'tag' => 'test',
             'color' => 'invalid-color',
         ])
