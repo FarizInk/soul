@@ -143,16 +143,12 @@ const restoreBackup = (backupName: string) => {
 
 const deleteBackup = (backupName: string) => {
     deleting.value = backupName;
-    router.delete(
-        backupsRoute.destroy(backupName).url,
-        {},
-        {
-            onFinish: () => {
-                deleting.value = null;
-                fetchBackups();
-            },
+    router.delete(backupsRoute.destroy(backupName).url, {
+        onFinish: () => {
+            deleting.value = null;
+            fetchBackups();
         },
-    );
+    });
 };
 
 const saveSettings = () => {

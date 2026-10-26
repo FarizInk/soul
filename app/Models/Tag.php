@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\TagFactory;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /** @use HasFactory<TagFactory> */
 class Tag extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, HasUuids, SoftDeletes;
 
     protected $primaryKey = 'id';
 
@@ -57,15 +58,5 @@ class Tag extends Model
             'tag_id',
             'related_id'
         )->where('taggable_relations.related_type', 'transaction');
-    }
-
-    public function events(): BelongsToMany
-    {
-        return $this->belongsToMany(
-            Event::class,
-            'taggable_relations',
-            'tag_id',
-            'related_id'
-        )->where('taggable_relations.related_type', 'event');
     }
 }

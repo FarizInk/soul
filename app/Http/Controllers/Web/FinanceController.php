@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Actions\Finance as FinanceActions;
 use App\Http\Controllers\Controller;
 use App\Models\Transaction;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -50,13 +51,10 @@ class FinanceController extends Controller
         return redirect()->route('finance.index')->with('success', 'Transaction created successfully.');
     }
 
-    public function show(Transaction $transaction): Response
+    public function show(Transaction $transaction): RedirectResponse
     {
-        $transaction->load(['tags']);
-
-        return Inertia::render('finance/show', [
-            'transaction' => $transaction,
-        ]);
+        // There is no dedicated detail page; the edit page shows the full transaction.
+        return redirect()->route('finance.edit', $transaction);
     }
 
     public function edit(Transaction $transaction): Response

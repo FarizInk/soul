@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, useForm, usePage, router } from '@inertiajs/vue3';
+import { Head, usePage, router } from '@inertiajs/vue3';
 import {
     Upload,
     Link as LinkIcon,
@@ -59,12 +59,7 @@ const selectedFiles = ref<File[]>([]);
 const isUploading = ref(false);
 const uploadError = ref('');
 
-// Shortlink form
-const shortlinkForm = useForm({
-    file_ids: [] as string[],
-});
-
-const isCreatingShortlink = computed(() => shortlinkForm.processing);
+const isCreatingShortlink = ref(false);
 
 const handleFileSelect = (event: Event) => {
     const target = event.target as HTMLInputElement;
@@ -112,16 +107,39 @@ const uploadFiles = async () => {
     }
 };
 
-const createShortlink = () => {
+// The shortlink endpoint is a JSON API route, so call it with fetch like
+// uploadFiles does — an Inertia visit would reject the plain JSON response.
+const createShortlink = async () => {
     if (selectedFileIds.value.length === 0) return;
 
-    shortlinkForm.file_ids = selectedFileIds.value;
-    shortlinkForm.post(tempUploadApi.shortlink.create().url, {
-        onSuccess: () => {
+    isCreatingShortlink.value = true;
+    uploadError.value = '';
+
+    try {
+        const csrfToken = (page.props as any).csrf_token;
+        const response = await fetch(tempUploadApi.shortlink.create().url, {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+            },
+            body: JSON.stringify({ file_ids: selectedFileIds.value }),
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
             selectedFileIds.value = [];
-            shortlinkForm.reset();
-        },
-    });
+            router.reload({ only: ['recentUploads', 'recentShortlinks'] });
+        } else {
+            uploadError.value = data.error?.message || 'Failed to create shortlink';
+        }
+    } catch {
+        uploadError.value = 'Network error while creating shortlink';
+    } finally {
+        isCreatingShortlink.value = false;
+    }
 };
 
 const toggleFileSelection = (fileId: string) => {
