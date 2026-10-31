@@ -12,6 +12,8 @@ import NoteReader from '@/components/notes/NoteReader.vue';
 import DockMenu from '@/components/shell/DockMenu.vue';
 import FluidAppLayout from '@/layouts/FluidAppLayout.vue';
 import { listStep } from '@/lib/listStep';
+import { pageUrl } from '@/lib/pageUrl';
+import { ignoreShortcut } from '@/lib/shortcuts';
 import { resolveTagColor } from '@/lib/tagColor';
 import notesRoute from '@/routes/notes';
 import type { NoteDetail, NoteFilters, NoteSummary, NoteTag, SummarizeStatus } from '@/types/notes';
@@ -98,13 +100,7 @@ const rest = computed(() => props.notes.filter((n) => !n.is_pinned));
 const ordered = computed(() => [...pinned.value, ...rest.value]);
 const hasFilters = computed(() => !!(props.filters.search || props.filters.is_public || props.filters.is_favorite || props.filters.tag));
 
-const pageHref = (p: number) => {
-    const params = new URLSearchParams(query.value.slice(1));
-    if (p > 1) params.set('page', String(p));
-    else params.delete('page');
-    const s = params.toString();
-    return window.location.pathname + (s ? `?${s}` : '');
-};
+const pageHref = (p: number) => pageUrl(page.url, p);
 
 // ---- Keyboard ----
 const searchField = ref<InstanceType<typeof SearchField> | null>(null);
@@ -117,17 +113,14 @@ function open(id: string | null) {
 }
 
 function onKey(e: KeyboardEvent) {
-    const t = e.target as HTMLElement | null;
-    if (e.metaKey || e.ctrlKey || e.altKey || t?.closest('input, textarea, [contenteditable="true"], [role="dialog"]')) return;
+    if (ignoreShortcut(e)) return;
     const ids = ordered.value.map((n) => n.id);
     const current = props.note?.id ?? null;
     const actions: Record<string, () => void> = {
         '/': () => searchField.value?.focus(),
         n: () => composer.value?.focus(),
         j: () => open(listStep(ids, current, 1)),
-        ArrowDown: () => open(listStep(ids, current, 1)),
         k: () => open(listStep(ids, current, -1)),
-        ArrowUp: () => open(listStep(ids, current, -1)),
         e: () => props.note && router.visit(notesRoute.edit(props.note.id).url),
         p: () =>
             props.note &&

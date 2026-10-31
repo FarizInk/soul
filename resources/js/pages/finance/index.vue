@@ -10,6 +10,8 @@ import SearchField from '@/components/ds/SearchField.vue';
 import TransactionModal from '@/components/finance/TransactionModal.vue';
 import FluidAppLayout from '@/layouts/FluidAppLayout.vue';
 import { formatIDR, groupByDay, monthRange, shiftMonth } from '@/lib/money';
+import { pageUrl } from '@/lib/pageUrl';
+import { ignoreShortcut } from '@/lib/shortcuts';
 import { resolveTagColor } from '@/lib/tagColor';
 import financeRoute from '@/routes/finance';
 import type { Transaction } from '@/types/finance';
@@ -85,12 +87,7 @@ const dayLabel = (d: string) => {
     if (d === today) return 'Today';
     return date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 };
-const pageHref = (p: number) => {
-    const q = new URLSearchParams(page.url.split('?')[1] ?? '');
-    if (p > 1) q.set('page', String(p));
-    else q.delete('page');
-    return `${financeRoute.index().url}?${q}`;
-};
+const pageHref = (p: number) => pageUrl(page.url, p);
 
 // ---- Modal ----
 const modalOpen = ref(false);
@@ -113,8 +110,7 @@ function stripModalQuery() {
 }
 
 const onKey = (e: KeyboardEvent) => {
-    const t = e.target as HTMLElement | null;
-    if (e.key !== 'n' || e.metaKey || e.ctrlKey || t?.closest('input, textarea, [role="dialog"]')) return;
+    if (e.key !== 'n' || ignoreShortcut(e)) return;
     e.preventDefault();
     openNew();
 };

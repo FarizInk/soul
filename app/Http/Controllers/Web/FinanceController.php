@@ -52,9 +52,10 @@ class FinanceController extends Controller
     private function periodTotals(Request $request): array
     {
         $query = Transaction::query()
-            ->when($request->filled('from'), fn ($q) => $q->where('transaction_date', '>=', $request->input('from')))
-            ->when($request->filled('to'), fn ($q) => $q->where('transaction_date', '<=', $request->input('to')))
-            ->when($request->filled('search'), fn ($q) => $q->where('description', 'like', '%'.$request->input('search').'%'));
+            ->when($request->filled('from'), fn ($q) => $q->whereDate('transaction_date', '>=', $request->input('from')))
+            ->when($request->filled('to'), fn ($q) => $q->whereDate('transaction_date', '<=', $request->input('to')))
+            ->when($request->filled('search'), fn ($q) => $q->where('description', 'like', '%'.$request->input('search').'%'))
+            ->when($request->filled('tag'), fn ($q) => $q->whereHas('tags', fn ($t) => $t->where('tags.id', $request->input('tag'))));
 
         return [
             'income' => (int) (clone $query)->where('type', 'income')->sum('amount'),

@@ -25,7 +25,7 @@ class GetTags
 
         // Ordering
         $orderBy = $request->input('order_by', 'created_at');
-        $orderDirection = $request->input('order_direction', 'desc');
+        $orderDirection = $request->input('order_direction') === 'asc' ? 'asc' : 'desc';
         if (in_array($orderBy, ['name', 'created_at', 'tag', 'notes_count'], true)) {
             $query->orderBy($orderBy, $orderDirection);
         } else {

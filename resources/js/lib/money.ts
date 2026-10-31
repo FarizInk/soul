@@ -6,9 +6,12 @@ export function formatIDR(amount: number, opts: { sign?: '+' | '−' } = {}): st
     return `${sign}Rp ${grouping.format(Math.abs(amount))}`;
 }
 
-/** Digits from whatever was typed ("Rp 1.500.000" → 1500000). */
+/**
+ * Whole rupiah from whatever was typed, id-ID style: dots group thousands and a
+ * comma starts decimals ("Rp 1.500.000" → 1500000; "1.500.000,00" → 1500000).
+ */
 export function parseAmount(input: string): number {
-    const digits = input.replace(/\D/g, '');
+    const digits = input.replace(/,\d*\s*$/, '').replace(/\D/g, '');
     return digits ? Number(digits) : 0;
 }
 

@@ -25,12 +25,13 @@ class GetTransactions
             $query->whereHas('tags', fn ($q) => $q->where('tags.id', $request->input('tag')));
         }
 
-        if ($request->has('from')) {
-            $query->where('transaction_date', '>=', $request->input('from'));
+        // transaction_date is a timestamp: compare whole days so `to` includes its own day.
+        if ($request->filled('from')) {
+            $query->whereDate('transaction_date', '>=', $request->input('from'));
         }
 
-        if ($request->has('to')) {
-            $query->where('transaction_date', '<=', $request->input('to'));
+        if ($request->filled('to')) {
+            $query->whereDate('transaction_date', '<=', $request->input('to'));
         }
 
         $sortBy = $request->input('sort_by', 'transaction_date');

@@ -71,7 +71,7 @@ const onBeforeUnload = (e: BeforeUnloadEvent) => {
 const onKey = (e: KeyboardEvent) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
         e.preventDefault();
-        emit('submit', form);
+        if (!form.processing) emit('submit', form);
     }
 };
 onMounted(() => {

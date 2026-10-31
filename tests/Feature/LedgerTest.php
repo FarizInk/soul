@@ -69,3 +69,13 @@ test('the ledger opens on the current month unless all time is asked for', funct
     $this->get(route('finance.index', ['all' => 1]))
         ->assertInertia(fn (Assert $page) => $page->has('transactions', 2)->where('filters.all', '1'));
 });
+
+test('the ledger includes transactions on the last day of the period', function () {
+    tx('expense', 4200, '2026-10-31');
+
+    $this->get(route('finance.index', ['from' => '2026-10-01', 'to' => '2026-10-31']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('transactions', 1)
+            ->where('period.expense', 4200)
+            ->where('period.count', 1));
+});

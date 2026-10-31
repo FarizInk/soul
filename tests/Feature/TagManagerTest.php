@@ -51,3 +51,7 @@ test('the manager lists the most used tags first by default', function () {
             ->where('filters.order_by', 'notes_count')
             ->where('filters.order_direction', 'desc'));
 });
+
+test('an invalid sort direction falls back instead of failing', function () {
+    $this->get(route('tags.index', ['order_by' => 'name', 'order_direction' => 'sideways']))->assertOk();
+});

@@ -24,6 +24,16 @@ describe('parseAmount', () => {
         expect(parseAmount('25000')).toBe(25000);
     });
 
+    it('drops a trailing decimal part instead of multiplying by 100', () => {
+        expect(parseAmount('1.500.000,00')).toBe(1500000);
+        expect(parseAmount('Rp 2.000,5')).toBe(2000);
+    });
+
+    it('treats dots as thousands separators, even mid-edit', () => {
+        // Backspacing "1.500" gives "1.50" — that is 150, not 1 rupiah and 50 sen.
+        expect(parseAmount('1.50')).toBe(150);
+    });
+
     it('returns 0 for empty input', () => {
         expect(parseAmount('')).toBe(0);
         expect(parseAmount('abc')).toBe(0);
