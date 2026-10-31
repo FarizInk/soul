@@ -33,6 +33,11 @@ class GetNotes
             });
         }
 
+        // Filter by is_public (guests are already restricted to public notes above)
+        if ($isAuthenticated && $request->has('is_public')) {
+            $query->where('is_public', $request->boolean('is_public'));
+        }
+
         // Filter by is_favorite
         if ($request->has('is_favorite')) {
             $query->where('is_favorite', $request->boolean('is_favorite'));

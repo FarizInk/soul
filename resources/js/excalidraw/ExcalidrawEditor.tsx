@@ -1,7 +1,7 @@
 import '@excalidraw/excalidraw/index.css';
 import { Excalidraw, MainMenu, exportToBlob } from '@excalidraw/excalidraw';
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
-import React, { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { apiFetch } from './api';
 import LucideIcon from './LucideIcon';
 import { applyTheme } from './theme';
@@ -96,11 +96,9 @@ export default function ExcalidrawEditor({ initialDrawing }: Props) {
                         exportWithDarkMode: false,
                     },
                     files: (excalidrawAPI.current as any).getFiles?.() || null,
-                    opts: {
-                        mimeType: 'image/png',
-                        quality: 0.7,
-                        maxWidthOrHeight: 400,
-                    },
+                    mimeType: 'image/png',
+                    quality: 0.7,
+                    maxWidthOrHeight: 400,
                 });
                 if (blob) {
                     thumbnail = await new Promise<string>((resolve) => {

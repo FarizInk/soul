@@ -59,9 +59,9 @@ class AuthController extends Controller
     {
         $user = $request->user();
 
-        if ($user) {
-            $user->currentAccessToken()->delete();
-        }
+        // Only Sanctum token requests carry a revocable token; API keys and
+        // sessions have none.
+        $user?->currentAccessToken()?->delete();
 
         return response()->json([
             'message' => 'Logged out successfully',
