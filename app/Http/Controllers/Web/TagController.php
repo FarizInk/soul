@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Actions\Tag as TagActions;
 use App\Http\Controllers\Controller;
 use App\Models\Tag;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -25,9 +26,10 @@ class TagController extends Controller
         ]);
     }
 
-    public function create(): Response
+    /** Tags are created in a modal on the manager. */
+    public function create(): RedirectResponse
     {
-        return Inertia::render('tags/create');
+        return redirect()->route('tags.index', ['new' => 1]);
     }
 
     public function store(Request $request): \Symfony\Component\HttpFoundation\Response
@@ -43,22 +45,16 @@ class TagController extends Controller
         return redirect()->route('tags.index')->with('success', 'Tag created successfully.');
     }
 
-    public function show(Tag $tag): Response
+    /** A tag's notes live in the notebook, filtered by that tag. */
+    public function show(Tag $tag): RedirectResponse
     {
-        $tag->load(['notes' => function ($query) {
-            $query->select(['id', 'name', 'description', 'is_public', 'is_favorite', 'updated_at']);
-        }]);
-
-        return Inertia::render('tags/show', [
-            'tag' => $tag,
-        ]);
+        return redirect()->route('notes.index', ['tag' => $tag->id]);
     }
 
-    public function edit(Tag $tag): Response
+    /** Tags are edited in a modal on the manager. */
+    public function edit(Tag $tag): RedirectResponse
     {
-        return Inertia::render('tags/edit', [
-            'tag' => $tag,
-        ]);
+        return redirect()->route('tags.index', ['edit' => $tag->tag]);
     }
 
     public function update(Request $request, Tag $tag): \Symfony\Component\HttpFoundation\Response
