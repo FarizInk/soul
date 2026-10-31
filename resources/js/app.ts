@@ -10,8 +10,8 @@ import '../css/app.css';
 import FlashMessage from './components/FlashMessage.vue';
 import { initializePerformanceMode } from './composables/usePerformanceMode';
 import { initTheme } from './composables/useTheme';
-import { installPageTransitions } from './lib/pageTransitions';
 import { motionAllowed } from './lib/motion';
+import { installPageTransitions } from './lib/pageTransitions';
 
 // App name that can be updated at runtime
 let appName = import.meta.env.VITE_APP_NAME || 'Laravel';

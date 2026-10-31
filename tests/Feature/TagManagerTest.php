@@ -39,3 +39,15 @@ test('tags can be sorted by how many notes use them', function () {
             ->where('tags.0.notes_count', 3)
             ->where('tags.1.id', $quiet->id));
 });
+
+test('the manager lists the most used tags first by default', function () {
+    $busy = Tag::factory()->create(['created_at' => now()->subDay()]);
+    Tag::factory()->create();
+    Note::factory()->count(2)->create()->each(fn ($n) => $n->tags()->attach($busy->id, ['related_type' => 'note']));
+
+    $this->get(route('tags.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('tags.0.id', $busy->id)
+            ->where('filters.order_by', 'notes_count')
+            ->where('filters.order_direction', 'desc'));
+});

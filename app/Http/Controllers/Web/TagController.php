@@ -14,14 +14,16 @@ class TagController extends Controller
 {
     public function index(Request $request): Response
     {
+        // The manager shows the most used tags first unless asked otherwise.
+        $request->mergeIfMissing(['order_by' => 'notes_count', 'order_direction' => 'desc']);
         $tags = (new TagActions\GetTags)->execute($request, paginate: false);
 
         return Inertia::render('tags/index', [
             'tags' => $tags,
             'filters' => [
                 'search' => $request->input('search', ''),
-                'order_by' => $request->input('order_by', 'created_at'),
-                'order_direction' => $request->input('order_direction', 'desc'),
+                'order_by' => $request->input('order_by'),
+                'order_direction' => $request->input('order_direction'),
             ],
         ]);
     }
