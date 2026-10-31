@@ -3,13 +3,10 @@ import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
-import '@fontsource-variable/inter';
-import '@fontsource-variable/inter-tight';
-import '@fontsource-variable/jetbrains-mono';
-import '@fontsource-variable/fraunces';
-import '@fontsource-variable/fraunces/full-italic.css';
+import '@fontsource-variable/space-grotesk';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
 import '../css/app.css';
-import '../css/motion.css';
 import FlashMessage from './components/FlashMessage.vue';
 import { initializePerformanceMode } from './composables/usePerformanceMode';
 import { motionAllowed } from './lib/motion';
@@ -40,7 +37,7 @@ createInertiaApp({
             .mount(el);
     },
     progress: {
-        color: '#3e6b8c',
+        color: 'var(--accent)',
     },
     defaults: {
         visitOptions: (_href: string, options: VisitOptions) => {
