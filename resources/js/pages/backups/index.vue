@@ -1,45 +1,16 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import {
-    Database,
-    HardDrive,
-    Calendar,
-    FileDown,
-    RefreshCw,
-    Trash2,
-    Cloud,
-    HardDrive as HardDriveIcon,
-    Clock,
-    Settings,
-    Sparkles,
-    AlertTriangle,
-} from '@lucide/vue';
+import { AlertTriangle, Database, Download, RefreshCw, RotateCcw, Sparkles, Trash2 } from '@lucide/vue';
 import axios from 'axios';
-import { onMounted, ref } from 'vue';
-import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
-import { Select, SelectItem } from '@/components/ui/select';
+import { computed, onMounted, ref } from 'vue';
+import Button from '@/components/ds/Button.vue';
+import EmptyState from '@/components/ds/EmptyState.vue';
+import FilterTabs from '@/components/ds/FilterTabs.vue';
+import PageHeader from '@/components/ds/PageHeader.vue';
 import { Switch } from '@/components/ui/switch';
+import { useConfirm } from '@/composables/useConfirm';
 import FluidAppLayout from '@/layouts/FluidAppLayout.vue';
 import backupsRoute from '@/routes/backups';
-import { type BreadcrumbItem } from '@/types';
-
-const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Backups',
-        href: backupsRoute.index().url,
-    },
-];
 
 interface Backup {
     name: string;
@@ -70,7 +41,6 @@ const creating = ref(false);
 const restoring = ref<string | null>(null);
 const deleting = ref<string | null>(null);
 const savingSettings = ref(false);
-const showSettings = ref(false);
 
 // Backup list — loaded client-side via axios so the page renders immediately
 // without waiting on the (potentially slow) external disk read.
@@ -127,7 +97,14 @@ const createBackup = () => {
     );
 };
 
-const restoreBackup = (backupName: string) => {
+const restoreBackup = async (backupName: string) => {
+    const ok = await confirm({
+        title: 'Restore this backup?',
+        body: `The current database is replaced with ${backupName}. Anything saved after it was taken is lost.`,
+        confirmLabel: 'Restore backup',
+        tone: 'danger',
+    });
+    if (!ok) return;
     restoring.value = backupName;
     router.post(
         backupsRoute.restore(backupName).url,
@@ -141,11 +118,12 @@ const restoreBackup = (backupName: string) => {
     );
 };
 
-const deleteBackup = (backupName: string) => {
+const deleteBackup = async (backupName: string) => {
+    const ok = await confirm({ title: 'Delete this backup?', body: `${backupName} is removed from ${props.disk}. This cannot be undone.`, confirmLabel: 'Delete backup', tone: 'danger' });
+    if (!ok) return;
     deleting.value = backupName;
     router.delete(
         backupsRoute.destroy(backupName).url,
-        {},
         {
             onFinish: () => {
                 deleting.value = null;
@@ -160,408 +138,165 @@ const saveSettings = () => {
     router.post(backupsRoute.settings().url, settingsForm.value, {
         onFinish: () => {
             savingSettings.value = false;
-            showSettings.value = false;
         },
     });
 };
 
-const formatDate = (dateString: string) => {
-    if (!dateString) return 'Unknown';
-
-    const date = new Date(dateString);
-
-    if (isNaN(date.getTime())) {
-        const match = dateString.match(
-            /(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2}):(\d{2})/,
-        );
-        if (match) {
-            const [, year, month, day, hour, minute, second] = match;
-            return new Date(
-                parseInt(year),
-                parseInt(month) - 1,
-                parseInt(day),
-                parseInt(hour),
-                parseInt(minute),
-                parseInt(second),
-            ).toLocaleDateString('en-US', {
-                year: 'numeric',
-                month: 'short',
-                day: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit',
-            });
-        }
-        return 'Invalid Date';
-    }
-
-    return date.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-    });
+const confirm = useConfirm();
+const tab = ref<'snapshots' | 'schedule'>('snapshots');
+const totalSize = computed(() => {
+    const b = backups.value.reduce((n, x) => n + (x.size ?? 0), 0);
+    return b < 1048576 ? `${(b / 1024).toFixed(0)} KB` : b < 1073741824 ? `${(b / 1048576).toFixed(1)} MB` : `${(b / 1073741824).toFixed(2)} GB`;
+});
+const latest = computed(() => backups.value[0] ?? null);
+const formatDate = (d: string) => {
+    const date = new Date(d.includes('T') ? d : d.replace(' ', 'T'));
+    return isNaN(date.getTime()) ? d : date.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 };
+const relative = (d: string) => {
+    const t = new Date(d.includes('T') ? d : d.replace(' ', 'T')).getTime();
+    if (isNaN(t)) return '';
+    const h = Math.round((Date.now() - t) / 3600000);
+    return h < 1 ? 'less than an hour ago' : h < 48 ? `${h} hours ago` : `${Math.round(h / 24)} days ago`;
+};
+const schedules = [
+    { value: 'daily', label: 'Daily' },
+    { value: 'weekly', label: 'Weekly' },
+    { value: 'monthly', label: 'Monthly' },
+];
 </script>
 
 <template>
     <Head title="Backups" />
 
-    <FluidAppLayout :breadcrumbs="breadcrumbs">
-        <!-- Auto Backup Disabled Warning -->
-        <div
-            v-if="auto_backup_disabled_reason"
-            class="border-gold/30 bg-gold/10 mb-4 flex items-start gap-3 rounded-lg border px-4 py-3"
-        >
-            <AlertTriangle :size="18" class="mt-0.5 shrink-0 text-gold" />
+    <FluidAppLayout>
+        <PageHeader title="Backups" :subtitle="`Database snapshots stored on ${disk}. Server time ${serverTime}.`">
+            <template #actions>
+                <Button variant="primary" :icon="RefreshCw" :loading="creating" @click="createBackup">Back up now</Button>
+            </template>
+        </PageHeader>
+
+        <div v-if="auto_backup_disabled_reason" class="bg-card mt-6 flex items-center gap-4 rounded-lg p-4" role="status">
+            <span class="bg-tile-lime text-ink-on-bright inline-flex size-10 shrink-0 items-center justify-center rounded-md" aria-hidden="true"><AlertTriangle :size="18" /></span>
             <div>
-                <p class="text-sm font-semibold text-gold">Auto Backup Disabled</p>
-                <p class="text-muted-foreground/70 mt-0.5 text-xs">{{ auto_backup_disabled_reason }}</p>
+                <p class="text-sm font-medium">Automatic backups are off</p>
+                <p class="text-ink-muted mt-0.5 text-[13px]">{{ auto_backup_disabled_reason }}</p>
             </div>
         </div>
 
-        <!-- Toolbar -->
-        <div class="bg-card mb-4 flex items-center justify-between rounded-lg p-3 border border-border">
-            <div class="flex items-center gap-3">
-                <h1 class="text-ink text-lg font-bold">Backup & Restore</h1>
-                <span class="text-ink-muted text-xs">{{ serverTime }}</span>
+        <!-- Status -->
+        <section class="mt-8 grid gap-3 sm:grid-cols-3" aria-label="Backup status">
+            <div class="bg-tile-void text-ink-on-dark rounded-lg p-6">
+                <p class="text-ink-on-dark-muted text-[13px]">Latest backup</p>
+                <p class="mt-3 text-title">{{ latest ? relative(latest.date) : loadingBackups ? '…' : 'None yet' }}</p>
+                <p v-if="latest" class="text-ink-on-dark-muted mt-1 font-mono text-[12px]">{{ formatDate(latest.date) }}</p>
             </div>
-            <div class="flex items-center gap-2">
-                <Button
-                    variant="outline"
-                    size="sm"
-                    @click="showSettings = true"
-                    class="border-border hover:bg-muted gap-1.5"
-                >
-                    <Settings :size="14" />
-                    Settings
-                </Button>
-                <Button
-                    size="sm"
-                    :disabled="creating"
-                    @click="createBackup"
-                    class="bg-primary hover:bg-primary-hover gap-1.5"
-                >
-                    <RefreshCw :size="14" :class="{ 'animate-spin': creating }" />
-                    {{ creating ? 'Creating...' : 'Create Backup' }}
-                </Button>
+            <div class="bg-card rounded-lg p-6">
+                <p class="text-ink-muted text-[13px]">Kept</p>
+                <p class="mt-3 font-mono text-[28px] leading-none tabular-nums">{{ backups.length }}</p>
+                <p class="text-ink-muted mt-2 text-[12px]">snapshots · {{ totalSize }}</p>
             </div>
-        </div>
+            <button type="button" class="bg-card hover:bg-control rounded-lg p-6 text-left transition-colors" @click="tab = 'schedule'">
+                <p class="text-ink-muted text-[13px]">Schedule</p>
+                <p class="mt-3 text-title first-letter:uppercase">{{ settings.enabled ? `${settings.schedule} at ${settings.schedule_time}` : 'Manual only' }}</p>
+                <p class="text-ink-muted mt-1 text-[12px]">keeps the last {{ settings.max_backups }}</p>
+            </button>
+        </section>
 
-                <!-- Auto Backup Settings Dialog -->
-                <Dialog :open="showSettings" @update:open="showSettings = $event">
-                    <DialogContent class="bg-card rounded-lg max-w-md border border-border">
-                        <DialogHeader>
-                            <DialogTitle class="text-foreground flex items-center gap-2">
-                                <Sparkles :size="20" class="text-primary" />
-                                Auto Backup Settings
-                            </DialogTitle>
-                            <DialogDescription class="text-muted-foreground">
-                                Configure automatic database backups
-                            </DialogDescription>
-                        </DialogHeader>
+        <FilterTabs
+            v-model="tab"
+            label="Backups view"
+            :options="[
+                { value: 'snapshots', label: 'Snapshots', count: backups.length },
+                { value: 'schedule', label: 'Schedule' },
+            ]"
+            class="mt-8"
+        />
 
-                        <div class="space-y-4 py-4">
-                            <!-- Enable/Disable -->
-                            <div class="flex items-center justify-between flex-wrap gap-4">
-                                <div class="space-y-0.5">
-                                    <Label for="enabled" class="text-foreground">Enable Auto Backup</Label>
-                                    <p class="text-muted-foreground/70 text-sm">Automatically backup your database</p>
-                                </div>
-                                <Switch id="enabled" v-model="settingsForm.enabled" />
-                            </div>
-
-                            <!-- Schedule -->
-                            <div class="space-y-2">
-                                <Label for="schedule" class="text-foreground">Schedule</Label>
-                                <Select v-model="settingsForm.schedule">
-                                    <SelectItem value="daily">Daily</SelectItem>
-                                    <SelectItem value="weekly">Weekly</SelectItem>
-                                    <SelectItem value="monthly">Monthly</SelectItem>
-                                </Select>
-                            </div>
-
-                            <!-- Schedule Time -->
-                            <div class="space-y-2">
-                                <Label for="schedule_time" class="text-foreground">Time</Label>
-                                <input
-                                    id="schedule_time"
-                                    v-model="settingsForm.schedule_time"
-                                    type="time"
-                                    class="bg-popover border-border text-foreground w-full rounded-xl border px-3 py-2 focus:ring-2 focus:ring-primary/10 focus:outline-none"
-                                />
-                            </div>
-
-                            <!-- Max Backups -->
-                            <div class="space-y-2">
-                                <Label for="max_backups" class="text-foreground">Max Auto Backups</Label>
-                                <p class="text-muted-foreground/70 text-sm">Number of auto backups to keep (oldest will be deleted)</p>
-                                <input
-                                    id="max_backups"
-                                    v-model.number="settingsForm.max_backups"
-                                    type="number"
-                                    min="1"
-                                    max="50"
-                                    class="bg-popover border-border text-foreground w-full rounded-xl border px-3 py-2 focus:ring-2 focus:ring-primary/10 focus:outline-none"
-                                />
-                            </div>
-
-                            <!-- Info -->
-                            <div class="rounded-xl border border-primary/30 bg-primary/10 p-3">
-                                <p class="text-muted-foreground text-sm">
-                                    <span class="font-semibold">Info:</span>
-                                    Auto backups are named with
-                                    <code class="bg-popover rounded px-1">auto-</code>
-                                    prefix
-                                </p>
-                            </div>
-                        </div>
-
-                        <DialogFooter>
-                            <DialogClose as-child>
-                                <Button variant="outline">Cancel</Button>
-                            </DialogClose>
-                            <Button
-                                @click="saveSettings"
-                                :disabled="savingSettings"
-                            >
-                                <RefreshCw v-if="savingSettings" :size="16" class="mr-1 animate-spin" />
-                                {{ savingSettings ? 'Saving...' : 'Save Settings' }}
-                            </Button>
-                        </DialogFooter>
-                    </DialogContent>
-                </Dialog>
-
-        <!-- Storage Location & Auto Backup Status -->
-        <div class="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <!-- Storage Location -->
-            <div class="bg-card rounded-lg p-4 border border-border">
-                <div class="flex items-start gap-3">
-                    <div
-                        class="bg-primary/10 flex size-9 shrink-0 items-center justify-center rounded-lg"
+        <!-- Snapshots -->
+        <section v-if="tab === 'snapshots'" class="mt-4" aria-label="Snapshots">
+            <ul v-if="loadingBackups" class="flex flex-col gap-2" aria-busy="true">
+                <li v-for="i in 3" :key="i" class="bg-card fz-skeleton h-[76px] rounded-lg" />
+            </ul>
+            <EmptyState v-else-if="backupsError" :icon="AlertTriangle" title="Couldn't load backups" :body="backupsError">
+                <Button size="sm" @click="fetchBackups">Try again</Button>
+            </EmptyState>
+            <EmptyState v-else-if="!backups.length" :icon="Database" title="No backups yet" body="Back up now to keep a copy of the database you can restore later.">
+                <Button variant="primary" size="sm" :icon="RefreshCw" :loading="creating" @click="createBackup">Back up now</Button>
+            </EmptyState>
+            <ul v-else class="flex flex-col gap-2">
+                <li v-for="b in backups" :key="b.path" class="bg-card flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg p-3 sm:p-4">
+                    <span
+                        class="inline-flex size-11 shrink-0 items-center justify-center rounded-md"
+                        :class="isAutoBackup(b.name) ? 'bg-tile-violet text-ink-on-dark' : 'bg-tile-deep text-ink-on-dark'"
+                        :title="isAutoBackup(b.name) ? 'Automatic' : 'Manual'"
                     >
-                        <Cloud v-if="disk === 's3'" :size="16" class="text-primary" />
-                        <HardDriveIcon v-else :size="16" class="text-primary" />
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <p class="text-muted-foreground/70 mb-0.5 text-[10px] font-medium uppercase tracking-wider">Storage</p>
-                        <p class="text-foreground text-sm font-bold">
-                            {{ disk === 's3' ? 'Amazon S3' : 'Local Storage' }}
-                        </p>
-                        <p class="text-muted-foreground/70 mt-0.5 text-xs">
-                            {{ disk === 's3' ? 'Cloud storage service' : 'Server filesystem' }}
-                        </p>
-                    </div>
-                </div>
-            </div>
+                        <Sparkles v-if="isAutoBackup(b.name)" :size="18" aria-label="Automatic" />
+                        <Database v-else :size="18" aria-label="Manual" />
+                    </span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block truncate font-mono text-[13px]">{{ b.name }}</span>
+                        <span class="text-ink-muted mt-0.5 block text-[12px]">{{ formatDate(b.date) }} · {{ b.size_formatted }} · {{ isAutoBackup(b.name) ? 'automatic' : 'manual' }}</span>
+                    </span>
+                    <span class="flex shrink-0 items-center gap-1">
+                        <Button size="sm" variant="ghost" :icon="Download" @click="downloadBackup(b.name)">Download</Button>
+                        <Button size="sm" variant="ghost" :icon="RotateCcw" :loading="restoring === b.name" @click="restoreBackup(b.name)">Restore</Button>
+                        <button
+                            type="button"
+                            class="text-ink-muted hover:text-negative hover:bg-control inline-flex size-9 items-center justify-center rounded-pill disabled:opacity-40"
+                            :aria-label="`Delete ${b.name}`"
+                            :disabled="deleting === b.name"
+                            @click="deleteBackup(b.name)"
+                        >
+                            <Trash2 :size="16" />
+                        </button>
+                    </span>
+                </li>
+            </ul>
+        </section>
 
-            <!-- Auto Backup Status -->
-            <div class="bg-card rounded-lg p-4 border border-border">
-                <div class="flex items-start gap-3">
-                    <div
-                        class="flex size-9 shrink-0 items-center justify-center rounded-lg"
-                        :class="settings.enabled ? 'bg-success/10' : 'bg-muted'"
+        <!-- Schedule -->
+        <form v-else class="bg-card mt-4 flex flex-col gap-6 rounded-lg p-6 sm:p-8" @submit.prevent="saveSettings">
+            <label class="flex items-center justify-between gap-4">
+                <span>
+                    <span class="text-title block">Automatic backups</span>
+                    <span class="text-ink-muted text-sm">Soul backs up the database on a schedule and prunes old copies.</span>
+                </span>
+                <Switch v-model="settingsForm.enabled" aria-label="Automatic backups" />
+            </label>
+
+            <fieldset class="fz-field" :disabled="!settingsForm.enabled" :class="{ 'opacity-50': !settingsForm.enabled }">
+                <legend class="fz-field-label mb-2">How often</legend>
+                <div class="fz-seg grid max-w-sm grid-cols-3" role="radiogroup" aria-label="How often">
+                    <button
+                        v-for="s in schedules"
+                        :key="s.value"
+                        type="button"
+                        role="radio"
+                        :aria-checked="settingsForm.schedule === s.value"
+                        class="rounded-pill py-2 text-[13px] font-medium"
+                        :class="settingsForm.schedule === s.value ? 'bg-ink text-card' : 'text-ink-muted'"
+                        @click="settingsForm.schedule = s.value"
                     >
-                        <Sparkles :size="16" :class="settings.enabled ? 'text-success' : 'text-muted-foreground/70'" />
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <p class="text-muted-foreground/70 mb-0.5 text-[10px] font-medium uppercase tracking-wider">Auto Backup</p>
-                        <div class="flex items-center gap-2">
-                            <span class="text-sm font-bold" :class="settings.enabled ? 'text-success' : 'text-muted-foreground/70'">
-                                {{ settings.enabled ? 'Enabled' : 'Disabled' }}
-                            </span>
-                            <span
-                                v-if="settings.enabled"
-                                class="border-success/20 bg-success/10 text-success inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px]"
-                            >
-                                <Clock :size="9" />
-                                {{ settings.schedule }}
-                            </span>
-                        </div>
-                        <p class="text-muted-foreground/70 mt-0.5 text-xs">
-                            {{ settings.enabled ? `Runs at ${settings.schedule_time}` : 'Configure in settings' }}
-                        </p>
-                    </div>
+                        {{ s.label }}
+                    </button>
+                </div>
+            </fieldset>
+
+            <div class="grid max-w-sm grid-cols-2 gap-4" :class="{ 'opacity-50': !settingsForm.enabled }">
+                <div class="fz-field">
+                    <label for="schedule-time" class="fz-field-label">At</label>
+                    <div class="fz-control"><input id="schedule-time" v-model="settingsForm.schedule_time" type="time" :disabled="!settingsForm.enabled" class="w-full bg-transparent font-mono text-[14px] outline-none" /></div>
+                </div>
+                <div class="fz-field">
+                    <label for="max-backups" class="fz-field-label">Keep the last</label>
+                    <div class="fz-control"><input id="max-backups" v-model.number="settingsForm.max_backups" type="number" min="1" max="100" :disabled="!settingsForm.enabled" class="w-full bg-transparent font-mono text-[14px] outline-none" /></div>
                 </div>
             </div>
-        </div>
 
-        <!-- Backups List -->
-        <div>
-            <!-- Loading -->
-            <div
-                v-if="loadingBackups"
-                class="bg-card flex flex-col items-center justify-center gap-3 rounded-lg p-16 border border-border"
-            >
-                <RefreshCw :size="20" class="text-muted-foreground/70 animate-spin" />
-                <p class="text-muted-foreground/70 text-sm">Loading backups...</p>
+            <div class="flex justify-end">
+                <Button type="submit" variant="primary" :loading="savingSettings">Save schedule</Button>
             </div>
-
-            <!-- Error -->
-            <div
-                v-else-if="backupsError"
-                class="bg-card flex flex-col items-center justify-center rounded-lg p-16 border border-border"
-            >
-                <div class="border-border bg-popover mb-4 flex h-12 w-12 items-center justify-center rounded-lg border">
-                    <AlertTriangle :size="22" class="text-gold" />
-                </div>
-                <h3 class="text-foreground mb-2 text-base font-bold">Couldn't load backups</h3>
-                <p class="text-muted-foreground/70 mb-5 text-sm">{{ backupsError }}</p>
-                <Button variant="outline" class="gap-1.5" @click="fetchBackups">
-                    <RefreshCw :size="14" />
-                    Retry
-                </Button>
-            </div>
-
-            <template v-else-if="backups.length === 0">
-                <div class="bg-card flex flex-col items-center justify-center rounded-lg p-16 border border-border">
-                    <div class="border-border bg-popover mb-4 flex h-12 w-12 items-center justify-center rounded-lg border">
-                        <Database :size="22" class="text-muted-foreground/70" />
-                    </div>
-                    <h3 class="text-foreground mb-1 text-base font-bold">No backups found</h3>
-                    <p class="text-muted-foreground/70 mb-5 text-sm">Create your first backup to get started</p>
-                    <Button
-                        :disabled="creating"
-                        @click="createBackup"
-                        class="bg-primary hover:bg-primary-hover gap-1.5"
-                    >
-                        <RefreshCw :size="14" :class="{ 'animate-spin': creating }" />
-                        {{ creating ? 'Creating...' : 'Create Backup' }}
-                    </Button>
-                </div>
-            </template>
-
-            <template v-else>
-                <div class="divide-border divide-y rounded-lg border border-border">
-                    <div
-                        v-for="backup in backups"
-                        :key="backup.name"
-                        class="tv-row group flex items-center justify-between flex-wrap gap-4 px-3 py-2.5"
-                    >
-                        <div class="flex min-w-0 items-center gap-3">
-                            <!-- Backup Icon -->
-                            <div class="bg-primary/10 flex size-8 shrink-0 items-center justify-center rounded-lg">
-                                <FileDown :size="15" class="text-primary" />
-                            </div>
-
-                            <!-- Backup Info -->
-                            <div class="min-w-0 flex-1">
-                                <div class="flex items-center gap-2">
-                                    <h3 class="text-foreground truncate text-sm font-semibold">
-                                        {{ backup.name }}
-                                    </h3>
-                                    <span
-                                        v-if="isAutoBackup(backup.name)"
-                                        class="bg-primary/10 text-primary inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium"
-                                    >
-                                        <Sparkles :size="9" />
-                                        Auto
-                                    </span>
-                                </div>
-                                <div class="text-muted-foreground/70 mt-0.5 flex items-center gap-3 text-xs">
-                                    <span class="flex items-center gap-1">
-                                        <HardDrive :size="11" />
-                                        {{ backup.size_formatted }}
-                                    </span>
-                                    <span class="flex items-center gap-1">
-                                        <Calendar :size="11" />
-                                        {{ formatDate(backup.date) }}
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Actions -->
-                        <div class="flex shrink-0 items-center gap-1">
-                            <!-- Download -->
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                @click="downloadBackup(backup.name)"
-                                class="text-muted-foreground hover:bg-primary/10 hover:text-primary"
-                                title="Download backup"
-                            >
-                                <FileDown :size="13" />
-                            </Button>
-
-                            <!-- Restore -->
-                            <Dialog>
-                                <DialogTrigger as-child>
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        :disabled="restoring === backup.name"
-                                        class="border-border hover:bg-muted gap-1.5"
-                                    >
-                                        <RefreshCw :size="13" :class="{ 'animate-spin': restoring === backup.name }" />
-                                        Restore
-                                    </Button>
-                                </DialogTrigger>
-                                <DialogContent class="bg-card rounded-lg border border-border">
-                                    <DialogHeader>
-                                        <DialogTitle class="text-foreground">Restore Backup?</DialogTitle>
-                                        <DialogDescription class="text-muted-foreground">
-                                            This will replace your current database with the backup from
-                                            <strong>{{ formatDate(backup.date) }}</strong>. This action cannot be undone.
-                                        </DialogDescription>
-                                    </DialogHeader>
-                                    <DialogFooter>
-                                        <DialogClose as-child>
-                                            <Button variant="outline">Cancel</Button>
-                                        </DialogClose>
-                                        <DialogClose as-child>
-                                            <Button
-                                                @click="restoreBackup(backup.name)"
-                                                :disabled="restoring === backup.name"
-                                            >
-                                                <RefreshCw v-if="restoring === backup.name" :size="14" class="mr-1 animate-spin" />
-                                                {{ restoring === backup.name ? 'Restoring...' : 'Restore' }}
-                                            </Button>
-                                        </DialogClose>
-                                    </DialogFooter>
-                                </DialogContent>
-                            </Dialog>
-
-                            <!-- Delete -->
-                            <Dialog>
-                                <DialogTrigger as-child>
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        :disabled="deleting === backup.name"
-                                        class="text-muted-foreground/70 hover:bg-destructive/10 hover:text-destructive"
-                                    >
-                                        <Trash2 :size="13" :class="{ 'animate-pulse': deleting === backup.name }" />
-                                    </Button>
-                                </DialogTrigger>
-                                <DialogContent class="bg-card rounded-lg border border-border">
-                                    <DialogHeader>
-                                        <DialogTitle class="text-foreground">Delete Backup?</DialogTitle>
-                                        <DialogDescription class="text-muted-foreground">
-                                            Are you sure you want to delete <strong>{{ backup.name }}</strong>? This action cannot be undone.
-                                        </DialogDescription>
-                                    </DialogHeader>
-                                    <DialogFooter>
-                                        <DialogClose as-child>
-                                            <Button variant="outline">Cancel</Button>
-                                        </DialogClose>
-                                        <DialogClose as-child>
-                                            <Button
-                                                @click="deleteBackup(backup.name)"
-                                                :disabled="deleting === backup.name"
-                                                variant="destructive"
-                                            >
-                                                <RefreshCw v-if="deleting === backup.name" :size="14" class="mr-1 animate-spin" />
-                                                {{ deleting === backup.name ? 'Deleting...' : 'Delete' }}
-                                            </Button>
-                                        </DialogClose>
-                                    </DialogFooter>
-                                </DialogContent>
-                            </Dialog>
-                        </div>
-                    </div>
-                </div>
-            </template>
-        </div>
+        </form>
     </FluidAppLayout>
 </template>

@@ -1,19 +1,13 @@
 <script setup lang="ts">
-import { Head, useForm, usePage, router } from '@inertiajs/vue3';
-import {
-    Upload,
-    Link as LinkIcon,
-    Copy,
-    Check,
-    Loader2,
-    Clock,
-    ExternalLink,
-} from '@lucide/vue';
-import { ref, computed } from 'vue';
+import { Head, router } from '@inertiajs/vue3';
+import { Check, Copy, ExternalLink, File as FileIcon, Link2, Upload, X } from '@lucide/vue';
+import axios from 'axios';
+import { computed, ref } from 'vue';
+import Button from '@/components/ds/Button.vue';
+import EmptyState from '@/components/ds/EmptyState.vue';
+import PageHeader from '@/components/ds/PageHeader.vue';
 import FluidAppLayout from '@/layouts/FluidAppLayout.vue';
 import tempUploadApi from '@/routes/api/temp-upload';
-import tempUpload from '@/routes/temp-upload';
-import { type BreadcrumbItem } from '@/types';
 
 interface TempFile {
     id: string;
@@ -43,348 +37,198 @@ interface Props {
     recentShortlinks: Shortlink[];
 }
 
+
 const props = defineProps<Props>();
 
-const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Temp Upload',
-        href: tempUpload.index().url,
-    },
-];
+// ---- Picking & uploading ----
+const picked = ref<File[]>([]);
+const dragging = ref(false);
+const uploading = ref(false);
+const error = ref('');
+const input = ref<HTMLInputElement | null>(null);
 
-const page = usePage();
-const copied = ref(false);
-const selectedFileIds = ref<string[]>([]);
-const selectedFiles = ref<File[]>([]);
-const isUploading = ref(false);
-const uploadError = ref('');
-
-// Shortlink form
-const shortlinkForm = useForm({
-    file_ids: [] as string[],
-});
-
-const isCreatingShortlink = computed(() => shortlinkForm.processing);
-
-const handleFileSelect = (event: Event) => {
-    const target = event.target as HTMLInputElement;
-    if (target.files) {
-        selectedFiles.value = Array.from(target.files);
-    }
+const addFiles = (list: FileList | null) => {
+    if (!list) return;
+    picked.value = [...picked.value, ...Array.from(list)];
+    error.value = '';
 };
+const onDrop = (e: DragEvent) => {
+    dragging.value = false;
+    addFiles(e.dataTransfer?.files ?? null);
+};
+const removePicked = (i: number) => picked.value.splice(i, 1);
 
-const uploadFiles = async () => {
-    if (selectedFiles.value.length === 0) return;
-
-    isUploading.value = true;
-    uploadError.value = '';
-
-    const formData = new FormData();
-    selectedFiles.value.forEach((file) => {
-        formData.append('files[]', file);
-    });
-
+async function upload() {
+    if (!picked.value.length) return;
+    uploading.value = true;
+    error.value = '';
+    const body = new FormData();
+    picked.value.forEach((f) => body.append('files[]', f));
     try {
-        const csrfToken = (page.props as any).csrf_token;
-        const response = await fetch(tempUploadApi.upload().url, {
-            method: 'POST',
-            headers: {
-                'X-CSRF-TOKEN': csrfToken,
-                Accept: 'application/json',
-            },
-            body: formData,
-        });
-
-        const data = await response.json();
-
-        if (data.success) {
-            selectedFiles.value = [];
-            (document.getElementById('file-input') as HTMLInputElement).value =
-                '';
-            router.reload({ only: ['recentUploads', 'recentShortlinks'] });
-        } else {
-            uploadError.value = data.error?.message || 'Upload failed';
-        }
-    } catch {
-        uploadError.value = 'Network error during upload';
+        const { data } = await axios.post(tempUploadApi.upload().url, body, { headers: { Accept: 'application/json' } });
+        if (!data.success) throw new Error(data.error?.message);
+        picked.value = [];
+        if (input.value) input.value.value = '';
+        router.reload({ only: ['recentUploads', 'recentShortlinks'] });
+    } catch (e) {
+        const msg = axios.isAxiosError(e) ? e.response?.data?.error?.message ?? e.response?.data?.message : (e as Error).message;
+        error.value = msg || 'The upload failed. Check your connection and try again.';
     } finally {
-        isUploading.value = false;
+        uploading.value = false;
     }
+}
+
+// ---- Files & sharing ----
+const files = computed(() =>
+    props.recentUploads
+        .flatMap((u) => (u.data.files ?? []).map((f) => ({ id: f.id, name: f.original_name, size: f.size, mime: f.mime_type, expires: u.data.expires_at })))
+        .slice(0, 30),
+);
+const selected = ref<string[]>([]);
+const toggle = (id: string) => {
+    const i = selected.value.indexOf(id);
+    if (i > -1) selected.value.splice(i, 1);
+    else selected.value.push(id);
 };
 
-const createShortlink = () => {
-    if (selectedFileIds.value.length === 0) return;
-
-    shortlinkForm.file_ids = selectedFileIds.value;
-    shortlinkForm.post(tempUploadApi.shortlink.create().url, {
-        onSuccess: () => {
-            selectedFileIds.value = [];
-            shortlinkForm.reset();
-        },
-    });
-};
-
-const toggleFileSelection = (fileId: string) => {
-    const index = selectedFileIds.value.indexOf(fileId);
-    if (index > -1) {
-        selectedFileIds.value.splice(index, 1);
-    } else {
-        selectedFileIds.value.push(fileId);
+const sharing = ref(false);
+const freshCode = ref<string | null>(null);
+async function share() {
+    sharing.value = true;
+    try {
+        const { data } = await axios.post(tempUploadApi.shortlink.create().url, { file_ids: selected.value }, { headers: { Accept: 'application/json' } });
+        freshCode.value = data.data?.shortlink_code ?? null;
+        selected.value = [];
+        if (data.data?.shortlink_url) copy(data.data.shortlink_url);
+        router.reload({ only: ['recentShortlinks'] });
+    } catch {
+        error.value = 'The share link could not be created. Try again.';
+    } finally {
+        sharing.value = false;
     }
-};
+}
 
-const copyShortlinkUrl = async (url: string) => {
+const copiedUrl = ref<string | null>(null);
+async function copy(url: string) {
     await navigator.clipboard.writeText(url);
-    copied.value = true;
-    setTimeout(() => {
-        copied.value = false;
-    }, 2000);
+    copiedUrl.value = url;
+    setTimeout(() => (copiedUrl.value = null), 1600);
+}
+
+const size = (b: number) => (b < 1024 ? `${b} B` : b < 1048576 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1048576).toFixed(1)} MB`);
+const left = (d: string) => {
+    const ms = new Date(d).getTime() - Date.now();
+    if (ms <= 0) return 'expired';
+    const h = Math.floor(ms / 3600000);
+    return h >= 1 ? `${h}h left` : `${Math.max(1, Math.floor(ms / 60000))}m left`;
 };
-
-const formatFileSize = (bytes: number) => {
-    if (bytes === 0) return '0 Bytes';
-    const k = 1024;
-    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
-};
-
-const formatExpiry = (dateString: string) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diff = date.getTime() - now.getTime();
-    const hours = Math.floor(diff / (1000 * 60 * 60));
-
-    if (hours < 1) {
-        const minutes = Math.floor(diff / (1000 * 60));
-        return `${minutes} minute${minutes !== 1 ? 's' : ''}`;
-    }
-    return `${hours} hour${hours !== 1 ? 's' : ''}`;
-};
-
-const isExpired = (dateString: string) => {
-    return new Date(dateString) < new Date();
-};
-
-// Combine all files from recent uploads
-const allRecentFiles = computed(() => {
-    const files: Array<{
-        id: string;
-        name: string;
-        size: number;
-        mime_type: string;
-        created_at: string;
-        expires_at: string;
-    }> = [];
-    props.recentUploads.forEach((upload) => {
-        if (upload.data.files) {
-            upload.data.files.forEach((file) => {
-                files.push({
-                    id: file.id,
-                    name: file.original_name,
-                    size: file.size,
-                    mime_type: file.mime_type,
-                    created_at: upload.created_at,
-                    expires_at: upload.data.expires_at,
-                });
-            });
-        }
-    });
-    return files.slice(0, 20); // Limit to 20 most recent
-});
+const expired = (d: string) => new Date(d).getTime() <= Date.now();
 </script>
 
 <template>
-    <Head title="Temp Upload" />
+    <Head title="Temp upload" />
 
-    <FluidAppLayout :breadcrumbs="breadcrumbs">
-        <!-- Toolbar -->
-        <div class="bg-card mb-4 flex items-center justify-between rounded-lg p-3 border border-border">
-            <div>
-                <h1 class="text-ink text-lg font-bold">Temp Upload</h1>
-                <p class="text-ink-muted text-xs">Share files with auto-expiry (24 hours)</p>
-            </div>
-        </div>
+    <FluidAppLayout>
+        <PageHeader title="Temp upload" subtitle="Files you drop here are kept for 24 hours. Pick some to share them with a single link." />
 
-        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <!-- Upload Section -->
-            <div class="bg-card rounded-lg p-5 border border-border">
-                <h2 class="text-foreground mb-4 flex items-center gap-2 text-base font-bold">
-                    <Upload :size="16" class="text-primary" />
-                    Upload Files
-                </h2>
-
-                <form @submit.prevent="uploadFiles" class="space-y-3">
-                    <div>
-                        <label class="text-foreground mb-2 block text-sm font-medium">
-                            Select files (max 100MB each)
-                        </label>
-                        <input
-                            id="file-input"
-                            type="file"
-                            multiple
-                            accept="*/*"
-                            class="bg-popover border-border text-foreground w-full cursor-pointer rounded-lg border px-4 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-primary/20 file:px-3 file:py-1.5 file:text-primary hover:file:bg-primary/30"
-                            @change="handleFileSelect"
-                        />
-                        <p v-if="selectedFiles.length > 0" class="text-muted-foreground mt-2 text-xs">
-                            {{ selectedFiles.length }} file{{ selectedFiles.length !== 1 ? 's' : '' }} selected
-                        </p>
-                    </div>
-
-                    <button
-                        type="submit"
-                        :disabled="isUploading || selectedFiles.length === 0"
-                        class="bg-primary hover:bg-primary-hover text-on-primary flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                        <Loader2 v-if="isUploading" :size="15" class="animate-spin" />
-                        <Upload v-else :size="15" />
-                        <span>{{ isUploading ? 'Uploading...' : 'Upload Files' }}</span>
-                    </button>
-                </form>
-
-                <div v-if="uploadError" class="border-destructive/30 bg-destructive/10 mt-3 rounded-lg border p-3">
-                    <p class="text-destructive text-sm">{{ uploadError }}</p>
-                </div>
-
-                <div class="border-border bg-popover mt-4 rounded-lg border p-3">
-                    <h3 class="text-foreground mb-2 text-xs font-semibold">Info</h3>
-                    <ul class="text-muted-foreground space-y-1 text-xs">
-                        <li>• Files auto-delete after 24 hours</li>
-                        <li>• Max 10 files per upload</li>
-                        <li>• Max 100MB per file</li>
-                        <li>• Files stored in S3</li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Create Shortlink Section -->
-            <div class="bg-card rounded-lg p-5 border border-border">
-                <h2 class="text-foreground mb-4 flex items-center gap-2 text-base font-bold">
-                    <LinkIcon :size="16" class="text-primary" />
-                    Create Shortlink
-                </h2>
-
-                <div v-if="allRecentFiles.length > 0" class="space-y-3">
-                    <p class="text-muted-foreground text-sm">
-                        Select files to create a shareable shortlink:
-                    </p>
-
-                    <div class="max-h-64 space-y-1.5 overflow-y-auto pr-1">
-                        <div
-                            v-for="file in allRecentFiles"
-                            :key="file.id"
-                            @click="toggleFileSelection(file.id)"
-                            class="flex cursor-pointer items-center gap-3 rounded-lg border p-2.5 transition-all"
-                            :class="
-                                selectedFileIds.includes(file.id)
-                                    ? 'border-primary/50 bg-primary/10'
-                                    : 'border-border bg-popover hover:border-primary/50'
-                            "
-                        >
-                            <div class="min-w-0 flex-1">
-                                <p class="text-foreground truncate text-sm font-medium">
-                                    {{ file.name }}
-                                </p>
-                                <p class="text-muted-foreground/70 text-xs">
-                                    {{ formatFileSize(file.size) }}
-                                </p>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span v-if="isExpired(file.expires_at)" class="text-destructive text-xs">Expired</span>
-                                <span v-else class="text-muted-foreground/70 flex items-center gap-1 text-xs">
-                                    <Clock :size="10" />
-                                    {{ formatExpiry(file.expires_at) }} left
-                                </span>
-                                <div
-                                    class="flex h-5 w-5 items-center justify-center rounded"
-                                    :class="selectedFileIds.includes(file.id) ? 'bg-primary' : 'border border-border'"
-                                >
-                                    <Check v-if="selectedFileIds.includes(file.id)" :size="13" class="text-white" />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <button
-                        @click="createShortlink"
-                        :disabled="isCreatingShortlink || selectedFileIds.length === 0"
-                        class="bg-primary hover:bg-primary-hover text-on-primary flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                        <Loader2 v-if="isCreatingShortlink" :size="15" class="animate-spin" />
-                        <LinkIcon v-else :size="15" />
-                        <span>{{ isCreatingShortlink ? 'Creating...' : 'Create Shortlink' }}</span>
-                    </button>
-                </div>
-
-                <div v-else class="py-8 text-center">
-                    <div class="border-border bg-popover mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg border">
-                        <Upload :size="22" class="text-muted-foreground/70" />
-                    </div>
-                    <h3 class="text-foreground mb-1 text-sm font-semibold">No files yet</h3>
-                    <p class="text-muted-foreground/70 text-sm">
-                        Upload files first to create shortlinks
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Recent Shortlinks -->
-        <div v-if="recentShortlinks.length > 0" class="mt-6">
-            <h2 class="text-foreground mb-3 flex items-center gap-2 text-base font-bold">
-                <LinkIcon :size="16" class="text-primary" />
-                Recent Shortlinks
-            </h2>
-
-            <div class="divide-border divide-y rounded-lg border border-border">
-                <div
-                    v-for="shortlink in recentShortlinks"
-                    :key="shortlink.id"
-                    class="tv-row group flex items-center justify-between flex-wrap gap-4 px-3 py-2.5"
-                >
-                    <div class="min-w-0 flex-1">
-                        <div class="flex items-center gap-2">
-                            <ExternalLink :size="14" class="text-primary shrink-0" />
-                            <a
-                                :href="shortlink.shortlink_url"
-                                target="_blank"
-                                class="text-primary truncate text-sm font-medium hover:underline"
-                            >
-                                {{ shortlink.shortlink_code }}
-                            </a>
-                        </div>
-                        <p class="text-muted-foreground/70 mt-0.5 flex items-center gap-3 text-xs">
-                            <span>{{ shortlink.file_ids.length }} file{{ shortlink.file_ids.length !== 1 ? 's' : '' }}</span>
-                            <span class="flex items-center gap-1">
-                                <Clock :size="10" />
-                                {{ isExpired(shortlink.expires_at) ? 'Expired' : formatExpiry(shortlink.expires_at) + ' left' }}
-                            </span>
-                        </p>
-                    </div>
-                    <button
-                        @click="copyShortlinkUrl(shortlink.shortlink_url)"
-                        class="hover:bg-muted shrink-0 rounded-md p-2 transition-colors"
-                        title="Copy link"
-                    >
-                        <Check v-if="copied" :size="15" class="text-success" />
-                        <Copy v-else :size="15" class="text-muted-foreground" />
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Empty State -->
-        <div
-            v-if="recentShortlinks.length === 0 && allRecentFiles.length === 0"
-            class="bg-card mt-6 rounded-lg p-8 text-center border border-border"
+        <!-- Drop zone -->
+        <section
+            class="mt-8 flex flex-col items-center justify-center gap-4 rounded-lg px-6 py-12 text-center transition-colors duration-fast"
+            :class="dragging ? 'bg-tile-violet text-ink-on-dark' : 'bg-card'"
+            @dragover.prevent="dragging = true"
+            @dragleave.prevent="dragging = false"
+            @drop.prevent="onDrop"
         >
-            <div class="border-border bg-popover mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg border">
-                <Upload :size="22" class="text-muted-foreground/70" />
+            <span class="bg-accent text-ink-on-accent inline-flex size-14 items-center justify-center rounded-pill" aria-hidden="true"><Upload :size="24" /></span>
+            <div>
+                <p class="text-title">{{ dragging ? 'Drop to add them' : 'Drop files here' }}</p>
+                <p class="text-sm" :class="dragging ? 'text-ink-on-dark' : 'text-ink-muted'">or</p>
             </div>
-            <h3 class="text-foreground mb-1 text-base font-bold">No uploads yet</h3>
-            <p class="text-muted-foreground/70 text-sm">
-                Upload files to get started with temp sharing
-            </p>
+            <label class="bg-control hover:bg-control-hover text-ink inline-flex h-11 cursor-pointer items-center rounded-pill px-6 text-sm font-medium focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus-ring)]">
+                Choose files
+                <input ref="input" type="file" multiple class="sr-only" @change="addFiles(($event.target as HTMLInputElement).files)" />
+            </label>
+
+            <ul v-if="picked.length" class="mt-2 flex w-full max-w-md flex-col gap-1 text-left">
+                <li v-for="(f, i) in picked" :key="`${f.name}-${i}`" class="bg-sunken flex items-center gap-3 rounded-md py-2 pl-3 pr-1 text-sm">
+                    <FileIcon :size="16" class="text-ink-muted shrink-0" aria-hidden="true" />
+                    <span class="min-w-0 flex-1 truncate">{{ f.name }}</span>
+                    <span class="text-ink-muted font-mono text-[11px]">{{ size(f.size) }}</span>
+                    <button type="button" class="text-ink-muted hover:text-ink inline-flex size-8 items-center justify-center rounded-pill" :aria-label="`Remove ${f.name}`" @click="removePicked(i)"><X :size="15" /></button>
+                </li>
+            </ul>
+            <Button v-if="picked.length" variant="primary" :icon="Upload" :loading="uploading" @click="upload">Upload {{ picked.length }} {{ picked.length === 1 ? 'file' : 'files' }}</Button>
+            <p v-if="error" class="fz-field-error" role="alert">{{ error }}</p>
+        </section>
+
+        <div class="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
+            <!-- Files -->
+            <section aria-labelledby="files-title">
+                <h2 id="files-title" class="section-title mb-3">Your files <span class="text-ink-muted font-mono text-[12px]">{{ files.length }}</span></h2>
+                <ul v-if="files.length" class="bg-card flex flex-col rounded-lg p-1.5">
+                    <li v-for="f in files" :key="f.id">
+                        <label class="hover:bg-control flex cursor-pointer items-center gap-3 rounded-md p-3 transition-colors" :class="{ 'opacity-50': expired(f.expires) }">
+                            <input type="checkbox" class="peer sr-only" :checked="selected.includes(f.id)" :disabled="expired(f.expires)" @change="toggle(f.id)" />
+                            <span
+                                class="inline-flex size-6 shrink-0 items-center justify-center rounded-[7px] transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--focus-ring)]"
+                                :class="selected.includes(f.id) ? 'bg-accent text-ink-on-accent' : 'bg-control'"
+                                aria-hidden="true"
+                            >
+                                <Check v-if="selected.includes(f.id)" :size="15" />
+                            </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-sm">{{ f.name }}</span>
+                                <span class="text-ink-muted font-mono text-[11px]">{{ size(f.size) }}</span>
+                            </span>
+                            <span class="font-mono text-[12px]" :class="expired(f.expires) ? 'text-negative' : 'text-ink-muted'">{{ left(f.expires) }}</span>
+                        </label>
+                    </li>
+                </ul>
+                <EmptyState v-else :icon="Upload" title="No files yet" body="Uploaded files show up here until they expire." />
+            </section>
+
+            <!-- Share links -->
+            <section aria-labelledby="links-title">
+                <h2 id="links-title" class="section-title mb-3">Share links</h2>
+                <ul v-if="recentShortlinks.length" class="flex flex-col gap-2">
+                    <li
+                        v-for="l in recentShortlinks"
+                        :key="l.id"
+                        class="flex flex-col gap-3 rounded-lg p-4"
+                        :class="l.shortlink_code === freshCode ? 'bg-tile-lime text-ink-on-bright' : 'bg-card'"
+                    >
+                        <div class="flex items-center gap-3">
+                            <Link2 :size="17" class="shrink-0" aria-hidden="true" />
+                            <span class="min-w-0 flex-1 truncate font-mono text-[14px]">/files/{{ l.shortlink_code }}</span>
+                            <span class="font-mono text-[11px]" :class="l.shortlink_code === freshCode ? '' : 'text-ink-muted'">{{ l.file_ids.length }} {{ l.file_ids.length === 1 ? 'file' : 'files' }} · {{ left(l.expires_at) }}</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <button
+                                type="button"
+                                class="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-pill text-[13px] font-medium transition-colors"
+                                :class="copiedUrl === l.shortlink_url ? 'bg-live text-ink-on-bright' : l.shortlink_code === freshCode ? 'bg-ink-on-bright text-tile-lime' : 'bg-control hover:bg-control-hover'"
+                                @click="copy(l.shortlink_url)"
+                            >
+                                <Check v-if="copiedUrl === l.shortlink_url" :size="15" /><Copy v-else :size="15" />
+                                {{ copiedUrl === l.shortlink_url ? 'Copied' : 'Copy link' }}
+                            </button>
+                            <a :href="l.shortlink_url" target="_blank" rel="noopener" class="inline-flex size-9 items-center justify-center rounded-pill" :class="l.shortlink_code === freshCode ? 'bg-ink-on-bright text-tile-lime' : 'bg-control hover:bg-control-hover'" aria-label="Open share page"><ExternalLink :size="15" /></a>
+                        </div>
+                    </li>
+                </ul>
+                <p v-else class="text-ink-muted bg-card rounded-lg p-5 text-sm">Select files on the left to create a link anyone can open.</p>
+            </section>
         </div>
+
+        <!-- Selection bar -->
+        <Transition enter-active-class="transition-[opacity,transform] duration-base ease-spring" enter-from-class="translate-y-4 opacity-0" leave-active-class="transition-[opacity,transform] duration-fast ease-exit" leave-to-class="translate-y-3 opacity-0">
+            <div v-if="selected.length" class="pointer-events-none fixed inset-x-0 bottom-24 z-30 flex justify-center px-4">
+                <div class="bg-raised shadow-pop pointer-events-auto flex items-center gap-3 rounded-pill py-2 pl-5 pr-2">
+                    <span class="text-sm font-medium">{{ selected.length }} selected</span>
+                    <button type="button" class="text-ink-muted hover:text-ink text-[13px]" @click="selected = []">Clear</button>
+                    <Button variant="primary" size="sm" :icon="Link2" :loading="sharing" @click="share">Create share link</Button>
+                </div>
+            </div>
+        </Transition>
     </FluidAppLayout>
 </template>

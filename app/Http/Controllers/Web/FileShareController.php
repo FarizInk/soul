@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Actions\TempUpload\GetShortlink;
 use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class FileShareController extends Controller
@@ -12,7 +13,7 @@ class FileShareController extends Controller
     /**
      * Display the file share page for a shortlink (public, no auth required)
      */
-    public function show(string $code)
+    public function show(Request $request, string $code)
     {
         try {
             $result = (new GetShortlink)->execute($code);
@@ -23,7 +24,12 @@ class FileShareController extends Controller
                 'expiresAt' => $result['expires_at'] ?? null,
             ]);
         } catch (ModelNotFoundException $e) {
-            abort(404, 'Shortlink not found or expired');
+            // Same page, empty: it explains the link expired instead of a bare 404.
+            return Inertia::render('file-share/index', [
+                'shortlinkCode' => $code,
+                'files' => [],
+                'expiresAt' => null,
+            ])->toResponse($request)->setStatusCode(404);
         } catch (\Exception $e) {
             abort(500, 'Failed to load files');
         }
