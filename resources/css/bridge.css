@@ -222,30 +222,7 @@
 /* ---- Moved from the old motion.css ---- */
 /* transitions.dev vocabulary for Soul. Imported after app.css. */
 
-/* Page content snapshot target (View Transitions API) */
-.tv-page {
-  view-transition-name: page;
-}
-
-/* Page transition: old view exits up/fade, new view enters from below/fade */
-::view-transition-old(page) {
-  animation: tv-page-out 0.18s ease-in both;
-}
-::view-transition-new(page) {
-  animation: tv-page-in 0.26s ease-out both;
-}
-@keyframes tv-page-out {
-  to {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-}
-@keyframes tv-page-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
+/* Page transitions moved to transitions.css. */
 
 /* Card: snappy hover lift with light elevation shadow (DESIGN.md Level 1) */
 .tv-card {

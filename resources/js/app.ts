@@ -10,6 +10,7 @@ import '../css/app.css';
 import FlashMessage from './components/FlashMessage.vue';
 import { initializePerformanceMode } from './composables/usePerformanceMode';
 import { initTheme } from './composables/useTheme';
+import { installPageTransitions } from './lib/pageTransitions';
 import { motionAllowed } from './lib/motion';
 
 // App name that can be updated at runtime
@@ -46,9 +47,12 @@ createInertiaApp({
                 (options.only?.length ?? 0) > 0 ||
                 (options.except?.length ?? 0) > 0 ||
                 (options.reset?.length ?? 0) > 0;
+            // Full visits always transition; partial reloads only when the caller
+            // asks for it (opening a note, pin, filters) — polling stays still.
+            const wanted = isPartialReload ? options.viewTransition === true : true;
             return {
                 ...options,
-                viewTransition: isPartialReload ? false : motionAllowed(),
+                viewTransition: wanted && motionAllowed(),
             };
         },
     },
@@ -56,6 +60,7 @@ createInertiaApp({
 
 // Keep the theme in sync on every page (system mode follows OS changes)...
 initTheme();
+installPageTransitions();
 
 // Apply performance mode on page load...
 initializePerformanceMode();

@@ -23,6 +23,7 @@ interface CmdItem {
     group: string;
     icon: Icon;
     href: string;
+    external?: boolean;
 }
 
 // Build the static palette list from the single nav config.
@@ -35,7 +36,7 @@ const staticItems: CmdItem[] = [
     { id: settingsItem.id, label: settingsItem.title, group: 'Navigate', icon: settingsItem.icon, href: settingsItem.href },
     ...navGroups
         .find((g) => g.id === 'new')!
-        .items.map((i) => ({ id: i.id, label: i.title, group: 'Create', icon: i.icon, href: i.href })),
+        .items.map((i) => ({ id: i.id, label: i.title, group: 'Create', icon: i.icon, href: i.href, external: i.external })),
 ];
 
 const query = ref('');
@@ -141,7 +142,8 @@ onUnmounted(() => {
 
 const runItem = (item: CmdItem) => {
     close();
-    router.visit(item.href);
+    if (item.external) window.location.assign(item.href);
+    else router.visit(item.href);
 };
 
 const scrollActiveIntoView = () => {

@@ -5,6 +5,7 @@
 @import './fariz-tokens.css';
 @import './fariz-components.css' layer(components);
 @import './fariz-base.css';
+@import './transitions.css';
 
 /* TEMPORARY legacy aliases for pages not yet migrated to ds/ — removed in phase 7. */
 @import './bridge.css';
