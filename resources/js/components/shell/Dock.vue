@@ -175,20 +175,6 @@ const themes = [
 </template>
 
 <style>
-.fz-dock-logo {
-    display: inline-flex;
-    width: 2.75rem;
-    height: 2.75rem;
-    align-items: center;
-    justify-content: center;
-    border-radius: var(--radius-pill);
-    background: var(--tile-void);
-    color: var(--tile-lime);
-    transition: transform var(--duration-fast) var(--fz-ease-spring);
-}
-.fz-dock-logo:hover {
-    transform: rotate(-6deg);
-}
 .fz-dock-item {
     position: relative;
     display: inline-flex;
