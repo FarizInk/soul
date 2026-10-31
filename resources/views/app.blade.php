@@ -4,22 +4,23 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        {{-- Set theme class + canvas bg before CSS loads to avoid a flash --}}
-        {{-- Pre-paint canvas bg must match --background in app.css (fog / dusk-fog).
-             Avoids a flash of the wrong canvas before the CSS + tokens load. --}}
+        {{-- Fariz DS theme bootstrap (mirrors fariz.dev index.html). Dark is the default;
+             light = <html data-theme="light">; 'system' follows the OS. Runs before paint. --}}
+        <meta name="theme-color" content="#09070f">
         <style>
-            html { background-color: #e9eae8; }
-            html.dark { background-color: #16181a; }
+            html { background-color: #09070f; }
+            html[data-theme="light"] { background-color: #f0edf7; }
         </style>
         <script>
-            (function () {
-                try {
-                    var t = localStorage.getItem('theme');
-                    var dark = t === 'dark' ||
-                        (!t && window.matchMedia('(prefers-color-scheme: dark)').matches);
-                    if (dark) document.documentElement.classList.add('dark');
-                } catch (e) {}
-            })();
+            try {
+                var t = localStorage.getItem('theme') || 'dark';
+                if (t === 'light' || (t === 'system' && matchMedia('(prefers-color-scheme: light)').matches)) {
+                    document.documentElement.dataset.theme = 'light';
+                    document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f0edf7');
+                }
+                // .dark mirrors the theme for third-party code that sniffs it (Excalidraw, legacy dark: utilities)
+                else document.documentElement.classList.add('dark');
+            } catch (e) {}
         </script>
 
         <title data-inertia>{{ config('app.name', 'Laravel') }}</title>

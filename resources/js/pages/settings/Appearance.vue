@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { Sun, Moon } from '@lucide/vue';
+import { Monitor, Moon, Sun } from '@lucide/vue';
 import PerformanceModeToggle from '@/components/PerformanceModeToggle.vue';
 import {
     Card,
@@ -23,11 +23,12 @@ const breadcrumbItems: BreadcrumbItem[] = [
     },
 ];
 
-const { theme, setTheme } = useTheme();
+const { mode, setMode } = useTheme();
 
 const options = [
-    { value: 'light' as const, label: 'Light', icon: Sun, desc: 'White canvas, navy ink' },
-    { value: 'dark' as const, label: 'Dark', icon: Moon, desc: 'Near-black canvas, light ink' },
+    { value: 'dark' as const, label: 'Dark', icon: Moon, desc: 'Blackhole canvas, the default' },
+    { value: 'light' as const, label: 'Light', icon: Sun, desc: 'Lavender canvas, dark ink' },
+    { value: 'system' as const, label: 'Auto', icon: Monitor, desc: 'Follows your device setting' },
 ];
 </script>
 
@@ -49,18 +50,19 @@ const options = [
                 <CardContent class="space-y-6">
                     <div class="space-y-2">
                         <Label>Theme</Label>
-                        <div class="grid gap-3 sm:grid-cols-2">
+                        <div class="grid gap-3 sm:grid-cols-3">
                             <button
                                 v-for="opt in options"
                                 :key="opt.value"
                                 type="button"
-                                @click="setTheme(opt.value)"
+                                :aria-pressed="mode === opt.value"
+                                @click="setMode(opt.value)"
                                 class="bg-card hover:bg-muted border-border flex items-center gap-3 rounded-lg border p-4 text-left transition-colors"
-                                :class="theme === opt.value ? 'ring-2 ring-primary ring-offset-2 ring-offset-background' : ''"
+                                :class="mode === opt.value ? 'ring-2 ring-primary ring-offset-2 ring-offset-background' : ''"
                             >
                                 <div
                                     class="flex size-9 items-center justify-center rounded-lg"
-                                    :class="theme === opt.value ? 'bg-primary text-primary-foreground' : 'bg-muted text-ink-muted'"
+                                    :class="mode === opt.value ? 'bg-primary text-primary-foreground' : 'bg-muted text-ink-muted'"
                                 >
                                     <component :is="opt.icon" :size="18" />
                                 </div>
