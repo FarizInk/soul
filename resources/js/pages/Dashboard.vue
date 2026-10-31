@@ -1,424 +1,201 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import {
-    Star,
-    Globe,
-    Trash2,
-    Settings,
-    FileText,
-    Code2,
-    Wallet,
-    TrendingUp,
-    TrendingDown,
-    Eye,
-    EyeOff,
-    ArrowUpRight,
-    HardDrive,
-    Key,
-    Plus,
-    PenTool,
-    BookOpen,
-    Upload,
-} from '@lucide/vue';
-import { computed, ref, onMounted } from 'vue';
-import BentoCell from '@/components/BentoCell.vue';
+import { ArrowDownRight, ArrowRight, ArrowUpRight, BookOpen, Code2, Eye, EyeOff, FileText, HardDrive, Key, Pin, Plus, Settings, Wallet } from '@lucide/vue';
+import { computed, onMounted, ref } from 'vue';
+import Button from '@/components/ds/Button.vue';
+import IconButton from '@/components/ds/IconButton.vue';
+import NoteComposer from '@/components/notes/NoteComposer.vue';
 import FluidAppLayout from '@/layouts/FluidAppLayout.vue';
-import { dashboard } from '@/routes';
+import { formatIDR } from '@/lib/money';
+import { excerpt } from '@/lib/noteText';
+import { resolveTagColor } from '@/lib/tagColor';
+import apiKeysRoute from '@/routes/api-keys';
 import financeRoute from '@/routes/finance';
 import notesRoute from '@/routes/notes';
-import tagsRoute from '@/routes/tags';
 import tempUploadRoute from '@/routes/temp-upload';
-import { type BreadcrumbItem } from '@/types';
+import type { NoteTag } from '@/types/notes';
 
 const props = defineProps<{
-    finance?: {
-        total_income: number;
-        total_expense: number;
-        balance: number;
-    };
-    notesData?: {
-        chart: number[];
-        public: number;
-        favorite: number;
-        deleted: number;
-        total: number;
-    };
-    thisMonth?: {
-        transactions: number;
-        income: number;
-        expense: number;
-        income_change: number | null;
-        expense_change: number | null;
-    };
-    storage?: {
-        files: number;
-        bytes: number;
-    };
-    apiKeys?: {
-        active: number;
-        revoked: number;
-    };
+    finance: { total_income: number; total_expense: number; balance: number };
+    notesData: { chart: number[]; public: number; favorite: number; deleted: number; total: number };
+    thisMonth: { transactions: number; income: number; expense: number; income_change: number | null; expense_change: number | null };
+    storage: { files: number; bytes: number };
+    apiKeys: { active: number; revoked: number };
+    recentNotes: Array<{ id: string; name: string; description: string | null; is_pinned: boolean; updated_at: string; tags: NoteTag[] }>;
+    recentTransactions: Array<{ id: string; type: 'income' | 'expense'; amount: number; description: string | null; transaction_date: string }>;
 }>();
 
 const page = usePage();
-const isAdmin = computed(() => (page.props.auth?.user as any)?.is_admin === true);
+const user = computed(() => page.props.auth?.user as { name?: string; is_admin?: boolean } | undefined);
+const firstName = computed(() => (user.value?.name ?? '').split(' ')[0]);
+const greeting = computed(() => {
+    const h = new Date().getHours();
+    return h < 11 ? 'Good morning' : h < 15 ? 'Good afternoon' : h < 19 ? 'Good evening' : 'Good night';
+});
+const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Dashboard', href: dashboard().url },
-];
-
-// Show/hide amounts toggle (persisted)
-const STORAGE_KEY = 'dashboardShowAmounts';
+// Amounts can be hidden on shared screens; the choice is remembered.
 const showAmounts = ref(true);
-
-const loadPreference = () => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    showAmounts.value = stored !== null ? stored === 'true' : true;
-};
-
+onMounted(() => (showAmounts.value = localStorage.getItem('dashboardShowAmounts') !== 'false'));
 const toggleAmounts = () => {
     showAmounts.value = !showAmounts.value;
-    localStorage.setItem(STORAGE_KEY, String(showAmounts.value));
+    localStorage.setItem('dashboardShowAmounts', String(showAmounts.value));
 };
+const money = (n: number, sign?: '+' | '−') => (showAmounts.value ? formatIDR(n, { sign }) : 'Rp ••••');
 
-onMounted(loadPreference);
+const monthNet = computed(() => props.thisMonth.income - props.thisMonth.expense);
+const monthFlow = computed(() => props.thisMonth.income + props.thisMonth.expense);
+const share = (n: number) => (monthFlow.value ? Math.max(2, (n / monthFlow.value) * 100) : 0);
 
-const formatAmount = (amount: number): string => {
-    return new Intl.NumberFormat('id-ID', {
-        style: 'currency',
-        currency: 'IDR',
-        minimumFractionDigits: 0,
-    }).format(amount);
-};
-
-const displayAmount = (amount: number | null | undefined): string => {
-    if (amount == null) return '••••••••';
-    return showAmounts.value ? formatAmount(amount) : '••••••••';
-};
-
-const formatBytes = (bytes: number): string => {
-    if (bytes === 0) return '0 B';
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
-};
-
-const formatChange = (change: number | null): string => {
-    if (change === null) return '';
-    return `${change >= 0 ? '+' : ''}${change}%`;
-};
-
-// Chart labels for last 7 days
-const chartLabels = computed(() => {
-    const labels: string[] = [];
-    for (let i = 6; i >= 0; i--) {
+// 7-day notes activity (oldest → today)
+const days = computed(() =>
+    props.notesData.chart.map((count, i) => {
         const d = new Date();
-        d.setDate(d.getDate() - i);
-        labels.push(d.toLocaleDateString('en-US', { weekday: 'short' }));
-    }
-    return labels;
-});
+        d.setDate(d.getDate() - (props.notesData.chart.length - 1 - i));
+        return { count, label: d.toLocaleDateString('en-GB', { weekday: 'narrow' }), today: i === props.notesData.chart.length - 1 };
+    }),
+);
+const chartMax = computed(() => Math.max(1, ...props.notesData.chart));
+const weekTotal = computed(() => props.notesData.chart.reduce((a, b) => a + b, 0));
 
-// Chart bar max
-const chartMax = computed(() => {
-    const data = props.notesData?.chart ?? [];
-    if (data.length === 0) return 1;
-    return Math.max(...data, 1);
-});
+const bytes = (b: number) => (b < 1048576 ? `${(b / 1024).toFixed(0)} KB` : b < 1073741824 ? `${(b / 1048576).toFixed(1)} MB` : `${(b / 1073741824).toFixed(2)} GB`);
+const ago = (d: string) => {
+    const mins = Math.round((Date.now() - new Date(d).getTime()) / 60000);
+    if (mins < 60) return `${Math.max(1, mins)}m`;
+    if (mins < 1440) return `${Math.round(mins / 60)}h`;
+    return new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+};
 
-// External links (admin only) — uniform purple tiles, no per-link gradient
-const externalLinks = computed(() => {
-    if (!isAdmin.value) return [];
-
-    return [
-        { title: 'Admin Panel', description: 'Filament Dashboard', icon: Settings, href: '/filament' },
-        { title: 'Scribe Docs', description: 'API Documentation', icon: FileText, href: '/docs' },
-        { title: 'Scalar Docs', description: 'Interactive API Reference', icon: Code2, href: '/scalar' },
-        { title: 'Excalidraw', description: 'Drawing & Whiteboard', icon: PenTool, href: '/excalidraw' },
-    ];
-});
+const adminLinks = [
+    { title: 'Admin panel', href: '/filament', icon: Settings },
+    { title: 'API docs', href: '/docs', icon: FileText },
+    { title: 'API reference', href: '/scalar', icon: Code2 },
+];
 </script>
 
 <template>
     <Head title="Dashboard" />
 
-    <FluidAppLayout :breadcrumbs="breadcrumbs">
-        <!-- Quick Actions Rail -->
-        <div class="mb-6">
-            <p class="text-ink-subdued mb-2 font-display text-xs italic">Quick Actions</p>
-            <div class="flex flex-wrap gap-2">
-                <Link
-                    :href="notesRoute.create().url"
-                    class="bg-primary hover:bg-primary-hover flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-on-primary transition-colors"
-                >
-                    <Plus :size="15" />
-                    New Note
-                </Link>
-                <Link
-                    :href="financeRoute.create().url"
-                    class="bg-success hover:opacity-90 flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white transition-opacity"
-                >
-                    <Wallet :size="15" />
-                    Add Transaction
-                </Link>
-                <Link
-                    :href="tagsRoute.create().url"
-                    class="bg-surface-2 hover:bg-surface-3 border border-border flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-ink transition-all"
-                >
-                    <BookOpen :size="15" />
-                    New Tag
-                </Link>
-                <Link
-                    :href="tempUploadRoute.index().url"
-                    class="bg-surface-2 hover:bg-surface-3 border border-border flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-ink transition-all"
-                >
-                    <Upload :size="15" />
-                    Quick Upload
-                </Link>
-            </div>
-        </div>
-
-        <!-- Bento grid. No decorative page header — the grid IS the page.
-             Responsive: 1 col (mobile) → 2 col (md) → 4 col (lg). -->
-        <div class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
-
-            <!-- HERO: Balance + This Month (col-span-2) -->
-            <BentoCell v-if="finance" class="md:col-span-2 lg:col-span-2 p-5">
-                <div class="flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-2">
-                        <Wallet :size="14" class="text-primary" />
-                        <span class="text-ink-muted font-display text-xs italic">Balance</span>
-                    </div>
-                    <button
-                        @click="toggleAmounts"
-                        :title="showAmounts ? 'Hide amounts' : 'Show amounts'"
-                        class="bg-surface-2 hover:bg-surface-3 border border-border flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs transition-all hover:shadow-sm"
-                    >
-                        <Eye v-if="showAmounts" :size="13" class="text-ink-muted" />
-                        <EyeOff v-else :size="13" class="text-ink-muted" />
-                        <span class="text-ink-muted hidden sm:inline">{{ showAmounts ? 'Hide' : 'Show' }}</span>
-                    </button>
+    <FluidAppLayout>
+        <div class="grid grid-cols-1 gap-3 md:grid-cols-4 md:gap-4">
+            <!-- Greeting + capture -->
+            <section class="bg-accent text-ink-on-accent flex flex-col justify-between gap-8 rounded-lg p-6 sm:p-8 md:col-span-4 lg:col-span-3 lg:row-span-1">
+                <div>
+                    <p class="font-mono text-[12px] opacity-80">{{ today }}</p>
+                    <h1 class="mt-3 text-balance text-[40px] font-bold leading-[1.05] tracking-[-0.03em] sm:text-display-xl">{{ greeting }}{{ firstName ? `, ${firstName}` : '' }}.</h1>
                 </div>
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <NoteComposer class="min-w-0 flex-1 !shadow-none" />
+                    <Button :href="financeRoute.index({ query: { new: 1 } }).url" :icon="Wallet" class="!bg-tile-void !text-ink-on-dark hover:!opacity-90">Add transaction</Button>
+                </div>
+            </section>
 
-                <p
-                    class="mt-2 font-mono text-3xl font-bold tracking-tight tabular-nums"
-                    :class="finance.balance >= 0 ? 'text-success' : 'text-danger'"
-                >
-                    {{ displayAmount(finance.balance) }}
-                </p>
-
-                <!-- This Month (compact, inside hero) -->
-                <div v-if="thisMonth" class="border-border mt-4 border-t pt-4">
-                    <div class="mb-3 flex items-center justify-between">
-                        <span class="text-ink font-display text-xs italic">This Month</span>
-                        <span class="text-ink-muted font-mono text-xs tabular-nums">
-                            {{ thisMonth.transactions }} transactions
-                        </span>
+            <!-- Week activity -->
+            <section class="bg-card flex flex-col rounded-lg p-6 md:col-span-2 lg:col-span-1" aria-label="Notes this week">
+                <div class="flex items-baseline justify-between">
+                    <h2 class="section-title">This week</h2>
+                    <p class="text-ink-muted font-mono text-[12px]">{{ weekTotal }} notes</p>
+                </div>
+                <div class="mt-6 flex flex-1 items-end gap-2" role="img" :aria-label="`Notes per day: ${notesData.chart.join(', ')}`">
+                    <div v-for="(d, i) in days" :key="i" class="flex h-full min-h-28 flex-1 flex-col items-center justify-end gap-2">
+                        <span class="text-ink-muted font-mono text-[11px] tabular-nums">{{ d.count || '' }}</span>
+                        <span
+                            class="w-full rounded-sm transition-[height] duration-slow ease-soft"
+                            :class="d.today ? 'bg-accent' : d.count ? 'bg-tile-violet' : 'bg-sunken'"
+                            :style="{ height: `${Math.max(6, (d.count / chartMax) * 100)}%` }"
+                        />
+                        <span class="font-mono text-[11px]" :class="d.today ? 'text-ink' : 'text-ink-muted'">{{ d.label }}</span>
                     </div>
+                </div>
+            </section>
 
-                    <div class="space-y-3">
-                        <!-- Income -->
-                        <div>
-                            <div class="mb-1.5 flex items-center justify-between gap-3">
-                                <span class="text-ink-muted text-sm">Income</span>
-                                <div class="flex items-center gap-2">
-                                    <span class="text-success font-mono text-sm font-semibold tabular-nums">{{ displayAmount(thisMonth.income) }}</span>
-                                    <span
-                                        v-if="thisMonth.income_change !== null"
-                                        class="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-mono text-xs font-medium tabular-nums"
-                                        :class="thisMonth.income_change >= 0 ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'"
-                                    >
-                                        <TrendingUp v-if="thisMonth.income_change >= 0" :size="10" />
-                                        <TrendingDown v-else :size="10" />
-                                        {{ formatChange(thisMonth.income_change) }}
-                                    </span>
-                                </div>
-                            </div>
-                            <div class="bg-surface-2 h-1.5 overflow-hidden rounded-full">
-                                <div
-                                    class="bg-success h-full rounded-full transition-all duration-700"
-                                    :style="{ width: Math.min((thisMonth.income / Math.max(thisMonth.income + thisMonth.expense, 1)) * 100, 100) + '%' }"
-                                />
-                            </div>
-                        </div>
-
-                        <!-- Expense -->
-                        <div>
-                            <div class="mb-1.5 flex items-center justify-between gap-3">
-                                <span class="text-ink-muted text-sm">Expense</span>
-                                <div class="flex items-center gap-2">
-                                    <span class="text-danger font-mono text-sm font-semibold tabular-nums">{{ displayAmount(thisMonth.expense) }}</span>
-                                    <span
-                                        v-if="thisMonth.expense_change !== null"
-                                        class="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-mono text-xs font-medium tabular-nums"
-                                        :class="thisMonth.expense_change <= 0 ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'"
-                                    >
-                                        <TrendingDown v-if="thisMonth.expense_change <= 0" :size="10" />
-                                        <TrendingUp v-else :size="10" />
-                                        {{ formatChange(thisMonth.expense_change) }}
-                                    </span>
-                                </div>
-                            </div>
-                            <div class="bg-surface-2 h-1.5 overflow-hidden rounded-full">
-                                <div
-                                    class="bg-danger h-full rounded-full transition-all duration-700"
-                                    :style="{ width: Math.min((thisMonth.expense / Math.max(thisMonth.income + thisMonth.expense, 1)) * 100, 100) + '%' }"
-                                />
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="border-border mt-3 border-t pt-2">
-                        <div class="flex items-center justify-between">
-                            <span class="text-ink-muted text-xs">Net</span>
-                            <span
-                                class="font-mono text-sm font-bold tabular-nums"
-                                :class="(thisMonth.income - thisMonth.expense) >= 0 ? 'text-success' : 'text-danger'"
-                            >
-                                {{ displayAmount(thisMonth.income - thisMonth.expense) }}
+            <!-- Recent notes -->
+            <section class="bg-card rounded-lg p-2 md:col-span-2" aria-label="Recent notes">
+                <div class="flex items-center justify-between px-4 pb-2 pt-4">
+                    <h2 class="section-title">Recent notes</h2>
+                    <Link :href="notesRoute.index().url" class="text-ink-muted hover:text-ink inline-flex items-center gap-1 text-[13px]">Notebook <ArrowRight :size="14" class="fz-nudge" /></Link>
+                </div>
+                <ul v-if="recentNotes.length">
+                    <li v-for="n in recentNotes" :key="n.id">
+                        <Link :href="notesRoute.show(n.id).url" class="hover:bg-control flex flex-col gap-1 rounded-md px-4 py-3 transition-colors">
+                            <span class="flex items-baseline gap-3">
+                                <Pin v-if="n.is_pinned" :size="13" class="text-accent-text shrink-0 self-center" aria-label="Pinned" />
+                                <span class="min-w-0 flex-1 truncate text-[15px] font-medium">{{ n.name }}</span>
+                                <span class="text-ink-muted shrink-0 font-mono text-[11px]">{{ ago(n.updated_at) }}</span>
                             </span>
-                        </div>
-                    </div>
-                </div>
-            </BentoCell>
+                            <span v-if="excerpt(n.description, 90)" class="text-ink-muted truncate text-[13px]">{{ excerpt(n.description, 90) }}</span>
+                            <span v-if="n.tags.length" class="text-ink-muted flex gap-3 text-[12px]">
+                                <span v-for="t in n.tags.slice(0, 3)" :key="t.id" class="inline-flex items-center gap-1.5"><span class="size-1.5 rounded-pill" :style="{ background: resolveTagColor(t.color) }" />{{ t.name }}</span>
+                            </span>
+                        </Link>
+                    </li>
+                </ul>
+                <p v-else class="text-ink-muted px-4 pb-6 text-sm">No notes yet. Write one above.</p>
+            </section>
 
-            <!-- NOTES ACTIVITY: 7-day bar chart (col-span-2) -->
-            <BentoCell class="md:col-span-2 lg:col-span-2 p-5">
-                <div class="mb-4 flex items-center justify-between">
-                    <span class="text-ink font-display text-xs italic">Notes Activity</span>
-                    <span class="text-ink-muted text-xs">Last 7 days</span>
+            <!-- Money this month -->
+            <section class="bg-tile-void text-ink-on-dark flex flex-col gap-5 rounded-lg p-6 md:col-span-2" aria-label="Money this month">
+                <div class="flex items-center justify-between">
+                    <h2 class="section-title">This month</h2>
+                    <div class="flex items-center gap-1">
+                        <IconButton :icon="showAmounts ? EyeOff : Eye" :label="showAmounts ? 'Hide amounts' : 'Show amounts'" size="sm" class="!text-ink-on-dark-muted hover:!bg-tile-deep" @click="toggleAmounts" />
+                        <Link :href="financeRoute.index().url" class="text-ink-on-dark-muted hover:text-ink-on-dark inline-flex items-center gap-1 text-[13px]">Ledger <ArrowRight :size="14" class="fz-nudge" /></Link>
+                    </div>
                 </div>
+                <p class="font-mono text-[36px] leading-none tabular-nums" :class="monthNet < 0 ? 'text-negative' : ''">{{ money(monthNet, monthNet < 0 ? '−' : '+') }}</p>
+                <div class="flex h-3 gap-1 overflow-hidden rounded-pill bg-[color-mix(in_oklab,var(--ink-on-dark)_10%,transparent)] p-0.5" aria-hidden="true">
+                    <span v-if="thisMonth.income" class="bg-live rounded-pill" :style="{ width: `${share(thisMonth.income)}%` }" />
+                    <span v-if="thisMonth.expense" class="bg-negative rounded-pill" :style="{ width: `${share(thisMonth.expense)}%` }" />
+                </div>
+                <dl class="grid grid-cols-2 gap-3 text-[13px]">
+                    <div>
+                        <dt class="text-ink-on-dark-muted inline-flex items-center gap-1"><ArrowUpRight :size="14" class="text-live" /> In</dt>
+                        <dd class="mt-1 font-mono text-[17px] tabular-nums">{{ money(thisMonth.income) }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-ink-on-dark-muted inline-flex items-center gap-1"><ArrowDownRight :size="14" class="text-negative" /> Out</dt>
+                        <dd class="mt-1 font-mono text-[17px] tabular-nums">{{ money(thisMonth.expense) }}</dd>
+                    </div>
+                </dl>
+                <ul v-if="recentTransactions.length" class="-mx-2 mt-auto flex flex-col">
+                    <li v-for="t in recentTransactions" :key="t.id">
+                        <Link :href="financeRoute.index({ query: { edit: t.id } }).url" class="hover:bg-tile-deep flex items-center gap-3 rounded-sm px-2 py-2 text-[13px] transition-colors">
+                            <ArrowUpRight v-if="t.type === 'income'" :size="14" class="text-live shrink-0" />
+                            <ArrowDownRight v-else :size="14" class="text-negative shrink-0" />
+                            <span class="min-w-0 flex-1 truncate">{{ t.description || (t.type === 'income' ? 'Money in' : 'Money out') }}</span>
+                            <span class="font-mono tabular-nums">{{ money(t.amount, t.type === 'income' ? '+' : '−') }}</span>
+                        </Link>
+                    </li>
+                </ul>
+            </section>
 
-                <div class="flex h-32 items-end justify-between gap-1.5">
-                    <div
-                        v-for="(count, index) in (notesData?.chart ?? [0,0,0,0,0,0,0])"
-                        :key="index"
-                        class="group flex flex-1 flex-col items-center gap-1"
-                    >
-                        <div class="bg-surface-2 relative w-full overflow-hidden rounded-t-sm" style="height: 100px">
-                            <div
-                                class="bg-primary absolute bottom-0 w-full rounded-t-sm transition-all duration-500 group-hover:bg-primary-hover"
-                                :style="{ height: (count / chartMax) * 100 + '%' }"
-                            />
-                        </div>
-                        <span class="text-ink-muted text-[10px]">{{ chartLabels[index] }}</span>
-                    </div>
-                </div>
-            </BentoCell>
-
-            <!-- NOTES BREAKDOWN (col-span-2): stat chips + New Note -->
-            <BentoCell class="md:col-span-2 lg:col-span-2 p-5">
-                <div class="mb-3 flex items-center justify-between">
-                    <span class="text-ink font-display text-xs italic">Notes</span>
-                    <Link
-                        :href="notesRoute.index().url"
-                        class="text-primary hover:text-primary-hover flex items-center gap-1 text-xs font-medium transition-colors"
-                    >
-                        View all
-                        <ArrowUpRight :size="12" />
-                    </Link>
-                </div>
-
-                <div class="grid grid-cols-2 gap-2">
-                    <div class="bg-surface-2 rounded-md p-2.5">
-                        <p class="text-ink-muted text-[10px] italic">Total</p>
-                        <p class="text-ink font-mono text-xl font-medium tabular-nums">{{ notesData?.total ?? 0 }}</p>
-                    </div>
-                    <div class="bg-surface-2 rounded-md p-2.5">
-                        <div class="text-ink-muted mb-0.5 flex items-center gap-1 text-[10px] italic">
-                            <Star :size="9" class="text-channel-points" />
-                            Favorites
-                        </div>
-                        <p class="text-channel-points font-mono text-xl font-medium tabular-nums">{{ notesData?.favorite ?? 0 }}</p>
-                    </div>
-                    <div class="bg-surface-2 rounded-md p-2.5">
-                        <div class="text-ink-muted mb-0.5 flex items-center gap-1 text-[10px] italic">
-                            <Globe :size="9" class="text-primary" />
-                            Public
-                        </div>
-                        <p class="text-ink font-mono text-xl font-medium tabular-nums">{{ notesData?.public ?? 0 }}</p>
-                    </div>
-                    <div class="bg-surface-2 rounded-md p-2.5">
-                        <div class="text-ink-muted mb-0.5 flex items-center gap-1 text-[10px] italic">
-                            <Trash2 :size="9" class="text-ink-subdued" />
-                            Trashed
-                        </div>
-                        <p class="text-ink font-mono text-xl font-medium tabular-nums">{{ notesData?.deleted ?? 0 }}</p>
-                    </div>
-                </div>
-
-                <Link
-                    :href="notesRoute.create().url"
-                    class="bg-primary hover:bg-primary-hover mt-3 flex w-full items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium text-on-primary transition-colors"
-                >
-                    <Plus :size="15" />
-                    New Note
-                </Link>
-            </BentoCell>
-
-            <!-- STORAGE (col-span-1) -->
-            <BentoCell v-if="storage" class="p-5">
-                <div class="mb-3 flex items-center gap-2">
-                    <HardDrive :size="14" class="text-primary" />
-                    <span class="text-ink font-display text-xs italic">Storage</span>
-                </div>
-                <div class="space-y-2">
-                    <div class="flex items-baseline justify-between">
-                        <span class="text-ink-muted text-xs">Files</span>
-                        <span class="text-ink font-mono text-lg font-bold tabular-nums">{{ storage.files }}</span>
-                    </div>
-                    <div class="flex items-baseline justify-between">
-                        <span class="text-ink-muted text-xs">Used</span>
-                        <span class="text-ink font-mono text-lg font-bold tabular-nums">{{ formatBytes(storage.bytes) }}</span>
-                    </div>
-                </div>
-            </BentoCell>
-
-            <!-- API KEYS (col-span-1) -->
-            <BentoCell v-if="apiKeys" class="p-5">
-                <div class="mb-3 flex items-center gap-2">
-                    <Key :size="14" class="text-primary" />
-                    <span class="text-ink font-display text-xs italic">API Keys</span>
-                </div>
-                <div class="space-y-2">
-                    <div class="flex items-baseline justify-between">
-                        <span class="text-ink-muted text-xs">Active</span>
-                        <span class="text-success font-mono text-lg font-bold tabular-nums">{{ apiKeys.active }}</span>
-                    </div>
-                    <div class="flex items-baseline justify-between">
-                        <span class="text-ink-muted text-xs">Revoked</span>
-                        <span class="text-danger font-mono text-lg font-bold tabular-nums">{{ apiKeys.revoked }}</span>
-                    </div>
-                </div>
-            </BentoCell>
-
-            <!-- QUICK LINKS (admin, full-width row; interactive → tv-card) -->
-            <div v-if="externalLinks.length > 0" class="md:col-span-2 lg:col-span-4">
-                <div class="mb-2 flex items-center gap-2">
-                    <Settings :size="14" class="text-primary" />
-                    <span class="text-ink font-display text-xs italic">Quick Links</span>
-                </div>
-                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                    <a
-                        v-for="link in externalLinks"
-                        :key="link.title"
-                        :href="link.href"
-                        target="_blank"
-                        class="tv-card border-border bg-surface-1 hover:bg-surface-2 group flex items-center gap-3 rounded-lg border p-3 transition-all"
-                    >
-                        <div class="bg-primary/10 group-hover:bg-primary/20 flex h-9 w-9 shrink-0 items-center justify-center rounded-md transition-colors">
-                            <component :is="link.icon" :size="16" class="text-primary" />
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <p class="text-ink truncate text-sm font-semibold">{{ link.title }}</p>
-                            <p class="text-ink-muted truncate text-xs">{{ link.description }}</p>
-                        </div>
-                        <ArrowUpRight :size="14" class="text-ink-muted group-hover:text-primary shrink-0 transition-colors" />
-                    </a>
+            <!-- System -->
+            <Link :href="notesRoute.index().url" class="bg-card hover:bg-control flex flex-col gap-3 rounded-lg p-6 transition-colors">
+                <BookOpen :size="20" class="text-accent-text" aria-hidden="true" />
+                <p class="font-mono text-[28px] leading-none tabular-nums">{{ notesData.total }}</p>
+                <p class="text-ink-muted text-[13px]">notes · {{ notesData.public }} public · {{ notesData.favorite }} favorite</p>
+            </Link>
+            <Link :href="tempUploadRoute.index().url" class="bg-card hover:bg-control flex flex-col gap-3 rounded-lg p-6 transition-colors">
+                <HardDrive :size="20" class="text-accent-text" aria-hidden="true" />
+                <p class="font-mono text-[28px] leading-none tabular-nums">{{ bytes(storage.bytes) }}</p>
+                <p class="text-ink-muted text-[13px]">in {{ storage.files }} files</p>
+            </Link>
+            <Link :href="apiKeysRoute.index().url" class="bg-card hover:bg-control flex flex-col gap-3 rounded-lg p-6 transition-colors">
+                <Key :size="20" class="text-accent-text" aria-hidden="true" />
+                <p class="font-mono text-[28px] leading-none tabular-nums">{{ apiKeys.active }}</p>
+                <p class="text-ink-muted text-[13px]">active API keys{{ apiKeys.revoked ? ` · ${apiKeys.revoked} revoked` : '' }}</p>
+            </Link>
+            <div class="bg-tile-lime text-ink-on-bright flex flex-col justify-between gap-4 rounded-lg p-6">
+                <p class="section-title">Shortcuts</p>
+                <div class="flex flex-wrap gap-2">
+                    <a href="/excalidraw/new" class="bg-ink-on-bright text-tile-lime inline-flex h-9 items-center gap-1.5 rounded-pill px-3.5 text-[13px] font-medium"><Plus :size="15" /> Drawing</a>
+                    <template v-if="user?.is_admin">
+                        <a v-for="l in adminLinks" :key="l.href" :href="l.href" class="inline-flex h-9 items-center gap-1.5 rounded-pill bg-[color-mix(in_oklab,var(--ink-on-bright)_12%,transparent)] px-3.5 text-[13px] font-medium">
+                            <component :is="l.icon" :size="15" /> {{ l.title }}
+                        </a>
+                    </template>
                 </div>
             </div>
-
         </div>
     </FluidAppLayout>
 </template>
