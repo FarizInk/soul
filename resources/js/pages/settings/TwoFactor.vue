@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
-import { ShieldBan, ShieldCheck } from 'lucide-vue-next';
+import { ShieldBan, ShieldCheck } from '@lucide/vue';
 import { onUnmounted, ref } from 'vue';
 import TwoFactorRecoveryCodes from '@/components/TwoFactorRecoveryCodes.vue';
 import TwoFactorSetupModal from '@/components/TwoFactorSetupModal.vue';
@@ -47,8 +47,6 @@ onUnmounted(() => {
 <template>
     <FluidAppLayout :breadcrumbs="breadcrumbs">
         <Head title="Two-Factor Authentication" />
-
-        <h1 class="sr-only">Two-Factor Authentication Settings</h1>
 
         <SettingsLayout>
             <Card>

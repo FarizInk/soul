@@ -23,7 +23,7 @@ defineProps<{
 
         <div
             v-if="status"
-            class="mb-4 rounded-xl border border-primary/30 bg-primary/10 p-4 text-center text-sm font-medium text-primary"
+            class="bg-sunken text-accent-text mb-6 rounded-md p-4 text-center text-sm font-medium" role="status"
         >
             {{ status }}
         </div>
@@ -35,7 +35,7 @@ defineProps<{
         >
             <div class="grid gap-6">
                 <div class="grid gap-2">
-                    <Label for="email" class="text-primary-foreground">Email address</Label>
+                    <Label for="email">Email address</Label>
                     <Input
                         id="email"
                         type="email"
@@ -50,7 +50,7 @@ defineProps<{
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="password" class="text-primary-foreground">Password</Label>
+                    <Label for="password">Password</Label>
                     <Input
                         id="password"
                         type="password"

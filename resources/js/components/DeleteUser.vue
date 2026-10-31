@@ -37,9 +37,9 @@ const passwordInput = useTemplateRef('passwordInput');
         </CardHeader>
         <CardContent>
             <div
-                class="space-y-4 rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-500/20 dark:bg-red-950/30"
+                class="space-y-4 rounded-md bg-[color-mix(in_oklab,var(--negative)_12%,var(--bg-card))] p-5"
             >
-                <div class="relative space-y-0.5 text-red-700 dark:text-red-400">
+                <div class="relative space-y-0.5 text-negative">
                     <p class="font-medium">Warning</p>
                     <p class="text-sm">
                         Please proceed with caution, this cannot be undone.

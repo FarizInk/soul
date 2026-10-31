@@ -2,26 +2,17 @@ import { wayfinder } from '@laravel/vite-plugin-wayfinder';
 import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
 import laravel from 'laravel-vite-plugin';
-import { defineConfig, type Plugin } from 'vite';
-import { transformWithEsbuild } from 'vite';
-
-// Custom plugin to handle React TSX files alongside Vue
-function reactTsxCli(): Plugin {
-    return {
-        name: 'react-tsx',
-        async transform(code, id) {
-            if (!id.match(/\.tsx$/)) return null;
-            const result = await transformWithEsbuild(code, id, {
-                loader: 'tsx',
-                jsx: 'automatic',
-                jsxImportSource: 'react',
-            });
-            return { code: result.code, map: result.map };
-        },
-    };
-}
+import { defineConfig } from 'vite';
 
 export default defineConfig({
+    // Vite 8 transforms .tsx natively via Oxc. React TSX (Excalidraw) lives
+    // alongside Vue, so pin the JSX runtime to React's automatic runtime.
+    oxc: {
+        jsx: {
+            runtime: 'automatic',
+            importSource: 'react',
+        },
+    },
     optimizeDeps: {
         include: ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime'],
     },
@@ -34,7 +25,6 @@ export default defineConfig({
             buildDirectory: 'build',
         }),
         tailwindcss(),
-        reactTsxCli(),
         wayfinder({
             formVariants: true,
             command: "./mayo artisan wayfinder:generate --with-form",
@@ -68,10 +58,10 @@ export default defineConfig({
         // proxy_buffer_size (4k) → 502 "upstream sent too big header".
         // Consolidating them cuts preload count and request waterfall
         // while keeping shared-chunk caching benefits.
-        rollupOptions: {
+        rolldownOptions: {
             output: {
                 manualChunks(id) {
-                    if (id.includes('node_modules/lucide-vue-next')) {
+                    if (id.includes('node_modules/@lucide/vue')) {
                         return 'lucide';
                     }
                     if (id.includes('node_modules/reka-ui')) {

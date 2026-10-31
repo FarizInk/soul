@@ -92,6 +92,14 @@ class DashboardController extends Controller
                 'files' => $storageFiles,
                 'bytes' => $storageBytes,
             ],
+            'recentNotes' => Note::with('tags:id,name,color')
+                ->latest('updated_at')
+                ->limit(5)
+                ->get(['id', 'name', 'description', 'is_pinned', 'is_public', 'updated_at']),
+            'recentTransactions' => Transaction::latest('transaction_date')
+                ->latest('created_at')
+                ->limit(5)
+                ->get(['id', 'type', 'amount', 'description', 'transaction_date']),
             'apiKeys' => [
                 'active' => $apiKeysActive,
                 'revoked' => $apiKeysRevoked,

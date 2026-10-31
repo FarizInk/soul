@@ -27,7 +27,7 @@ class AuthOrApiKey
         // Try Sanctum token first
         $accessToken = PersonalAccessToken::findToken($token);
         if ($accessToken) {
-            $user = $accessToken->tokenable;
+            $user = $accessToken->tokenable->withAccessToken($accessToken);
             $accessToken->forceFill(['last_used_at' => now()])->save();
 
             auth()->login($user);

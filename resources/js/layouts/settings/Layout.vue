@@ -1,76 +1,44 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import Heading from '@/components/Heading.vue';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
+import { KeyRound, Palette, ShieldCheck, UserRound } from '@lucide/vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { toUrl } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit as editProfile } from '@/routes/profile';
 import { show } from '@/routes/two-factor';
 import { edit as editPassword } from '@/routes/user-password';
-import { type NavItem } from '@/types';
 
-const sidebarNavItems: NavItem[] = [
-    {
-        title: 'Profile',
-        href: editProfile(),
-    },
-    {
-        title: 'Password',
-        href: editPassword(),
-    },
-    {
-        title: 'Two-Factor Auth',
-        href: show(),
-    },
-    {
-        title: 'Appearance',
-        href: editAppearance(),
-    },
+const tabs = [
+    { title: 'Profile', href: editProfile(), icon: UserRound },
+    { title: 'Password', href: editPassword(), icon: KeyRound },
+    { title: 'Two-factor', href: show(), icon: ShieldCheck },
+    { title: 'Appearance', href: editAppearance(), icon: Palette },
 ];
-
 const { isCurrentUrl } = useCurrentUrl();
 </script>
 
 <template>
-    <div class="px-4 py-6">
-        <Heading
-            title="Settings"
-            description="Manage your profile and account settings"
-        />
+    <div class="mx-auto max-w-[760px]">
+        <h1 class="text-display">Settings</h1>
+        <p class="text-ink-muted mt-2 text-[15px]">Your account, sign-in security and how Soul looks on this device.</p>
 
-        <div class="flex flex-col lg:flex-row lg:space-x-12">
-            <aside class="w-full max-w-xl lg:w-48">
-                <nav
-                    class="flex flex-col space-y-1 space-x-0"
-                    aria-label="Settings"
-                >
-                    <Button
-                        v-for="item in sidebarNavItems"
-                        :key="toUrl(item.href)"
-                        variant="ghost"
-                        :class="[
-                            'w-full justify-start',
-                            { 'bg-muted': isCurrentUrl(item.href) },
-                        ]"
-                        as-child
-                    >
-                        <Link :href="item.href">
-                            <component :is="item.icon" class="h-4 w-4" />
-                            {{ item.title }}
-                        </Link>
-                    </Button>
-                </nav>
-            </aside>
+        <nav class="-mx-1 mt-8 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]" aria-label="Settings">
+            <Link
+                v-for="tab in tabs"
+                :key="toUrl(tab.href)"
+                :href="tab.href"
+                class="inline-flex h-10 shrink-0 items-center gap-2 rounded-pill px-4 text-sm font-medium transition-colors"
+                :class="isCurrentUrl(tab.href) ? 'bg-ink text-card' : 'bg-control text-ink-muted hover:text-ink'"
+                :aria-current="isCurrentUrl(tab.href) ? 'page' : undefined"
+                preserve-scroll
+            >
+                <component :is="tab.icon" :size="16" aria-hidden="true" />
+                {{ tab.title }}
+            </Link>
+        </nav>
 
-            <Separator class="my-6 lg:hidden" />
-
-            <div class="flex-1 md:max-w-2xl">
-                <section class="max-w-xl space-y-8">
-                    <slot />
-                </section>
-            </div>
+        <div class="mt-6 flex flex-col gap-4">
+            <slot />
         </div>
     </div>
 </template>

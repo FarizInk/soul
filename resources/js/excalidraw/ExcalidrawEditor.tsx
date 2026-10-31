@@ -1,11 +1,10 @@
-import React from 'react';
-import LucideIcon from './LucideIcon';
 import '@excalidraw/excalidraw/index.css';
-import { Excalidraw, MainMenu } from '@excalidraw/excalidraw';
+import { Excalidraw, MainMenu, exportToBlob } from '@excalidraw/excalidraw';
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
-import { exportToBlob } from '@excalidraw/utils';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { apiFetch } from './api';
+import LucideIcon from './LucideIcon';
+import { applyTheme } from './theme';
 import './excalidraw-app.css';
 
 type Props = {
@@ -20,7 +19,7 @@ type Props = {
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
-export default function ExcalidrawEditor({ initialDrawing, drawingId }: Props) {
+export default function ExcalidrawEditor({ initialDrawing }: Props) {
     const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
     const [title, setTitle] = useState(initialDrawing?.title || 'Untitled Drawing');
     const [currentDrawingId, setCurrentDrawingId] = useState<string | null>(
@@ -34,8 +33,7 @@ export default function ExcalidrawEditor({ initialDrawing, drawingId }: Props) {
     const toggleTheme = useCallback(() => {
         const next = !isDark;
         setIsDark(next);
-        document.documentElement.classList.toggle('dark', next);
-        localStorage.setItem('theme', next ? 'dark' : 'light');
+        applyTheme(next);
     }, [isDark]);
 
     const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -98,11 +96,9 @@ export default function ExcalidrawEditor({ initialDrawing, drawingId }: Props) {
                         exportWithDarkMode: false,
                     },
                     files: (excalidrawAPI.current as any).getFiles?.() || null,
-                    opts: {
-                        mimeType: 'image/png',
-                        quality: 0.7,
-                        maxWidthOrHeight: 400,
-                    },
+                    mimeType: 'image/png',
+                    quality: 0.7,
+                    maxWidthOrHeight: 400,
                 });
                 if (blob) {
                     thumbnail = await new Promise<string>((resolve) => {
@@ -144,7 +140,7 @@ export default function ExcalidrawEditor({ initialDrawing, drawingId }: Props) {
 
             setSaveStatus('saved');
             setTimeout(() => setSaveStatus('idle'), 2000);
-        } catch (err) {
+        } catch {
             setSaveStatus('error');
             setTimeout(() => setSaveStatus('idle'), 3000);
         }

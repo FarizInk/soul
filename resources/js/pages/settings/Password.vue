@@ -30,8 +30,6 @@ const breadcrumbItems: BreadcrumbItem[] = [
     <FluidAppLayout :breadcrumbs="breadcrumbItems">
         <Head title="Password settings" />
 
-        <h1 class="sr-only">Password Settings</h1>
-
         <SettingsLayout>
             <Card>
                 <CardHeader>

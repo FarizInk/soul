@@ -14,8 +14,8 @@ class DeleteTag
         // Detach from notes
         $tag->notes()->detach();
 
-        // Detach from events
-        $tag->events()->detach();
+        // Clean up relations left over from the removed Events feature
+        $tag->taggableRelations()->where('related_type', 'event')->delete();
 
         // Delete the tag
         $tag->delete();

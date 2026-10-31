@@ -1,20 +1,22 @@
 import {
-    LayoutGrid,
     BookOpen,
-    Wallet,
-    Folder,
-    Key,
     Database,
+    Hash,
+    Key,
+    LayoutGrid,
     Music,
+    PenTool,
+    Plus,
     Sparkles,
     Upload,
     User,
-    Plus,
-} from 'lucide-vue-next';
+    Wallet,
+} from '@lucide/vue';
 import type { Component } from 'vue';
 import { dashboard, spotify } from '@/routes';
 import apiKeys from '@/routes/api-keys';
 import backups from '@/routes/backups';
+import excalidraw from '@/routes/excalidraw';
 import finance from '@/routes/finance';
 import notes from '@/routes/notes';
 import profile from '@/routes/profile';
@@ -27,64 +29,84 @@ export interface NavItem {
     title: string;
     href: string;
     icon: Component;
+    /** Not an Inertia page (Blade/React) — open with a full page load. */
+    external?: boolean;
 }
 
 export interface NavGroup {
-    id: 'chapters' | 'tools' | 'new';
+    id: 'workspace' | 'tools' | 'system' | 'new';
     label: string;
     items: NavItem[];
 }
 
-/** Single source of truth for navigation. Consumed by the sidebar rail,
- *  the mobile drawer, the mobile bottom nav, and the command palette —
- *  so nav is defined exactly once and never drifts between surfaces. */
+/** Single source of truth for navigation: the dock, the mobile menu and the
+ *  command palette all read from here. */
 export const navGroups: NavGroup[] = [
     {
-        id: 'chapters',
-        label: 'Chapters',
+        id: 'workspace',
+        label: 'Workspace',
         items: [
             { id: 'dashboard', title: 'Dashboard', href: dashboard().url, icon: LayoutGrid },
             { id: 'notes', title: 'Notes', href: notes.index().url, icon: BookOpen },
-            { id: 'tags', title: 'Tags', href: tags.index().url, icon: Folder },
+            { id: 'drawings', title: 'Drawings', href: excalidraw.index().url, icon: PenTool, external: true },
             { id: 'finance', title: 'Finance', href: finance.index().url, icon: Wallet },
-            { id: 'api-keys', title: 'API Keys', href: apiKeys.index().url, icon: Key },
+            { id: 'tags', title: 'Tags', href: tags.index().url, icon: Hash },
         ],
     },
     {
         id: 'tools',
         label: 'Tools',
         items: [
-            { id: 'backups', title: 'Backups', href: backups.index().url, icon: Database },
-            { id: 'spotify', title: 'Spotify', href: spotify().url, icon: Music },
-            { id: 'summarizer', title: 'Summarize Link', href: summarizer.index().url, icon: Sparkles },
+            { id: 'summarizer', title: 'Summarizer', href: summarizer.index().url, icon: Sparkles },
             { id: 'temp-upload', title: 'Temp Upload', href: tempUpload.index().url, icon: Upload },
+            { id: 'spotify', title: 'Spotify', href: spotify().url, icon: Music },
+        ],
+    },
+    {
+        id: 'system',
+        label: 'System',
+        items: [
+            { id: 'backups', title: 'Backups', href: backups.index().url, icon: Database },
+            { id: 'api-keys', title: 'API Keys', href: apiKeys.index().url, icon: Key },
         ],
     },
     {
         id: 'new',
         label: 'New',
         items: [
-            { id: 'new-note', title: 'New Note', href: notes.create().url, icon: Plus },
-            { id: 'new-tag', title: 'New Tag', href: tags.create().url, icon: Plus },
-            { id: 'new-tx', title: 'Add Transaction', href: finance.create().url, icon: Plus },
+            { id: 'new-note', title: 'New note', href: notes.index({ query: { compose: 1 } }).url, icon: Plus },
+            { id: 'new-tx', title: 'New transaction', href: finance.create().url, icon: Plus },
+            { id: 'new-tag', title: 'New tag', href: tags.index({ query: { new: 1 } }).url, icon: Plus },
+            { id: 'new-drawing', title: 'New drawing', href: excalidraw.new().url, icon: Plus, external: true },
         ],
     },
 ];
 
-/** Mobile bottom nav: first four chapters + a "More" affordance (handled by
- *  the consumer, which opens the full drawer). */
-export const mobilePrimary = navGroups[0].items.slice(0, 4);
+/** Groups shown as destinations (everything except "New"). */
+export const destinationGroups = navGroups.filter((g) => g.id !== 'new');
+
+/** Mobile dock: the four most used destinations. */
+export const mobilePrimary = ['dashboard', 'notes', 'finance', 'tags'].map(
+    (id) => destinationGroups.flatMap((g) => g.items).find((i) => i.id === id)!,
+);
+
+export const newItems = navGroups.find((g) => g.id === 'new')!.items;
 
 /** Command palette: flattened, tagged with the group label for sectioning. */
 export const paletteItems = navGroups.flatMap((g) =>
-    g.items.map((i) => ({ id: i.id, label: i.title, group: g.label, icon: i.icon, href: i.href })),
+    g.items.map((i) => ({ id: i.id, label: i.title, group: g.label, icon: i.icon, href: i.href, external: i.external })),
 );
 
-/** Settings link — separate (lives in the sidebar reader footer + palette),
- *  not part of the chapter/tool grouping. */
 export const settingsItem: NavItem = {
     id: 'settings',
     title: 'Settings',
     href: profile.edit().url,
     icon: User,
 };
+
+/** True when `url` is inside the nav item's section (e.g. /notes/abc → notes). */
+export function isActive(item: NavItem, url: string): boolean {
+    const path = url.split('?')[0];
+    const target = new URL(item.href, 'http://soul.local').pathname;
+    return path === target || path.startsWith(`${target}/`);
+}

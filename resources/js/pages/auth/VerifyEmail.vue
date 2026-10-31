@@ -40,7 +40,7 @@ defineProps<{
             <TextLink
                 :href="logout()"
                 as="button"
-                class="mx-auto block text-sm text-muted-foreground hover:text-primary-foreground"
+                class="mx-auto block text-sm text-muted-foreground hover:text-ink"
             >
                 Log out
             </TextLink>

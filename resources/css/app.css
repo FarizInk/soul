@@ -1,249 +1,18 @@
 @import 'tailwindcss';
-
 @import 'tw-animate-css';
+
+/* Fariz DS (copied from fariz.dev) — the source of truth for color, type, radius, motion. */
+@import './fariz-tokens.css';
+@import './fariz-components.css' layer(components);
+@import './fariz-base.css';
+@import './transitions.css';
+@import './soul-components.css' layer(components);
+
+/* TEMPORARY legacy aliases for pages not yet migrated to ds/ — removed in phase 7. */
+@import './bridge.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
-
-/* Dark-first: the app is dark-native. We keep the `dark` custom-variant defined
-   so legacy `dark:` utilities in shadcn components remain valid (they become
-   no-ops, since :root already holds the dark tokens). No `.dark` class is ever
-   applied to <html>. */
-@custom-variant dark (&:is(.dark *));
-
-@theme inline {
-    --font-sans:
-        'Inter Variable', 'Inter', -apple-system, system-ui, Segoe UI, Helvetica,
-        Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-display:
-        'Fraunces Variable', 'Fraunces', 'Inter Variable', 'Inter',
-        -apple-system, system-ui, serif;
-    --font-mono:
-        'JetBrains Mono Variable', 'JetBrains Mono', SFMono-Regular, Menlo,
-        Monaco, Consolas, monospace;
-
-    /* Radius scale (Stripi): xs 4 / sm 6 / md 8 / lg 12 / xl 16 / pill 9999 */
-    --radius-xs: 4px;
-    --radius-sm: 6px;
-    --radius-md: 8px;
-    --radius-lg: 12px;
-    --radius-xl: 16px;
-    --radius: 12px;
-    --radius-pill: 9999px;
-
-    --color-background: var(--background);
-    --color-foreground: var(--foreground);
-
-    --color-card: var(--card);
-    --color-card-foreground: var(--card-foreground);
-
-    --color-popover: var(--popover);
-    --color-popover-foreground: var(--popover-foreground);
-
-    /* surface aliases — bg-surface-1/2/3 used across components.
-       On light, surface-1 = card (white), surface-2/3 = muted (cool off-white hover fill). */
-    --color-surface-1: var(--card);
-    --color-surface-2: var(--muted);
-    --color-surface-3: var(--muted);
-    --color-canvas: var(--background);
-    --color-canvas-soft: var(--canvas-soft);
-    --color-canvas-cream: var(--canvas-cream);
-
-    /* ink aliases — text-ink / text-ink-muted / text-ink-subdued (used in ~22 files) */
-    --color-ink: var(--foreground);
-    --color-ink-muted: var(--muted-foreground);
-    --color-ink-subdued: var(--subdued);
-    --color-ink-secondary: var(--ink-secondary);
-
-    --color-primary: var(--primary);
-    --color-primary-foreground: var(--primary-foreground);
-    --color-primary-hover: var(--primary-hover);
-    --color-primary-pressed: var(--primary-pressed);
-    --color-primary-deep: var(--primary-deep);
-    --color-primary-soft: var(--primary-soft);
-    --color-primary-subdued: var(--primary-subdued);
-    /* on-primary alias — text-on-primary is used across pages (white on indigo) */
-    --color-on-primary: var(--primary-foreground);
-
-    --color-secondary: var(--secondary);
-    --color-secondary-foreground: var(--secondary-foreground);
-
-    --color-muted: var(--muted);
-    --color-muted-foreground: var(--muted-foreground);
-    --color-subdued: var(--subdued);
-
-    --color-accent: var(--accent);
-    --color-accent-foreground: var(--accent-foreground);
-
-    --color-destructive: var(--destructive);
-    --color-destructive-foreground: var(--destructive-foreground);
-    /* legacy aliases — text-danger / bg-danger map to destructive */
-    --color-danger: var(--destructive);
-
-    --color-gold: var(--gold);
-    /* legacy alias — channel-points = gold (favorites, rewards) */
-    --color-channel-points: var(--gold);
-    --color-success: var(--success);
-    --color-warning: var(--warning);
-
-    /* gradient-mesh stops + dark navy chrome (DESIGN.md brand) */
-    --color-brand-dark-900: var(--brand-dark-900);
-    --color-ruby: var(--ruby);
-    --color-magenta: var(--magenta);
-    --color-lemon: var(--lemon);
-
-    --color-border: var(--border);
-    --color-input: var(--input);
-    --color-ring: var(--ring);
-
-    --color-chart-1: var(--chart-1);
-    --color-chart-2: var(--chart-2);
-    --color-chart-3: var(--chart-3);
-    --color-chart-4: var(--chart-4);
-    --color-chart-5: var(--chart-5);
-
-    --color-sidebar: var(--sidebar-background);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-ring: var(--sidebar-ring);
-}
-
-/* ============================================
-   Stripi light tokens — single layer (:root)
-   White canvas, deep-navy ink, indigo CTA, hairline cards. (DESIGN.md)
-   Light-only; no .dark class is applied. The `dark:` custom-variant stays
-   defined so legacy shadcn `dark:` utilities remain valid (no-ops).
-   ============================================ */
-:root {
-    /* Surfaces — fog cool, not cream, not Stripe-white */
-    --background: #e9eae8;          /* fog — page bg, cool overcast */
-    --foreground: #1b1d20;          /* ink — cool near-black, not navy */
-    --card: #f4f5f3;                /* paper — slightly lighter than fog */
-    --card-foreground: #1b1d20;
-    --popover: #f4f5f3;             /* paper — dropdowns/dialogs */
-    --popover-foreground: #1b1d20;
-    --secondary: #e1e2e0;           /* fog-deep — secondary fill */
-    --secondary-foreground: #1b1d20;
-    --muted: #e1e2e0;               /* hover fills */
-    --muted-foreground: #7a828a;    /* mute — caption / helper */
-    --subdued: #9aa0a6;             /* disabled / tertiary */
-    --ink-secondary: #3a3d41;
-
-    /* Interlude surfaces (kept aliases; re-tinted to fog family) */
-    --canvas-soft: #e1e2e0;
-    --canvas-cream: #e9eae8;
-
-    /* Brand action — frost (glacial blue), used sparingly */
-    --primary: #3e6b8c;             /* frost — CTA + links */
-    --primary-foreground: #f4f5f3;  /* paper on frost */
-    --primary-hover: #345f7d;       /* frost-deep */
-    --primary-pressed: #2a536c;     /* frost-press */
-    --primary-deep: #345f7d;
-    --primary-soft: #5a85a3;        /* chart/product accent */
-    --primary-subdued: #c4d2db;     /* soft tag background */
-
-    /* Accent mirrors primary (hover fills / toggles) */
-    --accent: #3e6b8c;
-    --accent-foreground: #f4f5f3;
-
-    /* Chrome (kept aliases; re-tinted to ink family, never buttons) */
-    --brand-dark-900: #1b1d20;      /* ink — featured / dashboard chrome */
-    --ruby: #b85c5c;                /* muted accent */
-    --magenta: #9a6b8c;
-    --lemon: #9b8b5e;
-
-    /* Semantic */
-    --destructive: #b8534a;         /* muted brick, not candy red */
-    --destructive-foreground: #f4f5f3;
-    --gold: #c9a44a;                /* muted brass — favorites */
-    --success: #5a8a6a;
-    --warning: #c9a44a;
-
-    /* Lines / focus */
-    --border: #d2d3d1;              /* hairline on fog */
-    --input: #9aa0a6;               /* hairline-input */
-    --ring: #3e6b8c;                /* frost focus */
-
-    /* Charts — fog-tinted, not candy */
-    --chart-1: #3e6b8c;
-    --chart-2: #b85c5c;
-    --chart-3: #5a8a6a;
-    --chart-4: #c9a44a;
-    --chart-5: #5a85a3;
-
-    /* Sidebar — paper, quiet */
-    --sidebar-background: #f4f5f3;
-    --sidebar-foreground: #1b1d20;
-    --sidebar-primary: #3e6b8c;
-    --sidebar-primary-foreground: #f4f5f3;
-    --sidebar-accent: #e1e2e0;
-    --sidebar-accent-foreground: #1b1d20;
-    --sidebar-border: #d2d3d1;
-    --sidebar-ring: #3e6b8c;
-    --sidebar: #f4f5f3;
-}
-
-/* ============================================
-   Dark theme — applied via `.dark` on <html>.
-   Overrides only the tokens that change; indigo brand + semantic colors stay.
-   Toggled by useTheme() composable + pre-paint script in app.blade.php.
-   ============================================ */
-.dark {
-    --background: #16181a;          /* fog after dusk */
-    --foreground: #e4e5e1;          /* ink (light on dark) */
-    --card: #1c1e20;                /* paper-dark */
-    --card-foreground: #e4e5e1;
-    --popover: #212326;             /* elevated */
-    --popover-foreground: #e4e5e1;
-    --secondary: #212326;
-    --secondary-foreground: #e4e5e1;
-    --muted: #232628;               /* hover fill */
-    --muted-foreground: #9aa0a0;
-    --subdued: #6e7474;
-    --ink-secondary: #c4c6c2;
-
-    --canvas-soft: #181a1c;
-    --canvas-cream: #1c1e20;
-
-    /* Frost lightened for dark visibility */
-    --primary: #6a93b0;
-    --primary-hover: #7ba3bf;
-    --primary-pressed: #5a85a3;
-
-    --accent: #6a93b0;
-    --accent-foreground: #1b1d20;
-
-    --destructive: #d97770;
-    --destructive-foreground: #1b1d20;
-    --gold: #d4b25c;
-    --success: #7aa884;
-    --warning: #d4b25c;
-
-    --border: #2c2e30;              /* dark hairline */
-    --input: #3a3d3f;
-    --ring: #6a93b0;
-
-    --chart-1: #6a93b0;
-    --chart-2: #d97770;
-    --chart-3: #7aa884;
-    --chart-4: #d4b25c;
-    --chart-5: #7ba3bf;
-
-    --sidebar-background: #131517;
-    --sidebar-foreground: #e4e5e1;
-    --sidebar-primary: #6a93b0;
-    --sidebar-primary-foreground: #1b1d20;
-    --sidebar-accent: #232628;
-    --sidebar-accent-foreground: #e4e5e1;
-    --sidebar-border: #2c2e30;
-    --sidebar-ring: #6a93b0;
-    --sidebar: #131517;
-}
 
 @layer base {
     *,
@@ -251,222 +20,34 @@
     ::before,
     ::backdrop,
     ::file-selector-button {
-        border-color: var(--color-border, currentColor);
+        border-color: var(--border);
+        outline-color: var(--focus-ring);
     }
 
-    button:not(:disabled),
-    [role='button']:not(:disabled) {
-        cursor: pointer;
-    }
-
-    button:disabled {
-        cursor: not-allowed;
-    }
-
-    * {
-        @apply border-border outline-ring/50;
+    html {
+        -webkit-font-smoothing: antialiased;
     }
 
     body {
-        @apply bg-background text-foreground;
+        background-color: var(--bg-canvas);
+        color: var(--ink);
         font-family: var(--font-sans);
-        line-height: 1.5;
-        font-feature-settings: 'ss01';
     }
 
-    /* Display tier: Fraunces serif. Characterful, used with restraint.
-       Light weight on large sizes; serif carries the page personality. */
-    h1, h2, h3 {
+    h1,
+    h2,
+    h3 {
         font-family: var(--font-display);
-        font-weight: 400;
-        letter-spacing: -0.015em;
-    }
-    h1, .text-4xl, .text-5xl, .text-6xl, .text-7xl {
-        font-weight: 350;
-        letter-spacing: -0.02em;
-    }
-    /* Fraunces optical sizing: large display gets softer, more contrasted forms */
-    h1, .text-5xl, .text-6xl, .text-7xl {
-        font-optical-sizing: auto;
+        font-weight: 600;
+        letter-spacing: -0.01em;
     }
 
     .tabular-nums {
-        font-variant-numeric: tabular-nums;
-        font-feature-settings: 'tnum' 1, 'ss01';
+        font-feature-settings: 'tnum';
     }
 
-    /* Sticky header (~h-14) overlaps anchor targets under document scroll.
-       Give in-page anchors room so they land below the bar. */
-    :target,
-    main [id] {
-        scroll-margin-top: 5rem;
+    :focus-visible {
+        outline: 2px solid var(--focus-ring);
+        outline-offset: 2px;
     }
-}
-
-/* ============================================
-   Animations
-   ============================================ */
-
-@keyframes float {
-    0%, 100% { transform: translate(0, 0) scale(1); }
-    25% { transform: translate(30px, -30px) scale(1.05); }
-    50% { transform: translate(-20px, 20px) scale(0.95); }
-    75% { transform: translate(-30px, -20px) scale(1.02); }
-}
-
-@keyframes fadeInUp {
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@keyframes statusPulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(62, 107, 140, 0.4); }
-    50% { box-shadow: 0 0 0 8px rgba(62, 107, 140, 0); }
-}
-
-@keyframes scaleIn {
-    from { opacity: 0; transform: scale(0.5); }
-    to { opacity: 1; transform: scale(1); }
-}
-
-.animate-fade-in {
-    opacity: 0;
-    transform: translateY(12px);
-    animation: fadeInUp 0.5s ease-out forwards;
-}
-
-.animate-fade-in[style*='--delay'] {
-    animation-delay: calc(var(--delay, 0s) * 1s);
-}
-
-.animate-status-pulse {
-    animation: statusPulse 2s ease-in-out infinite;
-}
-
-.scale-in {
-    animation: scaleIn 0.2s ease-out forwards;
-}
-
-/* ============================================
-   Text / background gradients (Purple)
-   ============================================ */
-
-.text-primary-gradient {
-    background: linear-gradient(to right, #5a85a3, #3e6b8c, #345f7d);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-}
-
-.bg-primary-gradient {
-    background: linear-gradient(to bottom right, #f4f5f3, #e1e2e0, #f4f5f3);
-}
-
-/* ============================================
-   Custom Scrollbar
-   ============================================ */
-
-.scrollbar-thin {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(27, 29, 32, 0.16) transparent;
-}
-
-.scrollbar-thin::-webkit-scrollbar {
-    width: 6px;
-}
-
-.scrollbar-thin::-webkit-scrollbar-thumb {
-    background: rgba(27, 29, 32, 0.16);
-    border-radius: 3px;
-}
-
-.scrollbar-thin::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-/* ============================================
-   Prose / Rich Text Content Styles (dark)
-   ============================================ */
-
-.prose {
-    line-height: 1.7;
-    color: var(--foreground);
-}
-
-.prose p { margin: 0 0 1em 0; line-height: 1.7; }
-.prose ul, .prose ol { margin: 0.75em 0; padding-left: 1.5em; }
-.prose ul { list-style-type: disc; }
-.prose ol { list-style-type: decimal; }
-.prose li { margin: 0.25em 0; }
-.prose li p { margin-bottom: 0; }
-
-.prose h1, .prose h2, .prose h3, .prose h4, .prose h5, .prose h6 {
-    margin: 1.25em 0 0.5em 0;
-    font-weight: 600;
-    line-height: 1.3;
-    color: var(--foreground);
-}
-
-.prose h1 { font-size: 1.875rem; }
-.prose h2 { font-size: 1.5rem; }
-.prose h3 { font-size: 1.25rem; }
-.prose h4 { font-size: 1.125rem; }
-
-.prose a { color: var(--primary); text-decoration: underline; }
-.prose a:hover { text-decoration: none; }
-
-.prose blockquote {
-    border-left: 4px solid var(--primary);
-    padding-left: 1em;
-    margin: 1em 0;
-    font-style: italic;
-    color: var(--muted-foreground);
-}
-
-.prose code {
-    background: var(--muted);
-    padding: 0.15em 0.4em;
-    border-radius: var(--radius-sm);
-    font-size: 0.875em;
-    font-family: var(--font-mono);
-}
-
-.prose pre {
-    background: var(--background);
-    padding: 1em;
-    border-radius: var(--radius-md);
-    overflow-x: auto;
-    margin: 1em 0;
-}
-
-.prose pre code {
-    background: none;
-    padding: 0;
-    border-radius: 0;
-}
-
-.prose hr { border: none; border-top: 1px solid var(--border); margin: 1.5em 0; }
-
-.prose img { border-radius: var(--radius-lg); margin: 1em 0; max-width: 100%; }
-
-.prose table { width: 100%; border-collapse: collapse; margin: 1em 0; }
-.prose th, .prose td { border: 1px solid var(--border); padding: 0.5em 0.75em; text-align: left; }
-.prose th { font-weight: 600; background: var(--muted); }
-
-.prose-sm { font-size: 0.875rem; }
-.prose-sm h1 { font-size: 1.5rem; }
-.prose-sm h2 { font-size: 1.25rem; }
-.prose-sm h3 { font-size: 1.125rem; }
-.prose-sm h4 { font-size: 1rem; }
-
-/* ============================================
-   Performance Mode
-   ============================================ */
-
-.perf-mode .animate-fade-in {
-    animation: none;
-    opacity: 1;
-    transform: none;
 }

@@ -1,5 +1,8 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
+import '@fontsource-variable/space-grotesk';
+import '@fontsource/ibm-plex-mono/400.css';
+import '../css/fariz-tokens.css';
 import './excalidraw/theme-vars.css';
 import './excalidraw/excalidraw-app.css';
 

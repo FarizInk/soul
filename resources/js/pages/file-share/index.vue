@@ -1,146 +1,68 @@
 <script setup lang="ts">
-import { FileText, Download, Clock, AlertCircle } from 'lucide-vue-next';
+import { Head } from '@inertiajs/vue3';
+import { Download, FileText, Ghost, Image, Music, Paperclip, TimerOff, Video } from '@lucide/vue';
 import { computed } from 'vue';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import type { File } from '@/types/models';
+import Button from '@/components/ds/Button.vue';
 
-interface Props {
-    shortlinkCode: string;
-    files: File[];
-    expiresAt: string | null;
+interface SharedFile {
+    id: string;
+    original_name: string;
+    mime_type: string;
+    size: number;
+    presigned_url: string | null;
 }
 
-const props = defineProps<Props>();
+const props = defineProps<{ shortlinkCode: string; files: SharedFile[]; expiresAt: string | null }>();
 
-const formatFileSize = (bytes: number): string => {
-    if (bytes === 0) return '0 Bytes';
-    const k = 1024;
-    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
-};
+const expired = computed(() => !!props.expiresAt && new Date(props.expiresAt) < new Date());
+const totalSize = computed(() => props.files.reduce((n, f) => n + f.size, 0));
+const size = (b: number) => (b < 1024 ? `${b} B` : b < 1048576 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1048576).toFixed(1)} MB`);
+const until = computed(() => (props.expiresAt ? new Date(props.expiresAt).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : null));
+const icon = (m: string) => (m.startsWith('image/') ? Image : m.startsWith('video/') ? Video : m.startsWith('audio/') ? Music : m.includes('pdf') ? FileText : Paperclip);
 
-const formatDate = (dateStr: string): string => {
-    const date = new Date(dateStr);
-    return date.toLocaleString('id-ID', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-    });
-};
-
-const isExpired = computed(() => {
-    if (!props.expiresAt) return false;
-    return new Date(props.expiresAt) < new Date();
-});
-
-const downloadFile = (file: File) => {
-    if (file.presigned_url) {
-        window.open(file.presigned_url, '_blank');
-    }
-};
-
-const downloadAll = () => {
-    props.files.forEach((file, index) => {
-        setTimeout(() => {
-            downloadFile(file);
-        }, index * 500);
-    });
-};
+const download = (f: SharedFile) => f.presigned_url && window.open(f.presigned_url, '_blank', 'noopener');
+const downloadAll = () => props.files.forEach((f, i) => setTimeout(() => download(f), i * 500));
 </script>
 
 <template>
-    <div class="bg-background min-h-[100dvh]">
-        <div class="container mx-auto max-w-4xl px-4 py-8">
-            <!-- Header -->
-            <div class="mb-8 text-center">
-                <div
-                    class="bg-primary/10 mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full"
-                >
-                    <FileText :size="32" class="text-primary" />
-                </div>
-                <h1 class="text-foreground mb-2 text-3xl font-bold tracking-tight">
-                    Shared Files
-                </h1>
-                <p class="text-muted-foreground">
-                    {{ files.length }} file{{ files.length > 1 ? 's' : '' }} available
-                    for download
-                </p>
-            </div>
+    <Head :title="expired ? 'Link expired' : `${files.length} shared ${files.length === 1 ? 'file' : 'files'}`" />
 
-            <!-- Expiry Notice -->
-            <Card v-if="isExpired" class="mb-6 border-destructive/50 bg-destructive/5">
-                <CardContent class="pt-6">
-                    <div class="text-destructive flex items-center gap-3">
-                        <AlertCircle :size="20" />
-                        <p class="font-medium">
-                            This shortlink has expired and files may no longer be
-                            available.
-                        </p>
-                    </div>
-                </CardContent>
-            </Card>
+    <div class="bg-canvas min-h-svh px-4 py-8 sm:py-16">
+        <div class="mx-auto flex max-w-[640px] flex-col gap-6">
+            <header class="flex items-center gap-3">
+                <span class="fz-dock-logo !size-10" aria-hidden="true"><Ghost :size="18" /></span>
+                <span class="text-[15px] font-medium">Soul</span>
+                <span class="text-ink-muted ml-auto font-mono text-[12px]">/files/{{ shortlinkCode }}</span>
+            </header>
 
-            <Card
-                v-else-if="expiresAt"
-                class="border-warning/30 bg-warning/10 mb-6"
-            >
-                <CardContent class="pt-6">
-                    <div class="text-warning flex items-center gap-3">
-                        <Clock :size="18" />
-                        <p class="text-sm">
-                            Files available until {{ formatDate(expiresAt) }}
-                        </p>
-                    </div>
-                </CardContent>
-            </Card>
+            <section v-if="expired || !files.length" class="bg-card flex flex-col items-center gap-3 rounded-lg px-6 py-16 text-center">
+                <span class="bg-control text-accent-text inline-flex size-14 items-center justify-center rounded-md" aria-hidden="true"><TimerOff :size="24" /></span>
+                <h1 class="text-display">This link has expired</h1>
+                <p class="text-ink-muted max-w-sm text-[15px]">Shared files are kept for 24 hours. Ask the person who sent it for a new link.</p>
+            </section>
 
-            <!-- Files List -->
-            <div class="space-y-3">
-                <Card
-                    v-for="file in files"
-                    :key="file.id"
-                    class="tv-card transition-shadow hover:shadow-md"
-                >
-                    <CardContent class="p-4">
-                        <div class="flex flex-wrap items-center justify-between gap-4">
-                            <div class="min-w-0 flex-1">
-                                <h3 class="text-foreground truncate font-medium">
-                                    {{ file.original_name }}
-                                </h3>
-                                <p class="text-muted-foreground text-sm font-mono">
-                                    {{ formatFileSize(file.size) }} · {{ file.mime_type }}
-                                </p>
-                            </div>
-                            <Button
-                                variant="default"
-                                size="sm"
-                                @click="downloadFile(file)"
-                                :disabled="!file.presigned_url || isExpired"
-                            >
-                                <Download :size="16" class="mr-1" />
-                                Download
-                            </Button>
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
+            <template v-else>
+                <section class="bg-tile-void text-ink-on-dark rounded-lg p-6 sm:p-8">
+                    <p class="text-ink-on-dark-muted text-[13px]">Shared with you</p>
+                    <h1 class="text-display mt-2">{{ files.length }} {{ files.length === 1 ? 'file' : 'files' }}</h1>
+                    <p class="text-ink-on-dark-muted mt-2 font-mono text-[12px]">{{ size(totalSize) }}<template v-if="until"> · available until {{ until }}</template></p>
+                    <Button v-if="files.length > 1" variant="primary" :icon="Download" class="mt-6" @click="downloadAll">Download all</Button>
+                </section>
 
-            <!-- Download All Button -->
-            <div v-if="files.length > 1 && !isExpired" class="mt-6 text-center">
-                <Button variant="outline" size="lg" @click="downloadAll">
-                    <Download :size="18" class="mr-2" />
-                    Download All ({{ files.length }} files)
-                </Button>
-            </div>
-
-            <!-- Footer -->
-            <div class="text-muted-foreground mt-12 text-center text-sm">
-                <p>Powered by Soul · Temp File Sharing</p>
-            </div>
+                <ul class="bg-card flex flex-col rounded-lg p-1.5">
+                    <li v-for="f in files" :key="f.id">
+                        <button type="button" class="hover:bg-control flex w-full items-center gap-4 rounded-md p-3 text-left transition-colors disabled:opacity-50" :disabled="!f.presigned_url" @click="download(f)">
+                            <span class="bg-control inline-flex size-11 shrink-0 items-center justify-center rounded-md" aria-hidden="true"><component :is="icon(f.mime_type)" :size="18" /></span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-[15px]">{{ f.original_name }}</span>
+                                <span class="text-ink-muted font-mono text-[12px]">{{ size(f.size) }}</span>
+                            </span>
+                            <Download :size="18" class="text-ink-muted shrink-0" aria-hidden="true" />
+                            <span class="sr-only">Download {{ f.original_name }}</span>
+                        </button>
+                    </li>
+                </ul>
+            </template>
         </div>
     </div>
 </template>

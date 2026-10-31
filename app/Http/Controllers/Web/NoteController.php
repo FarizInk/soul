@@ -16,42 +16,21 @@ class NoteController extends Controller
 {
     public function index(Request $request): Response
     {
-        $query = Note::query()
-            ->with(['tags']);
+        return Inertia::render('notes/index', $this->notebook($request, null));
+    }
 
-        // Search
-        if ($search = $request->input('search')) {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%");
-            });
-        }
+    /**
+     * Props for the notebook page: the filtered list plus the open note (if any).
+     *
+     * @return array<string, mixed>
+     */
+    private function notebook(Request $request, ?Note $note): array
+    {
+        $list = new NoteActions\ListNotes;
+        $notes = $list->execute($request);
+        [$sortBy, $sortOrder] = $list->sort($request);
 
-        // Filters
-        if ($request->has('is_public')) {
-            $query->where('is_public', $request->input('is_public') === 'true');
-        }
-        if ($request->has('is_favorite')) {
-            $query->where('is_favorite', $request->input('is_favorite') === 'true');
-        }
-        if ($tagId = $request->input('tag')) {
-            $query->whereHas('tags', fn ($q) => $q->where('tags.id', $tagId));
-        }
-
-        // Sorting — pinned notes always float to the top, then the requested sort.
-        $query->orderBy('is_pinned', 'desc');
-
-        $sortBy = $request->input('sort_by', 'created_at');
-        $sortOrder = $request->input('sort_order', 'desc');
-        if (in_array($sortBy, ['created_at', 'updated_at', 'name'])) {
-            $query->orderBy($sortBy, $sortOrder);
-        } else {
-            $query->orderBy('created_at', 'desc');
-        }
-
-        $notes = $query->paginate(12);
-
-        return Inertia::render('notes/index', [
+        return [
             'notes' => $notes->items(),
             'pagination' => [
                 'page' => $notes->currentPage(),
@@ -67,8 +46,10 @@ class NoteController extends Controller
                 'sort_by' => $sortBy,
                 'sort_order' => $sortOrder,
             ],
-            'allTags' => Tag::select(['id', 'tag', 'name', 'color'])->get(),
-        ]);
+            'allTags' => Tag::select(['id', 'tag', 'name', 'color'])->orderBy('name')->get(),
+            'note' => $note,
+            'summarize_status' => $note ? (new NoteActions\GetNoteSummarizeStatus)->execute($note) : null,
+        ];
     }
 
     public function create(): Response
@@ -91,20 +72,17 @@ class NoteController extends Controller
             'tag_ids.*' => ['string'],
         ]);
 
-        (new NoteActions\CreateNote)->execute($request, $validated);
+        $note = (new NoteActions\CreateNote)->execute($request, $validated);
 
-        return redirect()->route('notes.index')->with('success', 'Note created successfully.');
+        return redirect()->route('notes.show', $note)->with('success', 'Note created.');
     }
 
-    public function show(Note $note): Response
+    public function show(Request $request, Note $note): Response
     {
         $note->load(['tags', 'files']);
         FileHelper::attachPresignedUrls($note->files);
 
-        return Inertia::render('notes/show', [
-            'note' => $note,
-            'summarize_status' => (new NoteActions\GetNoteSummarizeStatus)->execute($note),
-        ]);
+        return Inertia::render('notes/index', $this->notebook($request, $note));
     }
 
     public function edit(Note $note): Response
@@ -133,7 +111,7 @@ class NoteController extends Controller
 
         (new NoteActions\UpdateNote)->execute($note, $request, $validated);
 
-        return redirect()->route('notes.index')->with('success', 'Note updated successfully.');
+        return redirect()->route('notes.show', $note)->with('success', 'Note saved.');
     }
 
     public function togglePin(Note $note): \Symfony\Component\HttpFoundation\Response

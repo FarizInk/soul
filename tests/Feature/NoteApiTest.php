@@ -4,6 +4,7 @@ use App\Models\Note;
 use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Queue;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\delete;
@@ -27,6 +28,8 @@ test('can list notes', function () {
 })->skip($skipWithoutS3, 'S3 not configured - presigned URL generation will fail');
 
 test('can create note', function () {
+    Queue::fake();
+
     $user = User::factory()->create();
 
     // Create tags first
@@ -123,23 +126,30 @@ test('can delete note', function () {
     expect($note->fresh()->deleted_at)->not->toBeNull();
 });
 
-test('requires authentication for index', function () {
-    get(route('api.notes.index'))
-        ->assertFound();
+test('guests only see public notes on index', function () {
+    Note::factory()->create(['is_public' => true]);
+    Note::factory()->create(['is_public' => false]);
+
+    $notes = get(route('api.notes.index'))
+        ->assertOk()
+        ->json('data.notes');
+
+    expect($notes)->toHaveCount(1);
+    expect($notes[0]['is_public'])->toBeTrue();
 });
 
 test('requires authentication for store', function () {
     post(route('api.notes.store'), [
         'name' => 'Test',
     ])
-        ->assertFound();
+        ->assertUnauthorized();
 });
 
-test('requires authentication for show', function () {
-    $note = Note::factory()->create();
+test('guests cannot view private notes', function () {
+    $note = Note::factory()->create(['is_public' => false]);
 
     get(route('api.notes.show', $note))
-        ->assertFound();
+        ->assertForbidden();
 });
 
 test('requires authentication for update', function () {
@@ -148,14 +158,14 @@ test('requires authentication for update', function () {
     put(route('api.notes.update', $note), [
         'name' => 'Updated',
     ])
-        ->assertFound();
+        ->assertUnauthorized();
 });
 
 test('requires authentication for destroy', function () {
     $note = Note::factory()->create();
 
     delete(route('api.notes.destroy', $note))
-        ->assertFound();
+        ->assertUnauthorized();
 });
 
 test('validates required fields on store', function () {

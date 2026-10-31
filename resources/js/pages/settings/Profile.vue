@@ -42,8 +42,6 @@ const user = page.props.auth.user;
     <FluidAppLayout :breadcrumbs="breadcrumbItems">
         <Head title="Profile settings" />
 
-        <h1 class="sr-only">Profile Settings</h1>
-
         <SettingsLayout>
             <Card>
                 <CardHeader>
@@ -103,7 +101,7 @@ const user = page.props.auth.user;
 
                             <div
                                 v-if="status === 'verification-link-sent'"
-                                class="text-sm font-medium text-emerald-600 dark:text-emerald-400"
+                                class="text-sm font-medium text-live"
                             >
                                 A new verification link has been sent to your
                                 email address.

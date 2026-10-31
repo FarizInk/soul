@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
-import { CheckCircle, AlertCircle, X, Info } from 'lucide-vue-next';
+import { CheckCircle, AlertCircle, X, Info } from '@lucide/vue';
 import { computed, watch, ref } from 'vue';
-import { cn } from '@/lib/utils';
 
 interface FlashMessage {
     success?: string;
@@ -37,11 +36,11 @@ watch(
     { immediate: true },
 );
 
+let hideTimer: ReturnType<typeof setTimeout> | null = null;
 function showNotification() {
     show.value = true;
-    setTimeout(() => {
-        show.value = false;
-    }, 5000);
+    if (hideTimer) clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => (show.value = false), 4000);
 }
 
 const iconMap = {
@@ -50,39 +49,29 @@ const iconMap = {
     info: Info,
 };
 
-const colorClasses = {
-    success: 'bg-success/10 border-success/50 text-success',
-    error: 'bg-destructive/10 border-destructive/50 text-destructive',
-    info: 'bg-primary/10 border-primary/50 text-primary',
+const iconClasses = {
+    success: 'text-live',
+    error: 'text-negative',
+    info: 'text-accent-text',
 };
 </script>
 
 <template>
-    <Transition
-        enter-active-class="transition-all duration-300 ease-out"
-        enter-from-class="translate-x-full opacity-0"
-        enter-to-class="translate-x-0 opacity-100"
-        leave-active-class="transition-all duration-200 ease-in"
-        leave-from-class="translate-x-0 opacity-100"
-        leave-to-class="translate-x-full opacity-0"
-    >
-        <div
-            v-if="show && message"
-            :class="
-                cn(
-                    'fixed top-4 right-4 z-50 flex max-w-md items-start gap-3 rounded-lg border px-4 py-3 shadow-lg backdrop-blur-sm',
-                    colorClasses[type],
-                )
-            "
+    <!-- Toast: top-center, announced to screen readers (errors assertively). -->
+    <div class="pointer-events-none fixed inset-x-0 top-4 z-[60] flex justify-center px-4" :aria-live="type === 'error' ? 'assertive' : 'polite'" role="status">
+        <Transition
+            enter-active-class="transition-[opacity,transform] duration-base ease-spring"
+            enter-from-class="-translate-y-3 opacity-0"
+            leave-active-class="transition-[opacity,transform] duration-fast ease-exit"
+            leave-to-class="-translate-y-2 opacity-0"
         >
-            <component :is="iconMap[type]" :size="20" class="mt-0.5 shrink-0" />
-            <p class="flex-1 text-sm font-medium">{{ message }}</p>
-            <button
-                @click="show = false"
-                class="shrink-0 rounded p-0.5 transition-colors hover:bg-white/10"
-            >
-                <X :size="16" />
-            </button>
-        </div>
-    </Transition>
+            <div v-if="show && message" class="bg-raised text-ink shadow-pop pointer-events-auto flex max-w-md items-center gap-3 rounded-pill py-2 pl-4 pr-2">
+                <component :is="iconMap[type]" :size="18" class="shrink-0" :class="iconClasses[type]" aria-hidden="true" />
+                <p class="text-sm font-medium">{{ message }}</p>
+                <button type="button" class="text-ink-muted hover:bg-control hover:text-ink inline-flex size-8 shrink-0 items-center justify-center rounded-pill" aria-label="Dismiss" @click="show = false">
+                    <X :size="15" />
+                </button>
+            </div>
+        </Transition>
+    </div>
 </template>

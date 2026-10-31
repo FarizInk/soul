@@ -1,421 +1,273 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
-import {
-    BookOpen,
-    Plus,
-    Star,
-    Search,
-    X,
-    Pin,
-    Tag as TagIcon,
-    ChevronDown,
-    Check,
-} from 'lucide-vue-next';
-import { computed, ref, watch } from 'vue';
-import EmptyState from '@/components/EmptyState.vue';
-import NoteCard from '@/components/NoteCard.vue';
-import PageHeader from '@/components/PageHeader.vue';
-import { Button } from '@/components/ui/button';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-    DropdownMenuLabel,
-    DropdownMenuSeparator,
-} from '@/components/ui/dropdown-menu';
-import { Select, SelectItem } from '@/components/ui/select';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { ArrowDownUp, BookOpen, Check, ChevronLeft, ChevronRight, SearchX } from '@lucide/vue';
+import { DropdownMenuItem } from 'reka-ui';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import EmptyState from '@/components/ds/EmptyState.vue';
+import FilterTabs from '@/components/ds/FilterTabs.vue';
+import SearchField from '@/components/ds/SearchField.vue';
+import NoteComposer from '@/components/notes/NoteComposer.vue';
+import NoteListItem from '@/components/notes/NoteListItem.vue';
+import NoteReader from '@/components/notes/NoteReader.vue';
+import DockMenu from '@/components/shell/DockMenu.vue';
 import FluidAppLayout from '@/layouts/FluidAppLayout.vue';
+import { listStep } from '@/lib/listStep';
+import { pageUrl } from '@/lib/pageUrl';
+import { ignoreShortcut } from '@/lib/shortcuts';
 import { resolveTagColor } from '@/lib/tagColor';
 import notesRoute from '@/routes/notes';
-import { type BreadcrumbItem } from '@/types';
-
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Notes', href: notesRoute.index().url },
-];
+import type { NoteDetail, NoteFilters, NoteSummary, NoteTag, SummarizeStatus } from '@/types/notes';
 
 const props = defineProps<{
-    notes?: Array<{
-        id: string;
-        name: string;
-        link: string | null;
-        description: string | null;
-        is_public: boolean;
-        is_favorite: boolean;
-        is_pinned: boolean;
-        created_at: string;
-        updated_at: string;
-        tags: Array<{ id: string; name: string; color: string }>;
-    }>;
-    pagination?: {
-        page: number;
-        limit: number;
-        total: number;
-        totalPages: number;
-    };
-    filters?: {
-        search: string;
-        is_public: string | null;
-        is_favorite: string | null;
-        tag: string | null;
-        sort_by: string;
-        sort_order: string;
-    };
-    allTags?: Array<{ id: string; tag: string; name: string; color: string }>;
+    notes: NoteSummary[];
+    pagination: { page: number; limit: number; total: number; totalPages: number };
+    filters: NoteFilters;
+    allTags: Array<NoteTag & { tag: string }>;
+    note: NoteDetail | null;
+    summarize_status: SummarizeStatus;
 }>();
 
-// --- Filter state -----------------------------------------------------------
+const page = usePage();
 
-// Scope: mutually-exclusive All/Public/Private (single param `is_public`).
-// 'all' → no is_public param; 'true'/'false' → the literal sent to backend.
-const scope = computed({
-    get: () => {
-        const v = props.filters?.is_public;
-        return v === 'true' ? 'public' : v === 'false' ? 'private' : 'all';
-    },
-    set: (val: string) => {
-        const mapped = val === 'public' ? 'true' : val === 'private' ? 'false' : null;
-        applyFilters({ is_public: mapped });
-    },
+/** Current query string (filters, page), minus one-shot flags. */
+const query = computed(() => {
+    const params = new URLSearchParams(page.url.split('?')[1] ?? '');
+    params.delete('compose');
+    const s = params.toString();
+    return s ? `?${s}` : '';
 });
+const indexHref = computed(() => notesRoute.index().url + query.value);
+const noteHref = (id: string) => notesRoute.show(id).url + query.value;
 
-// Sort: one control for both sort_by + sort_order. Values encode the pair.
-const sort = computed({
-    get: () => {
-        const by = props.filters?.sort_by ?? 'created_at';
-        const dir = props.filters?.sort_order ?? 'desc';
-        if (by === 'name') return 'name';
-        if (by === 'updated_at') return dir === 'asc' ? 'updated-asc' : 'updated-desc';
-        return dir === 'asc' ? 'created-asc' : 'created-desc';
-    },
-    set: (val: string) => {
-        const pair: Record<string, { by: string; dir: string }> = {
-            'updated-desc': { by: 'updated_at', dir: 'desc' },
-            'updated-asc': { by: 'updated_at', dir: 'asc' },
-            'created-desc': { by: 'created_at', dir: 'desc' },
-            'created-asc': { by: 'created_at', dir: 'asc' },
-            'name': { by: 'name', dir: 'asc' },
-        };
-        const p = pair[val] ?? pair['created-desc'];
-        applyFilters({ sort_by: p.by, sort_order: p.dir });
-    },
+// ---- Filters (list-only partial reloads; the open note stays put) ----
+const listing = ref(false);
+function applyFilters(overrides: Partial<Record<keyof NoteFilters | 'page', string | null>>) {
+    const params: Record<string, string> = {};
+    const next = { ...props.filters, page: null, ...overrides } as Record<string, string | null>;
+    for (const [k, v] of Object.entries(next)) if (v !== null && v !== '' && v !== undefined) params[k] = v;
+    if (params.sort_by === 'created_at' && params.sort_order === 'desc') {
+        delete params.sort_by;
+        delete params.sort_order;
+    }
+    router.get(window.location.pathname, params, {
+        only: ['notes', 'pagination', 'filters'],
+        preserveState: true,
+        preserveScroll: true,
+        replace: true,
+        viewTransition: true,
+        onStart: () => (listing.value = true),
+        onFinish: () => (listing.value = false),
+    });
+}
+
+type Scope = 'all' | 'public' | 'private' | 'favorites';
+const scope = computed<Scope>({
+    get: () =>
+        props.filters.is_favorite === 'true' ? 'favorites' : props.filters.is_public === 'true' ? 'public' : props.filters.is_public === 'false' ? 'private' : 'all',
+    set: (v) =>
+        applyFilters({
+            is_public: v === 'public' ? 'true' : v === 'private' ? 'false' : null,
+            is_favorite: v === 'favorites' ? 'true' : null,
+        }),
 });
-
-const sortOptions: { value: string; label: string }[] = [
-    { value: 'updated-desc', label: 'Recently updated' },
-    { value: 'created-desc', label: 'Recently created' },
-    { value: 'name', label: 'Name (A–Z)' },
+const scopes: Array<{ value: Scope; label: string }> = [
+    { value: 'all', label: 'All' },
+    { value: 'public', label: 'Public' },
+    { value: 'private', label: 'Private' },
+    { value: 'favorites', label: 'Favorites' },
 ];
 
-// Favorites: binary toggle chip.
-const favoritesOnly = computed(() => props.filters?.is_favorite === 'true');
-
-// Tag: single select (backend is single tag param). We track the selected tag
-// object for the removable chip label/color.
-const selectedTag = computed(() =>
-    props.allTags?.find((t) => t.id === props.filters?.tag) ?? null,
-);
-
-// Search (local debounce, preserves query string state).
-const searchQuery = ref(props.filters?.search ?? '');
-let searchTimeout: ReturnType<typeof setTimeout> | null = null;
-watch(searchQuery, () => {
-    if (searchTimeout) clearTimeout(searchTimeout);
-    searchTimeout = setTimeout(() => applyFilters({ search: searchQuery.value || null }), 300);
+const search = ref(props.filters.search ?? '');
+let searchTimer: ReturnType<typeof setTimeout> | null = null;
+watch(search, (v) => {
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => applyFilters({ search: v || null }), 300);
 });
 
-const applyFilters = (overrides: Record<string, string | null> = {}) => {
-    const params: Record<string, string | null> = {
-        search: searchQuery.value || null,
-        is_public: props.filters?.is_public ?? null,
-        is_favorite: props.filters?.is_favorite ?? null,
-        tag: props.filters?.tag ?? null,
-        sort_by: props.filters?.sort_by ?? 'created_at',
-        sort_order: props.filters?.sort_order ?? 'desc',
-        ...overrides,
+const toggleTag = (id: string) => applyFilters({ tag: props.filters.tag === id ? null : id });
+
+const sorts = [
+    { label: 'Recently created', by: 'created_at', order: 'desc' },
+    { label: 'Recently updated', by: 'updated_at', order: 'desc' },
+    { label: 'Name, A to Z', by: 'name', order: 'asc' },
+    { label: 'Oldest first', by: 'created_at', order: 'asc' },
+];
+const activeSort = computed(() => sorts.find((s) => s.by === props.filters.sort_by && s.order === props.filters.sort_order) ?? sorts[0]);
+
+// ---- List ----
+const pinned = computed(() => props.notes.filter((n) => n.is_pinned));
+const rest = computed(() => props.notes.filter((n) => !n.is_pinned));
+const ordered = computed(() => [...pinned.value, ...rest.value]);
+const hasFilters = computed(() => !!(props.filters.search || props.filters.is_public || props.filters.is_favorite || props.filters.tag));
+
+const pageHref = (p: number) => pageUrl(page.url, p);
+
+// ---- Keyboard ----
+const searchField = ref<InstanceType<typeof SearchField> | null>(null);
+const composer = ref<InstanceType<typeof NoteComposer> | null>(null);
+
+function open(id: string | null) {
+    if (!id) return;
+    router.visit(noteHref(id), { only: ['note', 'summarize_status'], preserveState: true, preserveScroll: true, viewTransition: true });
+    nextTick(() => document.querySelector(`[data-note-id="${id}"]`)?.scrollIntoView({ block: 'nearest' }));
+}
+
+function onKey(e: KeyboardEvent) {
+    if (ignoreShortcut(e)) return;
+    const ids = ordered.value.map((n) => n.id);
+    const current = props.note?.id ?? null;
+    const actions: Record<string, () => void> = {
+        '/': () => searchField.value?.focus(),
+        n: () => composer.value?.focus(),
+        j: () => open(listStep(ids, current, 1)),
+        k: () => open(listStep(ids, current, -1)),
+        e: () => props.note && router.visit(notesRoute.edit(props.note.id).url),
+        p: () =>
+            props.note &&
+            router.patch(notesRoute.togglePin(props.note.id).url, {}, { preserveScroll: true, preserveState: true, viewTransition: true }),
+        Escape: () => props.note && router.visit(indexHref.value),
     };
-
-    const cleaned: Record<string, string> = {};
-    for (const [key, value] of Object.entries(params)) {
-        if (value !== null && value !== '') cleaned[key] = value;
+    const run = actions[e.key];
+    if (run) {
+        e.preventDefault();
+        run();
     }
+}
 
-    router.get(notesRoute.index().url, cleaned, {
-        preserveState: true,
-        preserveScroll: true,
-    });
-};
-
-const toggleFavorites = () =>
-    applyFilters({ is_favorite: favoritesOnly.value ? null : 'true' });
-
-const selectTag = (tagId: string) =>
-    applyFilters({ tag: props.filters?.tag === tagId ? null : tagId });
-
-const clearFilters = () => {
-    searchQuery.value = '';
-    applyFilters({
-        search: null,
-        is_public: null,
-        is_favorite: null,
-        tag: null,
-        sort_by: 'created_at',
-        sort_order: 'desc',
-    });
-};
-
-// Active filters for removable chips. Defaults match the backend defaults
-// (created_at/desc), so a clean state produces zero chips — fixes the old
-// hasActiveFilters-always-true bug.
-const activeFilters = computed(() => {
-    const f = props.filters;
-    const chips: { key: string; label: string; onClear: () => void }[] = [];
-    if (!f) return chips;
-    if (f.search) chips.push({ key: 'search', label: `"${f.search}"`, onClear: () => { searchQuery.value = ''; applyFilters({ search: null }); } });
-    if (f.is_public === 'true') chips.push({ key: 'scope', label: 'Public', onClear: () => applyFilters({ is_public: null }) });
-    if (f.is_public === 'false') chips.push({ key: 'scope', label: 'Private', onClear: () => applyFilters({ is_public: null }) });
-    if (f.is_favorite === 'true') chips.push({ key: 'fav', label: 'Favorites', onClear: () => applyFilters({ is_favorite: null }) });
-    if (f.tag && selectedTag.value) chips.push({ key: 'tag', label: selectedTag.value.name, onClear: () => applyFilters({ tag: null }) });
-    const isDefaultSort = (f.sort_by ?? 'created_at') === 'created_at' && (f.sort_order ?? 'desc') === 'desc';
-    if (!isDefaultSort) {
-        const opt = sortOptions.find((o) => o.value === sort.value);
-        chips.push({ key: 'sort', label: opt?.label ?? 'Sort', onClear: () => applyFilters({ sort_by: 'created_at', sort_order: 'desc' }) });
-    }
-    return chips;
+onMounted(() => {
+    window.addEventListener('keydown', onKey);
+    if (new URLSearchParams(window.location.search).has('compose')) composer.value?.focus();
 });
+onUnmounted(() => window.removeEventListener('keydown', onKey));
 
-const hasActiveFilters = computed(() => activeFilters.value.length > 0);
-
-// --- Pinned / regular split -------------------------------------------------
-
-const pinnedNotes = computed(() => props.notes?.filter((n) => n.is_pinned) ?? []);
-const regularNotes = computed(() => props.notes?.filter((n) => !n.is_pinned) ?? []);
-
-// --- Helpers ----------------------------------------------------------------
-
-const deleteNote = (note: { id: string; name: string }) => {
-    if (confirm(`Delete "${note.name}"? This cannot be undone.`)) {
-        router.delete(notesRoute.destroy(note.id).url, { preserveScroll: true });
-    }
-};
-
-const togglePin = (note: { id: string; is_pinned: boolean }) => {
-    router.patch(notesRoute.togglePin(note.id).url, {}, {
-        preserveScroll: true,
-        preserveState: true,
-    });
-};
+const shortcuts = [
+    ['n', 'Write a note'],
+    ['/', 'Search'],
+    ['j k', 'Next, previous'],
+    ['e', 'Edit the open note'],
+    ['p', 'Pin or unpin'],
+    ['esc', 'Close the note'],
+];
 </script>
 
 <template>
-    <Head title="Notes" />
+    <Head :title="note ? note.name : 'Notes'" />
 
-    <FluidAppLayout :breadcrumbs="breadcrumbs">
-        <PageHeader title="Notes" :count="pagination?.total ?? 0" borderless>
-            <template #actions>
-                <div class="relative min-w-[160px] flex-1">
-                    <Search :size="15" class="text-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
-                    <input
-                        v-model="searchQuery"
-                        type="text"
-                        placeholder="Search notes..."
-                        class="bg-card border-border text-ink placeholder:text-ink-muted focus:border-primary/40 focus:ring-primary/15 w-full rounded-md border py-1.5 pr-8 pl-8 text-sm transition-colors focus:ring-2 focus:outline-none"
-                    />
+    <FluidAppLayout width="wide">
+        <div class="grid gap-6 lg:grid-cols-[minmax(340px,420px)_minmax(0,1fr)] lg:items-start xl:gap-8">
+            <!-- List -->
+            <section
+                class="min-w-0 flex-col gap-4 lg:sticky lg:top-6 lg:flex lg:max-h-[calc(100svh-7.5rem)]"
+                :class="note ? 'hidden' : 'flex'"
+                aria-label="Notes"
+            >
+                <header class="flex shrink-0 items-end justify-between gap-4 px-1">
+                    <h1 class="text-display">Notes</h1>
+                    <p class="text-ink-muted pb-1.5 font-mono text-[12px] tabular-nums">{{ pagination.total }} total</p>
+                </header>
+
+                <NoteComposer ref="composer" class="shrink-0" />
+
+                <SearchField ref="searchField" class="shrink-0" v-model="search" label="Search notes" placeholder="Search notes" shortcut="/" :pending="listing" />
+
+                <div class="flex shrink-0 items-center justify-between gap-3">
+                    <FilterTabs v-model="scope" :options="scopes" label="Show" />
+                    <DockMenu label="Sort notes" side="bottom" align="end">
+                        <template #trigger>
+                            <button
+                                type="button"
+                                class="text-ink-muted hover:bg-control hover:text-ink inline-flex size-9 shrink-0 items-center justify-center rounded-pill"
+                                :aria-label="`Sort: ${activeSort.label}`"
+                                :title="`Sort: ${activeSort.label}`"
+                            >
+                                <ArrowDownUp :size="17" />
+                            </button>
+                        </template>
+                        <DropdownMenuItem v-for="s in sorts" :key="s.label" class="fz-menu-item" @select="applyFilters({ sort_by: s.by, sort_order: s.order })">
+                            <Check :size="16" :class="s === activeSort ? '' : 'invisible'" /> {{ s.label }}
+                        </DropdownMenuItem>
+                    </DockMenu>
+                </div>
+
+                <!-- Tag rail: tags are few, so they are one tap away. -->
+                <div v-if="allTags.length" class="-mx-1 flex shrink-0 gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]" role="group" aria-label="Filter by tag">
                     <button
-                        v-if="searchQuery"
-                        @click="searchQuery = ''; applyFilters({ search: null })"
-                        class="text-ink-muted hover:text-ink absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 transition-colors"
+                        v-for="tag in allTags"
+                        :key="tag.id"
+                        type="button"
+                        :aria-pressed="filters.tag === tag.id"
+                        class="inline-flex h-8 shrink-0 items-center gap-2 rounded-pill px-3 text-[13px] transition-colors"
+                        :class="filters.tag === tag.id ? 'bg-ink text-card' : 'bg-sunken text-ink-muted hover:text-ink'"
+                        @click="toggleTag(tag.id)"
                     >
-                        <X :size="13" />
+                        <span class="size-2 rounded-pill" :style="{ background: resolveTagColor(tag.color) }" aria-hidden="true" />
+                        {{ tag.name }}
                     </button>
                 </div>
-                <Link :href="notesRoute.create().url">
-                    <button class="bg-primary hover:bg-primary-hover text-primary-foreground flex items-center gap-2 rounded-pill px-3 py-1.5 text-sm font-medium transition-colors">
-                        <Plus :size="15" />
-                        New Note
-                    </button>
-                </Link>
-            </template>
 
-            <template #filters>
-                <!-- Scope: All / Public / Private -->
-                <Select v-model="scope">
-                    <SelectItem value="all">All notes</SelectItem>
-                    <SelectItem value="public">Public</SelectItem>
-                    <SelectItem value="private">Private</SelectItem>
-                </Select>
+                <div class="-mx-1 flex-1 overflow-y-auto px-1 pb-2 lg:min-h-0" :class="{ 'opacity-60 transition-opacity': listing }">
+                    <template v-if="ordered.length">
+                        <template v-if="pinned.length">
+                            <p class="text-ink-muted px-4 pb-1 pt-1 text-[13px] font-medium">Pinned</p>
+                            <NoteListItem v-for="n in pinned" :key="n.id" :note="n" :href="noteHref(n.id)" :selected="note?.id === n.id" />
+                            <p v-if="rest.length" class="text-ink-muted px-4 pb-1 pt-4 text-[13px] font-medium">Everything else</p>
+                        </template>
+                        <NoteListItem v-for="n in rest" :key="n.id" :note="n" :href="noteHref(n.id)" :selected="note?.id === n.id" />
 
-                <!-- Favorites toggle -->
-                <button
-                    @click="toggleFavorites"
-                    class="inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1.5 text-xs font-medium transition-colors"
-                    :class="favoritesOnly
-                        ? 'bg-gold/15 text-gold'
-                        : 'bg-surface-2 text-ink-muted hover:bg-surface-3'"
-                >
-                    <Star :size="12" :class="favoritesOnly ? 'fill-gold' : ''" />
-                    Favorites
-                </button>
+                        <nav v-if="pagination.totalPages > 1" class="mt-3 flex items-center justify-between px-2" aria-label="Pages">
+                            <Link
+                                v-if="pagination.page > 1"
+                                :href="pageHref(pagination.page - 1)"
+                                :only="['notes', 'pagination']"
+                                preserve-state
+                                class="text-ink-muted hover:bg-control hover:text-ink inline-flex size-9 items-center justify-center rounded-pill"
+                                aria-label="Previous page"
+                                ><ChevronLeft :size="18"
+                            /></Link>
+                            <span v-else class="size-9" />
+                            <span class="text-ink-muted font-mono text-[12px] tabular-nums">{{ pagination.page }} / {{ pagination.totalPages }}</span>
+                            <Link
+                                v-if="pagination.page < pagination.totalPages"
+                                :href="pageHref(pagination.page + 1)"
+                                :only="['notes', 'pagination']"
+                                preserve-state
+                                class="text-ink-muted hover:bg-control hover:text-ink inline-flex size-9 items-center justify-center rounded-pill"
+                                aria-label="Next page"
+                                ><ChevronRight :size="18"
+                            /></Link>
+                            <span v-else class="size-9" />
+                        </nav>
+                    </template>
 
-                <!-- Tag dropdown -->
-                <DropdownMenu>
-                    <DropdownMenuTrigger as-child>
-                        <button
-                            class="bg-surface-2 hover:bg-surface-3 text-ink-muted inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1.5 text-xs font-medium transition-colors"
-                            :class="selectedTag ? 'bg-primary/10 text-primary' : ''"
-                        >
-                            <TagIcon :size="12" />
-                            {{ selectedTag ? selectedTag.name : 'Tag' }}
-                            <ChevronDown :size="11" class="opacity-60" />
+                    <EmptyState
+                        v-else-if="hasFilters"
+                        :icon="SearchX"
+                        title="No notes match"
+                        body="Try another word, or clear the filters."
+                    >
+                        <button type="button" class="bg-control hover:bg-control-hover h-9 rounded-pill px-4 text-[13px] font-medium" @click="(search = ''), applyFilters({ search: null, is_public: null, is_favorite: null, tag: null })">
+                            Clear filters
                         </button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent class="max-h-64 w-52 overflow-y-auto">
-                        <DropdownMenuLabel>Filter by tag</DropdownMenuLabel>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem
-                            v-for="tag in allTags"
-                            :key="tag.id"
-                            @select="selectTag(tag.id)"
-                            class="gap-2"
-                        >
-                            <span class="size-2 rounded-full" :style="{ backgroundColor: resolveTagColor(tag.color) }" />
-                            <span class="flex-1">{{ tag.name }}</span>
-                            <Check v-if="filters?.tag === tag.id" :size="13" class="text-primary" />
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem
-                            v-if="selectedTag"
-                            @select="selectTag(filters!.tag!)"
-                            class="text-danger justify-center"
-                        >
-                            Clear tag
-                        </DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-
-                <div class="ml-auto flex items-center gap-1.5">
-                    <!-- Sort -->
-                    <Select v-model="sort">
-                        <SelectItem v-for="opt in sortOptions" :key="opt.value" :value="opt.value">
-                            {{ opt.label }}
-                        </SelectItem>
-                    </Select>
+                    </EmptyState>
+                    <EmptyState v-else :icon="BookOpen" title="Your notebook is empty" body="Write the first note above. Paste a link to save it with a summary." />
                 </div>
-            </template>
-        </PageHeader>
+            </section>
 
-        <!-- Active filter chips -->
-        <div
-            v-if="hasActiveFilters"
-            class="mb-4 flex flex-wrap items-center gap-1.5"
-        >
-            <span
-                v-for="chip in activeFilters"
-                :key="chip.key"
-                class="bg-surface-2 text-ink-muted inline-flex items-center gap-1.5 rounded-pill px-2 py-0.5 text-xs"
-            >
-                {{ chip.label }}
-                <button
-                    @click="chip.onClear"
-                    class="hover:text-ink rounded p-0.5 transition-colors"
-                >
-                    <X :size="11" />
-                </button>
-            </span>
-            <button
-                @click="clearFilters"
-                class="text-danger hover:text-danger/80 ml-1 text-xs font-medium transition-colors"
-            >
-                Clear all
-            </button>
-        </div>
+            <!-- Reader -->
+            <NoteReader v-if="note" :key="note.id" class="min-w-0" :note="note" :summarize-status="summarize_status" :back-href="indexHref" />
 
-        <!-- Pinned section -->
-        <section v-if="pinnedNotes.length > 0" class="mb-6">
-            <div class="mb-2 flex items-center gap-1.5">
-                <Pin :size="12" class="text-primary" />
-                <h2 class="text-ink-muted text-[11px] font-semibold tracking-wide uppercase">
-                    Pinned
-                </h2>
-            </div>
-            <div class="space-y-2">
-                <article
-                    v-for="note in pinnedNotes"
-                    :key="note.id"
-                    class="tv-card group relative overflow-hidden rounded-lg bg-primary/5 p-3"
-                >
-                    <NoteCard
-                        :note="note"
-                        @delete="deleteNote"
-                        @toggle-pin="togglePin"
-                    />
-                </article>
-            </div>
-        </section>
-
-        <!-- Regular notes -->
-        <section v-if="regularNotes.length > 0">
-            <div v-if="pinnedNotes.length > 0" class="mb-2">
-                <h2 class="text-ink-muted text-[11px] font-semibold tracking-wide uppercase">
-                    All notes
-                </h2>
-            </div>
-            <div class="space-y-2">
-                <article
-                    v-for="note in regularNotes"
-                    :key="note.id"
-                    class="tv-card bg-card group relative overflow-hidden rounded-lg p-3"
-                >
-                    <NoteCard
-                        :note="note"
-                        @delete="deleteNote"
-                        @toggle-pin="togglePin"
-                    />
-                </article>
-            </div>
-        </section>
-
-        <!-- Empty state -->
-        <EmptyState
-            v-if="!notes || notes.length === 0"
-            :icon="BookOpen"
-            title="No notes found"
-            :description="hasActiveFilters ? 'Try adjusting your filters' : 'Create your first note to get started'"
-            borderless
-        >
-            <template #actions>
-                <button
-                    v-if="hasActiveFilters"
-                    @click="clearFilters"
-                    class="bg-surface-2 hover:bg-surface-3 rounded-pill px-3 py-1.5 text-sm text-ink-muted transition-colors"
-                >
-                    Clear Filters
-                </button>
-                <Link v-if="!hasActiveFilters" :href="notesRoute.create().url">
-                    <Button size="sm">
-                        <Plus :size="15" />
-                        Create Note
-                    </Button>
-                </Link>
-            </template>
-        </EmptyState>
-
-        <!-- Pagination -->
-        <div
-            v-if="pagination && pagination.totalPages > 1"
-            class="mt-6 flex items-center justify-center gap-1"
-        >
-            <Link
-                v-for="page in pagination.totalPages"
-                :key="page"
-                :href="notesRoute.index({ query: { ...filters, page } }).url"
-                class="flex h-8 w-8 items-center justify-center rounded-pill text-xs font-medium transition-colors"
-                :class="pagination.page === page
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-card text-ink-muted hover:bg-surface-2 shadow-sm'"
-            >
-                {{ page }}
-            </Link>
+            <aside v-else class="fz-reader bg-tile-void text-ink-on-dark hidden min-h-[calc(100svh-7.5rem)] flex-col justify-between rounded-lg p-10 lg:sticky lg:top-6 lg:flex" aria-label="Reader">
+                <div>
+                    <p class="text-ink-on-dark-muted text-[13px]">Reader</p>
+                    <p class="text-display mt-3 max-w-[14ch]">Pick a note to read it here.</p>
+                </div>
+                <dl class="grid max-w-md grid-cols-[auto_1fr] gap-x-5 gap-y-3 text-sm">
+                    <template v-for="[key, what] in shortcuts" :key="key">
+                        <dt><kbd class="bg-tile-deep inline-flex h-7 min-w-7 items-center justify-center rounded-sm px-2 font-mono text-[12px]">{{ key }}</kbd></dt>
+                        <dd class="text-ink-on-dark-muted self-center">{{ what }}</dd>
+                    </template>
+                </dl>
+            </aside>
         </div>
     </FluidAppLayout>
 </template>

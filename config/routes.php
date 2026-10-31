@@ -16,6 +16,7 @@ use App\Http\Routes\WebFileShareRoute;
 use App\Http\Routes\WebFinanceRoute;
 use App\Http\Routes\WebHomeRoute;
 use App\Http\Routes\WebNoteRoute;
+use App\Http\Routes\WebSearchRoute;
 use App\Http\Routes\WebSettingsRoute;
 use App\Http\Routes\WebSpotifyRoute;
 use App\Http\Routes\WebSummarizerRoute;
@@ -78,6 +79,7 @@ return [
         WebFileShareRoute::class,
         WebDashboardRoute::class,
         WebNoteRoute::class,
+        WebSearchRoute::class,
         WebTagRoute::class,
         WebBackupRoute::class,
         WebSpotifyRoute::class,
