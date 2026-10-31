@@ -9,6 +9,7 @@ import '@fontsource/ibm-plex-mono/500.css';
 import '../css/app.css';
 import FlashMessage from './components/FlashMessage.vue';
 import { initializePerformanceMode } from './composables/usePerformanceMode';
+import { initTheme } from './composables/useTheme';
 import { motionAllowed } from './lib/motion';
 
 // App name that can be updated at runtime
@@ -52,6 +53,9 @@ createInertiaApp({
         },
     },
 });
+
+// Keep the theme in sync on every page (system mode follows OS changes)...
+initTheme();
 
 // Apply performance mode on page load...
 initializePerformanceMode();

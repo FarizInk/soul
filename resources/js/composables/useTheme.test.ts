@@ -93,3 +93,18 @@ describe('useTheme', () => {
         expect(html().dataset.theme).toBe('light');
     });
 });
+
+describe('initTheme (app boot)', () => {
+    it('follows OS changes in system mode without any component calling useTheme', async () => {
+        mockMatchMedia({ [LIGHT_QUERY]: false });
+        localStorage.setItem('theme', 'system');
+        vi.resetModules();
+        const { initTheme } = await import('./useTheme');
+        initTheme();
+        expect(html().classList.contains('dark')).toBe(true);
+
+        setMediaQuery(LIGHT_QUERY, true);
+        expect(html().dataset.theme).toBe('light');
+        expect(themeColor()).toBe('#f0edf7');
+    });
+});

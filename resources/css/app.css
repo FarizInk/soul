@@ -4,6 +4,7 @@
 /* Fariz DS (copied from fariz.dev) — the source of truth for color, type, radius, motion. */
 @import './fariz-tokens.css';
 @import './fariz-components.css' layer(components);
+@import './fariz-base.css';
 
 /* TEMPORARY legacy aliases for pages not yet migrated to ds/ — removed in phase 7. */
 @import './bridge.css';

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach } from 'vitest';
+import { afterEach, beforeEach, vi } from 'vitest';
 
 type Listener = (event: { matches: boolean; media: string }) => void;
 
@@ -42,6 +42,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+    vi.restoreAllMocks();
     if (typeof document === 'undefined') return;
     localStorage.clear();
     const html = document.documentElement;

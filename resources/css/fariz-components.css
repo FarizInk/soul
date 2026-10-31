@@ -1,8 +1,8 @@
 /* COPIED FROM fariz.dev (2026-10-31). Re-copy to sync; do not edit.
  * 1) farizink.github.io/src/styles/fariz-components.css (verbatim)
- * 2) farizink.github.io/src/app.css: ::selection, scrollbars, frozen decorative
- *    animations, and the .prose block (unwrapped: this file is imported into
- *    layer(components) by resources/css/app.css).
+ * 2) farizink.github.io/src/app.css: the .prose block (unwrapped: this file is
+ *    imported into layer(components) by resources/css/app.css, as in fariz.dev).
+ * Unlayered base rules from fariz.dev app.css live in fariz-base.css.
  */
 
 /* Fariz design system — component CSS for overlays, sidebar, forms and the Tiptap editor.
@@ -291,39 +291,7 @@
 @media (prefers-reduced-motion:reduce){.fz-pop-icon{animation:none}}
 
 
-/* ---- from farizink.github.io/src/app.css ---- */
-::selection {
-  background: color-mix(in oklab, var(--accent) 35%, transparent);
-}
-
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--bg-control);
-  border-radius: 999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--bg-control-hover);
-}
-
-
-/* Motion: only the DS micro-interactions (tokens in fariz-tokens.css, rules in fariz-components.css).
-   Nothing loops except loading skeletons: decorative pulses/pings are frozen; spinners (animate-spin) still turn. */
-[class*='animate-ping'],
-[class*='animate-pulse'],
-[class*='animate-bounce'] {
-  animation: none;
-}
-
-
+/* ---- .prose block from farizink.github.io/src/app.css (its @layer components) ---- */
 .prose {
   /* Break long unbroken tokens (e.g. URLs) so note bodies wrap on every width. */
   overflow-wrap: anywhere;

@@ -39,9 +39,10 @@
     --magenta: var(--tile-violet);
     --lemon: var(--tile-lime);
 
-    /* Faint hairline, not transparent: legacy inputs are `bg-transparent border-input`. */
+    /* Border is a faint hairline, not transparent. The input outline gets 3:1 against the card (WCAG 1.4.11)
+       because legacy inputs are `bg-transparent border-input` (see bridge-contrast.test.ts). */
     --border: var(--bg-control);
-    --input: var(--bg-control-hover);
+    --input: color-mix(in oklab, var(--ink-muted) 70%, transparent);
     --ring: var(--focus-ring);
 
     --chart-1: var(--accent);

@@ -74,6 +74,15 @@ function init(): void {
     }
 }
 
+/**
+ * Boot the theme once from the client entry (app.ts) so `system` mode tracks the OS
+ * on every page — including ones that never render a theme control. Safe to call
+ * repeatedly and under SSR (no-op without a DOM).
+ */
+export function initTheme(): void {
+    init();
+}
+
 function setMode(next: ThemeMode): void {
     mode.value = next;
     if (!hasDom()) return;
