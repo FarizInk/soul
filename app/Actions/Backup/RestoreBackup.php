@@ -30,10 +30,12 @@ class RestoreBackup
                 ];
             }
 
+            $output = Artisan::output();
+
             return [
                 'success' => false,
-                'message' => 'Failed to restore database.',
-                'output' => Artisan::output(),
+                'message' => $this->failureMessage($output),
+                'output' => $output,
             ];
         } catch (\Exception $e) {
             return [
@@ -41,5 +43,21 @@ class RestoreBackup
                 'message' => 'Failed to restore database: '.$e->getMessage(),
             ];
         }
+    }
+
+    /**
+     * Surface the command's own reason (e.g. "SQLite import failed: …")
+     * instead of a bare "Failed to restore database.".
+     */
+    private function failureMessage(string $output): string
+    {
+        $lines = array_values(array_filter(
+            array_map('trim', explode("\n", $output)),
+            fn (string $line) => $line !== '' && ! str_starts_with($line, 'Failed to restore database'),
+        ));
+
+        $reason = $lines === [] ? null : end($lines);
+
+        return $reason ? 'Failed to restore database: '.$reason : 'Failed to restore database.';
     }
 }

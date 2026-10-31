@@ -301,17 +301,20 @@ class RestoreDatabase extends Command
 
             $pdo->exec('PRAGMA foreign_keys = OFF');
 
-            // Only wrap in our own transaction if the handle is not already inside
-            // one (e.g. the test harness wraps every test in a transaction).
-            $alreadyInTransaction = $pdo->inTransaction();
-            if (! $alreadyInTransaction) {
-                $pdo->exec('BEGIN');
-            }
+            // A savepoint works whether or not the handle is already inside a
+            // transaction (the test harness wraps every test in one), and lets a
+            // failed import roll back so the live database is left untouched.
+            $pdo->exec('SAVEPOINT db_restore');
 
-            $pdo->exec($sql);
+            try {
+                $this->dropTablesRecreatedBy($pdo, $sql);
+                $pdo->exec($this->stripOuterTransaction($sql));
+                $pdo->exec('RELEASE db_restore');
+            } catch (\Throwable $e) {
+                $pdo->exec('ROLLBACK TO db_restore');
+                $pdo->exec('RELEASE db_restore');
 
-            if (! $alreadyInTransaction) {
-                $pdo->exec('COMMIT');
+                throw $e;
             }
 
             return true;
@@ -319,6 +322,38 @@ class RestoreDatabase extends Command
             $this->error('SQLite import failed: '.$e->getMessage());
 
             return false;
+        }
+    }
+
+    /**
+     * SQLite `.dump` files (what spatie/laravel-backup produces) open their own
+     * BEGIN TRANSACTION and end with COMMIT. Nesting that inside our savepoint
+     * fails with "cannot start a transaction within a transaction", so the
+     * dump's own transaction statements are removed.
+     */
+    private function stripOuterTransaction(string $sql): string
+    {
+        $sql = preg_replace('/^\s*BEGIN(\s+(DEFERRED|IMMEDIATE|EXCLUSIVE))?(\s+TRANSACTION)?\s*;\s*$/mi', '', $sql);
+
+        return preg_replace('/^\s*(COMMIT|END)(\s+TRANSACTION)?\s*;\s*$/mi', '', $sql);
+    }
+
+    /**
+     * A full dump recreates its tables with CREATE TABLE IF NOT EXISTS, which
+     * is a no-op on a populated database, so every INSERT would then collide
+     * with the live rows. Drop the tables the dump is about to recreate so the
+     * restore replaces them; tables the dump does not define are left alone.
+     */
+    private function dropTablesRecreatedBy(\PDO $pdo, string $sql): void
+    {
+        preg_match_all('/^\s*CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?["`\[]?([A-Za-z0-9_]+)["`\]]?/mi', $sql, $matches);
+
+        foreach (array_unique($matches[1]) as $table) {
+            if (str_starts_with(strtolower($table), 'sqlite_')) {
+                continue;
+            }
+
+            $pdo->exec('DROP TABLE IF EXISTS "'.$table.'"');
         }
     }
 

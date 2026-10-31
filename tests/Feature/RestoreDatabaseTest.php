@@ -153,3 +153,51 @@ SQL;
 
     @unlink($zipPath);
 });
+
+it('restores a full sqlite .dump (own transaction, existing tables) over the live database', function () {
+    // spatie/laravel-backup dumps SQLite with `.dump`: the file opens its own
+    // transaction and recreates every table with CREATE TABLE IF NOT EXISTS,
+    // so restoring over a populated database must replace those tables.
+    $kept = User::factory()->create(['email' => 'from-backup@test.com']);
+    $pdo = DB::connection()->getPdo();
+    $schema = DB::selectOne("select sql from sqlite_master where type = 'table' and name = 'users'")->sql;
+    $schema = preg_replace('/^CREATE TABLE/i', 'CREATE TABLE IF NOT EXISTS', $schema);
+    $row = (array) DB::table('users')->where('id', $kept->id)->first();
+    $vals = array_map(fn ($v) => $v === null ? 'NULL' : $pdo->quote((string) $v), array_values($row));
+    $sql = "PRAGMA foreign_keys=OFF;\nBEGIN TRANSACTION;\n{$schema};\nINSERT INTO users VALUES(".implode(',', $vals).");\nCOMMIT;\n";
+
+    // The live row with the same id changed after the backup was taken
+    DB::table('users')->where('id', $kept->id)->update(['email' => 'changed-later@test.com']);
+    User::factory()->create(['email' => 'created-after-backup@test.com']);
+
+    $zipPath = storage_path('app/test-full-dump-restore.zip');
+    makeRestoreZip($sql, $zipPath);
+
+    $exit = Artisan::call('db:restore', [
+        'backup' => 'unused',
+        '--path' => $zipPath,
+        '--disk' => 'local',
+        '--no-interaction' => true,
+    ]);
+
+    expect($exit)->toBe(0, Artisan::output())
+        ->and(DB::table('users')->pluck('email')->all())->toBe(['from-backup@test.com']);
+
+    @unlink($zipPath);
+});
+
+it('leaves the database untouched when the dump fails part-way', function () {
+    User::factory()->create(['email' => 'survivor@test.com']);
+    $schema = DB::selectOne("select sql from sqlite_master where type = 'table' and name = 'users'")->sql;
+    $sql = "BEGIN TRANSACTION;\n".preg_replace('/^CREATE TABLE/i', 'CREATE TABLE IF NOT EXISTS', $schema).";\nINSERT INTO nope VALUES(1);\nCOMMIT;\n";
+
+    $zipPath = storage_path('app/test-broken-dump-restore.zip');
+    makeRestoreZip($sql, $zipPath);
+
+    $exit = Artisan::call('db:restore', ['backup' => 'unused', '--path' => $zipPath, '--disk' => 'local', '--no-interaction' => true]);
+
+    expect($exit)->toBe(1)
+        ->and(DB::table('users')->where('email', 'survivor@test.com')->exists())->toBeTrue();
+
+    @unlink($zipPath);
+});
