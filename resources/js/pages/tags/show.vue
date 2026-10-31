@@ -8,7 +8,7 @@ import {
     Globe,
     Calendar,
     Hash,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import FluidAppLayout from '@/layouts/FluidAppLayout.vue';
 import notesRoute from '@/routes/notes';

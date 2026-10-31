@@ -10,7 +10,7 @@ import {
     Check,
     ExternalLink,
     File,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import FormField from '@/components/FormField.vue';
 import TiptapEditor from '@/components/TiptapEditor.vue';
 import { Switch } from '@/components/ui/switch';

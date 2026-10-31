@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { Menu } from 'lucide-vue-next';
+import { Menu } from '@lucide/vue';
 import { computed, inject } from 'vue';
 import { mobilePrimary } from '@/config/nav';
 

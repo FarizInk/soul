@@ -20,7 +20,7 @@ import {
     FileText,
     Paperclip,
     Sparkles,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { ref, onUnmounted, watch } from 'vue';
 import { Button } from '@/components/ui/button';
 import FluidAppLayout from '@/layouts/FluidAppLayout.vue';

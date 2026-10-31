@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { Save, X, ArrowUpRight, ArrowDownRight } from 'lucide-vue-next';
+import { Save, X, ArrowUpRight, ArrowDownRight } from '@lucide/vue';
 import FluidAppLayout from '@/layouts/FluidAppLayout.vue';
 import finance from '@/routes/finance';
 

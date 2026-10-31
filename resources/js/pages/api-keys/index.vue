@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, useForm, usePage } from '@inertiajs/vue3';
-import { Key, Plus, Trash2, Copy, Check, X } from 'lucide-vue-next';
+import { Key, Plus, Trash2, Copy, Check, X } from '@lucide/vue';
 import { ref, computed } from 'vue';
 import { Button } from '@/components/ui/button';
 import FluidAppLayout from '@/layouts/FluidAppLayout.vue';

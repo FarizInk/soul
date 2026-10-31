@@ -1,6 +1,6 @@
-import React from 'react';
 import '@excalidraw/excalidraw/index.css';
 import { Excalidraw } from '@excalidraw/excalidraw';
+import React from 'react';
 import LucideIcon from './LucideIcon';
 
 type Props = {

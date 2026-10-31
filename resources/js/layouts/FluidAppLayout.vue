@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
-import { Menu, X } from 'lucide-vue-next';
+import { Menu, X } from '@lucide/vue';
 import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue';
 import CommandPalette from '@/components/CommandPalette.vue';
 import MobileBottomNav from '@/components/MobileBottomNav.vue';

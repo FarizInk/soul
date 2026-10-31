@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { Star, Globe, Lock, ExternalLink, Pin, Pencil, Trash2 } from 'lucide-vue-next';
+import { Star, Globe, Lock, ExternalLink, Pin, Pencil, Trash2 } from '@lucide/vue';
 import { resolveTagColor } from '@/lib/tagColor';
 import notesRoute from '@/routes/notes';
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { Ghost } from 'lucide-vue-next';
+import { Ghost } from '@lucide/vue';
 import { home } from '@/routes';
 
 defineProps<{

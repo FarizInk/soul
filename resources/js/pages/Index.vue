@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { Ghost, BookOpen, Folder, ArrowRight } from 'lucide-vue-next';
+import { Ghost, BookOpen, Folder, ArrowRight } from '@lucide/vue';
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 
 defineProps<{

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FileText, Download, Clock, AlertCircle } from 'lucide-vue-next';
+import { FileText, Download, Clock, AlertCircle } from '@lucide/vue';
 import { computed } from 'vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';

@@ -10,7 +10,7 @@ import {
     Upload,
     User,
     Plus,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import type { Component } from 'vue';
 import { dashboard, spotify } from '@/routes';
 import apiKeys from '@/routes/api-keys';

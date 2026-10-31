@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { Sun, Moon } from 'lucide-vue-next';
+import { Sun, Moon } from '@lucide/vue';
 import PerformanceModeToggle from '@/components/PerformanceModeToggle.vue';
 import {
     Card,

@@ -19,7 +19,7 @@ import {
     PenTool,
     BookOpen,
     Upload,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { computed, ref, onMounted } from 'vue';
 import BentoCell from '@/components/BentoCell.vue';
 import FluidAppLayout from '@/layouts/FluidAppLayout.vue';

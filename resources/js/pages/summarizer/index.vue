@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, useForm, usePage } from '@inertiajs/vue3';
-import { Sparkles, ExternalLink, Loader2, Copy, Check } from 'lucide-vue-next';
+import { Sparkles, ExternalLink, Loader2, Copy, Check } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import FluidAppLayout from '@/layouts/FluidAppLayout.vue';
 import summarizer from '@/routes/summarizer';

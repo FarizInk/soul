@@ -1,9 +1,4 @@
 <script setup lang="ts">
-import type { Level } from '@tiptap/extension-heading';
-import Link from '@tiptap/extension-link';
-import Placeholder from '@tiptap/extension-placeholder';
-import StarterKit from '@tiptap/starter-kit';
-import { useEditor, EditorContent, type Editor } from '@tiptap/vue-3';
 import {
     Bold,
     Italic,
@@ -18,7 +13,12 @@ import {
     Link as LinkIcon,
     Undo2,
     Redo2,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
+import type { Level } from '@tiptap/extension-heading';
+import Link from '@tiptap/extension-link';
+import Placeholder from '@tiptap/extension-placeholder';
+import StarterKit from '@tiptap/starter-kit';
+import { useEditor, EditorContent, type Editor } from '@tiptap/vue-3';
 import { ref, reactive, watch, onBeforeUnmount } from 'vue';
 
 const props = withDefaults(

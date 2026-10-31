@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, useForm } from '@inertiajs/vue3';
-import { Music, Shield, Lock, Info, ExternalLink } from 'lucide-vue-next';
+import { Music, Shield, Lock, Info, ExternalLink } from '@lucide/vue';
 import { ref, computed } from 'vue';
 import { generate } from '@/actions/App/Http/Controllers/SpotifyController';
 import FluidAppLayout from '@/layouts/FluidAppLayout.vue';

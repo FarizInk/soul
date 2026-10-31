@@ -10,7 +10,7 @@ import {
     Tag as TagIcon,
     ChevronDown,
     Check,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import EmptyState from '@/components/EmptyState.vue';
 import NoteCard from '@/components/NoteCard.vue';

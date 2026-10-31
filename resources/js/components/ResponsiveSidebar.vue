@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage, router } from '@inertiajs/vue3';
-import { Ghost, LogOut, ChevronRight } from 'lucide-vue-next';
+import { Ghost, LogOut, ChevronRight } from '@lucide/vue';
 import type { Ref } from 'vue';
 import { ref, computed, inject } from 'vue';
 import { navGroups, settingsItem } from '@/config/nav';

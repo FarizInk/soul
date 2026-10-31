@@ -8,7 +8,7 @@ import {
     Loader2,
     Clock,
     ExternalLink,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { ref, computed } from 'vue';
 import FluidAppLayout from '@/layouts/FluidAppLayout.vue';
 import tempUploadApi from '@/routes/api/temp-upload';

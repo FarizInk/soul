@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, useForm, router } from '@inertiajs/vue3';
-import { Save, X, Palette } from 'lucide-vue-next';
+import { Save, X, Palette } from '@lucide/vue';
 import FluidAppLayout from '@/layouts/FluidAppLayout.vue';
 import tagsRoute from '@/routes/tags';
 import { type BreadcrumbItem } from '@/types';

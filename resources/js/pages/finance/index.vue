@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { Plus, ArrowUpRight, ArrowDownRight, Pencil, Wallet } from 'lucide-vue-next';
+import { Plus, ArrowUpRight, ArrowDownRight, Pencil, Wallet } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import FluidAppLayout from '@/layouts/FluidAppLayout.vue';
 import finance from '@/routes/finance';

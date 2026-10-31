@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { Save, X, ArrowUpRight, ArrowDownRight, Tag as TagIcon, Trash2 } from 'lucide-vue-next';
+import { Save, X, ArrowUpRight, ArrowDownRight, Tag as TagIcon, Trash2 } from '@lucide/vue';
 import FluidAppLayout from '@/layouts/FluidAppLayout.vue';
 import finance from '@/routes/finance';
 import { type BreadcrumbItem } from '@/types';

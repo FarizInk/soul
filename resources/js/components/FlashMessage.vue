@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
-import { CheckCircle, AlertCircle, X, Info } from 'lucide-vue-next';
+import { CheckCircle, AlertCircle, X, Info } from '@lucide/vue';
 import { computed, watch, ref } from 'vue';
 import { cn } from '@/lib/utils';
 

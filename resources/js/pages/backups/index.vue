@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import axios from 'axios';
 import {
     Database,
     HardDrive,
@@ -14,7 +13,8 @@ import {
     Settings,
     Sparkles,
     AlertTriangle,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
+import axios from 'axios';
 import { onMounted, ref } from 'vue';
 import { Button } from '@/components/ui/button';
 import {

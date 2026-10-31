@@ -5,7 +5,7 @@ import {
     CornerDownLeft,
     Loader2,
     FileText,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { FocusScope } from 'reka-ui';
 import { computed, nextTick, ref, watch, onUnmounted } from 'vue';
 import { useCommandPalette } from '@/composables/useCommandPalette';

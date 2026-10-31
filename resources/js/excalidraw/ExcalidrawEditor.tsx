@@ -1,11 +1,9 @@
-import React from 'react';
-import LucideIcon from './LucideIcon';
 import '@excalidraw/excalidraw/index.css';
-import { Excalidraw, MainMenu } from '@excalidraw/excalidraw';
+import { Excalidraw, MainMenu, exportToBlob } from '@excalidraw/excalidraw';
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
-import { exportToBlob } from '@excalidraw/utils';
-import { useState, useCallback, useEffect, useRef } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { apiFetch } from './api';
+import LucideIcon from './LucideIcon';
 import './excalidraw-app.css';
 
 type Props = {
@@ -20,7 +18,7 @@ type Props = {
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
-export default function ExcalidrawEditor({ initialDrawing, drawingId }: Props) {
+export default function ExcalidrawEditor({ initialDrawing }: Props) {
     const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
     const [title, setTitle] = useState(initialDrawing?.title || 'Untitled Drawing');
     const [currentDrawingId, setCurrentDrawingId] = useState<string | null>(
@@ -144,7 +142,7 @@ export default function ExcalidrawEditor({ initialDrawing, drawingId }: Props) {
 
             setSaveStatus('saved');
             setTimeout(() => setSaveStatus('idle'), 2000);
-        } catch (err) {
+        } catch {
             setSaveStatus('error');
             setTimeout(() => setSaveStatus('idle'), 3000);
         }
