@@ -4,6 +4,7 @@ import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { apiFetch } from './api';
 import LucideIcon from './LucideIcon';
+import { applyTheme } from './theme';
 import './excalidraw-app.css';
 
 type Props = {
@@ -32,8 +33,7 @@ export default function ExcalidrawEditor({ initialDrawing }: Props) {
     const toggleTheme = useCallback(() => {
         const next = !isDark;
         setIsDark(next);
-        document.documentElement.classList.toggle('dark', next);
-        localStorage.setItem('theme', next ? 'dark' : 'light');
+        applyTheme(next);
     }, [isDark]);
 
     const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);

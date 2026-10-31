@@ -2,6 +2,7 @@ import React from 'react';
 import { useState, useCallback } from 'react';
 import { apiFetch } from './api';
 import LucideIcon from './LucideIcon';
+import { applyTheme } from './theme';
 
 type Drawing = {
     id: number;
@@ -24,8 +25,7 @@ export default function DrawingList({ drawings: initialDrawings }: Props) {
     const toggleTheme = useCallback(() => {
         const next = !isDark;
         setIsDark(next);
-        document.documentElement.classList.toggle('dark', next);
-        localStorage.setItem('theme', next ? 'dark' : 'light');
+        applyTheme(next);
     }, [isDark]);
 
     const filtered = drawings.filter((d) =>
