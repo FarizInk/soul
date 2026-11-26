@@ -18,7 +18,7 @@ The database is a single **SQLite** file (`database/database.sqlite`) — there 
 
 | Application | Type | URL | Description |
 |---|---|---|---|
-| **farizink.github.io** | Svelte 5 frontend | fariz.dev | Personal portfolio website, consumes Soul API for Notes, Finance, Files, Spotify activity |
+| **farizink.github.io** | Svelte 5 frontend | fariz.dev | Personal portfolio website, consumes Soul API for Notes, Finance, Files, Spotify activity; `fariz.dev/s/*` short links are forwarded to Soul by Cloudflare |
 
 API consumers authenticate via API keys (`auth.orApiKey` middleware) or Sanctum tokens.
 
@@ -59,11 +59,11 @@ Routes are **not** defined in `routes/web.php` or `routes/api.php`. This project
 
 - Each route group lives in its own class under `app/Http/Routes/*.php`, extending `Dentro\Yalr\BaseRoute` and implementing `register(): void`.
 - All route classes are registered declaratively in **`config/routes.php`** under the `web` and `api` arrays.
-- Group middleware/prefixes are configured in the `groups` section of `config/routes.php` (`web` → `web` middleware, `api` → `api` middleware + `/api` prefix).
+- Group middleware/prefixes are configured in the `groups` section of `config/routes.php` (`web` → `web` middleware, `api` → `api` middleware + `/api` prefix, `edge` → no middleware, no prefix — for stateless public endpoints like the `/s/{slug}` short link redirect).
 - To add a route: create (or edit) a `*Route` class in `app/Http/Routes/`, then add its FQCN to the correct group array in `config/routes.php`.
 - After changing routes, regenerate Wayfinder typings for the frontend (see Frontend section).
 
-Existing route classes include: `WebHomeRoute`, `WebNoteRoute`, `WebFinanceRoute`, `WebTagRoute`, `WebBackupRoute`, `WebSpotifyRoute`, `WebSummarizerRoute`, `WebSettingsRoute`, `WebDrawingRoute`, `WebDashboardRoute`, `WebFileShareRoute`, `WebTempUploadRoute`, and their `Api*` counterparts (`ApiAuthRoute`, `ApiNoteRoute`, `ApiFinanceRoute`, `ApiTagRoute`, `ApiFileRoute`, `ApiDrawingRoute`, `ApiSpotifyRoute`, `ApiTempUploadRoute`, `ApiHealthRoute`).
+Existing route classes include: `WebHomeRoute`, `WebNoteRoute`, `WebFinanceRoute`, `WebTagRoute`, `WebBackupRoute`, `WebSpotifyRoute`, `WebSummarizerRoute`, `WebSettingsRoute`, `WebDrawingRoute`, `WebDashboardRoute`, `WebFileShareRoute`, `WebTempUploadRoute`, `WebShortLinkRoute`, and their `Api*` counterparts (`ApiAuthRoute`, `ApiNoteRoute`, `ApiFinanceRoute`, `ApiTagRoute`, `ApiFileRoute`, `ApiDrawingRoute`, `ApiSpotifyRoute`, `ApiTempUploadRoute`, `ApiHealthRoute`, `ApiShortLinkRoute`), plus `EdgeShortLinkRoute` in the `edge` group.
 
 ## Architecture
 
@@ -72,6 +72,7 @@ Business logic is organized in `app/Actions/` by domain:
 - `app/Actions/Note/` - Note CRUD operations, soft deletes, pinning, file helpers, summarize/regenerate
 - `app/Actions/Tag/` - Tag CRUD operations
 - `app/Actions/Finance/` - Transaction CRUD, summaries, recalculation
+- `app/Actions/ShortLink/` - Personal short links: CRUD, redirect resolve, click recording, stats
 - `app/Actions/TempUpload/` - Temporary file uploads with 24h expiry
 - `app/Actions/Backup/` - Database/file backup management
 - `app/Actions/Fortify/` - Authentication (Fortify customizations)
@@ -101,6 +102,7 @@ Controllers are thin — they delegate to Actions. Follow this pattern when addi
 - `Drawing` - Excalidraw whiteboard drawings (public/private)
 - `Metadata` - Key-value store (Spotify tokens, settings)
 - `ApiKey` - API key management for external consumers
+- `ShortLink`, `ShortLinkClick` - Personal short links and per-visit click analytics
 
 All models use ULID strings as primary keys (not auto-incrementing). All data lives in the single SQLite database file (see the Database section below).
 
@@ -177,6 +179,13 @@ All models use ULID strings as primary keys (not auto-incrementing). All data li
 - Database and file backup management (`spatie/laravel-backup`)
 - S3 backup storage with separate config (AWS_BACKUP_* env vars)
 - Download and restore capabilities
+
+#### Short Links
+- Owner-only (admin) URL shortener; anyone can open a link. Manage at `/links` (paste a URL in the composer for a random slug, or use the modal for slug/title/expiry) or via `/api/links` (`auth.orApiKey` + `IsAdmin`).
+- Public redirect `GET /s/{slug}` in the middleware-free `edge` route group: case-insensitive slug, 302 + `Cache-Control: no-store`, incoming query string merged into the destination, 404 when missing/off/expired.
+- Every visit writes a `short_link_clicks` row (referrer, country from `CF-IPCountry`, device/browser/OS, bot flag, hashed visitor — no raw IP). `clicks_count` counts humans only. Stats group days in `SHORTLINK_TIMEZONE` (default `Asia/Jakarta`).
+- Shared as `SHORTLINK_BASE_URL/{slug}` (`https://fariz.dev/s` in production); a Cloudflare Redirect Rule forwards `fariz.dev/s/*` to Soul — see `docs/shortlinks-cloudflare.md`.
+- Unrelated to the temp-upload "shortlinks" below, which are file bundles in the `metadata` table.
 
 #### Temp Upload / File Sharing
 - Public file uploads with 24h expiry

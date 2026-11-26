@@ -56,6 +56,7 @@ app/Actions/
 ├── Finance/      # Transaction CRUD, summaries, recalculation
 ├── Fortify/      # Authentication customizations
 ├── Note/         # Note CRUD, soft deletes, file helpers, summarization
+├── ShortLink/    # Personal short links: CRUD, redirect resolve, click recording, stats
 ├── Tag/          # Tag CRUD
 └── TempUpload/   # Temporary file uploads (24h expiry)
 ```
@@ -76,6 +77,8 @@ app/Actions/
 | Tags | auth.orApiKey | Full apiResource |
 | Files | auth.orApiKey | Upload, show, delete |
 | Drawings | auth.orApiKey | CRUD + toggle public |
+| Short links | auth.orApiKey + IsAdmin | `/api/links` CRUD, `PATCH /api/links/{id}/toggle`, `GET /api/links/{id}/stats?range=7d\|30d\|90d\|all` |
+| Short link redirect | Public, `edge` group (no middleware) | `GET /s/{slug}` → 302 + click recorded |
 | Auth (user) | auth.orApiKey | `POST /api/logout`, `GET /api/me` |
 
 ### Models (`app/Models/`)
@@ -90,6 +93,7 @@ All models use **ULID strings** as primary keys.
 - `Drawing` — Excalidraw whiteboard (public/private)
 - `Metadata` — Key-value store (Spotify tokens, settings)
 - `ApiKey` — API key management for external consumers
+- `ShortLink`, `ShortLinkClick` — Personal short links and their per-visit analytics
 
 ### Polymorphic Relations
 - **Tags**: Many-to-many via `TaggableRelation` pivot
@@ -128,6 +132,7 @@ All models use **ULID strings** as primary keys.
 - **Stack**: Svelte 5 + TypeScript + Tailwind CSS 4
 - **Type**: Personal portfolio + 34 developer tools
 - **Consumes**: Notes API, Finance API, Files API, Spotify API, Auth API
+- **Short links**: `fariz.dev/s/*` is forwarded to Soul's `/s/*` by a Cloudflare Redirect Rule (`docs/shortlinks-cloudflare.md`); `/api/links` is available for a future management UI there
 - **Location**: `farizink.github.io/` (sibling directory)
 
 ## Key Conventions

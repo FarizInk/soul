@@ -152,6 +152,8 @@ soul/
 | `files` | File attachments | ULID id, path, mime_type, size, related_type, related_id |
 | `drawings` | Excalidraw drawings | ULID id, title, data (JSON), is_public |
 | `metadata` | Key-value store | key, value (Spotify tokens, settings) |
+| `short_links` | Personal short links | uuid id, slug (unique, lowercase), destination_url, title, is_active, expires_at, clicks_count, last_clicked_at |
+| `short_link_clicks` | One row per visit | uuid id, short_link_id (cascade), clicked_at, referrer_host/url, country, device_type, browser, os, is_bot, visitor_hash (no raw IP), query_string |
 | `api_keys` | API authentication | ULID id, name, key_hash, abilities, last_used_at |
 | `personal_access_tokens` | Sanctum tokens | tokenable_type, tokenable_id, token, abilities |
 | `cache` | Application cache | key, value, expiration |
@@ -249,6 +251,11 @@ Controller (thin)
 - `CreateBackup`, `RestoreBackup`, `DeleteBackup`
 - `ListBackups`, `AutoBackupSetting`
 
+**ShortLink** (`app/Actions/ShortLink/`):
+- `CreateShortLink`, `UpdateShortLink`, `ToggleShortLink`, `DeleteShortLink`
+- `ResolveShortLink`, `RecordShortLinkClick`, `BuildDestinationUrl`, `GetShortLinkStats`
+- Visitor parsing (UA, bot flag, Cloudflare IP/country, hashed visitor) lives in `app/Support/ShortLink/VisitorContext.php`
+
 **TempUpload** (`app/Actions/TempUpload/`):
 - `UploadFile`, `CreateShortlink`, `GetShortlink`
 - `CleanupExpired`, `FileHelper`
@@ -292,8 +299,11 @@ Controller (thin)
     ├── /finance/*                       # CRUD + summary + recalculate
     ├── /tags/*                          # Full apiResource
     ├── /files/*                         # Upload, show, delete
-    └── /drawings/*                      # CRUD + toggle public
+    ├── /drawings/*                      # CRUD + toggle public
+    └── /links/*                         # Short links CRUD + toggle + stats (admin only)
 ```
+
+The public short link redirect `GET /s/{slug}` is **not** under `/api`: it lives in the `edge` YALR group (`config/routes.php`), which has no middleware at all so anonymous visitors never get a session, cookie or CSRF token. It answers 302 with `Cache-Control: no-store` and records the click. `fariz.dev/s/*` reaches it through a Cloudflare Redirect Rule — see `docs/shortlinks-cloudflare.md`.
 
 ### External App Authentication Flow
 ```
@@ -386,6 +396,7 @@ Browser Request
 | `backups/*` | `/backups/*` | Backup management |
 | `api-keys/*` | `/api-keys/*` | API key management |
 | `settings/*` | `/settings/*` | App settings |
+| `links/index.vue` | `/links` | Short links + click analytics (admin) |
 | `temp-upload/*` | `/temp-upload/*` | Temp file uploads |
 | `file-share/*` | `/files/{code}` | Public file sharing |
 | `summarizer/*` | `/summarizer/*` | AI Summarizer |
