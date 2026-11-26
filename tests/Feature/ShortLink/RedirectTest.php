@@ -85,3 +85,18 @@ test('the redirect does not start a session', function () {
 
     $this->get('/s/ns')->assertCookieMissing(config('session.cookie'));
 });
+
+test('a facebook click keeps a plus-encoded destination query intact', function () {
+    ShortLink::factory()->create(['slug' => 'maps', 'destination_url' => 'https://maps.example.com/?q=Monas+Jakarta']);
+
+    $this->get('/s/maps?fbclid=IwAR0abc')->assertRedirect('https://maps.example.com/?q=Monas+Jakarta&fbclid=IwAR0abc');
+});
+
+test('head requests redirect without recording a click', function () {
+    $link = ShortLink::factory()->create(['slug' => 'head', 'destination_url' => 'https://example.com']);
+
+    $this->call('HEAD', '/s/head', server: ['HTTP_USER_AGENT' => 'Mozilla/5.0 (Windows NT 10.0) Chrome/130.0 Safari/537.36'])
+        ->assertRedirect('https://example.com');
+
+    expect(ShortLinkClick::count())->toBe(0)->and($link->refresh()->clicks_count)->toBe(0);
+});

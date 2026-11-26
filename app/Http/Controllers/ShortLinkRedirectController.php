@@ -23,15 +23,18 @@ class ShortLinkRedirectController extends Controller
 
         abort_if($link === null, 404);
 
-        try {
-            $record->execute($link, VisitorContext::fromRequest($request));
-        } catch (\Throwable $e) {
-            // Analytics must never block the redirect.
-            Log::warning('Failed to record short link click', ['slug' => $link->slug, 'error' => $e->getMessage()]);
+        // HEAD comes from link checkers and monitors, not people opening the link.
+        if (! $request->isMethod('HEAD')) {
+            try {
+                $record->execute($link, VisitorContext::fromRequest($request));
+            } catch (\Throwable $e) {
+                // Analytics must never block the redirect.
+                Log::warning('Failed to record short link click', ['slug' => $link->slug, 'error' => $e->getMessage()]);
+            }
         }
 
         return redirect()
-            ->away($destination->execute($link->destination_url, $request->query()), 302)
+            ->away($destination->execute($link->destination_url, $request->server('QUERY_STRING')), 302)
             ->header('Cache-Control', 'no-store, max-age=0');
     }
 }
