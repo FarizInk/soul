@@ -20,6 +20,7 @@ use App\Http\Routes\WebHomeRoute;
 use App\Http\Routes\WebNoteRoute;
 use App\Http\Routes\WebSearchRoute;
 use App\Http\Routes\WebSettingsRoute;
+use App\Http\Routes\WebShortLinkRoute;
 use App\Http\Routes\WebSpotifyRoute;
 use App\Http\Routes\WebSummarizerRoute;
 use App\Http\Routes\WebTagRoute;
@@ -93,6 +94,7 @@ return [
         WebSummarizerRoute::class,
         WebFinanceRoute::class,
         WebTempUploadRoute::class,
+        WebShortLinkRoute::class,
         WebSettingsRoute::class,
         WebDrawingRoute::class,
         ApiDrawingRoute::class,
