@@ -9,6 +9,7 @@ use App\Http\Routes\ApiNoteRoute;
 use App\Http\Routes\ApiSpotifyRoute;
 use App\Http\Routes\ApiTagRoute;
 use App\Http\Routes\ApiTempUploadRoute;
+use App\Http\Routes\EdgeShortLinkRoute;
 use App\Http\Routes\WebBackupRoute;
 use App\Http\Routes\WebDashboardRoute;
 use App\Http\Routes\WebDrawingRoute;
@@ -67,6 +68,11 @@ return [
             'middleware' => 'api',
             'prefix' => 'api',
         ],
+        // No middleware group: public endpoints that must stay stateless (no session/cookies).
+        'edge' => [
+            'middleware' => [],
+            'prefix' => '',
+        ],
     ],
 
     /*
@@ -100,5 +106,9 @@ return [
         ApiFinanceRoute::class,
         ApiTagRoute::class,
         ApiFileRoute::class,
+    ],
+
+    'edge' => [
+        EdgeShortLinkRoute::class,
     ],
 ];
