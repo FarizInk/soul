@@ -6,6 +6,7 @@ use App\Http\Routes\ApiFileRoute;
 use App\Http\Routes\ApiFinanceRoute;
 use App\Http\Routes\ApiHealthRoute;
 use App\Http\Routes\ApiNoteRoute;
+use App\Http\Routes\ApiShortLinkRoute;
 use App\Http\Routes\ApiSpotifyRoute;
 use App\Http\Routes\ApiTagRoute;
 use App\Http\Routes\ApiTempUploadRoute;
@@ -106,6 +107,7 @@ return [
         ApiFinanceRoute::class,
         ApiTagRoute::class,
         ApiFileRoute::class,
+        ApiShortLinkRoute::class,
     ],
 
     'edge' => [
