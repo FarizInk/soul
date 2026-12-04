@@ -17,6 +17,10 @@ Artisan::command('inspire', function () {
 // Backstop for notes whose initial SummarizeLinkJob failed (e.g. 9router timed out).
 Schedule::command('notes:summarize-pending')->everyFifteenMinutes()->withoutOverlapping();
 
+// Keep failed_jobs small: every row stores a full exception trace, and the table
+// is part of the database backup.
+Schedule::command('queue:prune-failed', ['--hours' => 168])->daily();
+
 // Auto Backup Scheduler - define schedule without DB queries during build
 $schedule = Schedule::call(function () {
     // Disable auto backup in local environment

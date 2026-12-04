@@ -19,6 +19,9 @@ class RestoreBackup
             $exitCode = Artisan::call('db:restore', [
                 'backup' => $backupFile,
                 '--disk' => $backupType,
+                // Keep live runtime state (incl. the admin's own session); the
+                // backup's queue/cache/failed_jobs rows are not worth restoring.
+                '--skip-runtime-tables' => true,
                 '--no-interaction' => true,
             ]);
 

@@ -10,6 +10,13 @@ use Illuminate\Support\Facades\DB;
 class SummarizePendingNotes extends Command
 {
     /**
+     * Stop auto-retrying a link after this many fully failed jobs (each job
+     * already retries SummarizeLinkJob::$tries times). A manual trigger or a
+     * link change still summarizes it.
+     */
+    public const MAX_FAILURES = 3;
+
+    /**
      * The name and signature of the console command.
      *
      * @var string
@@ -32,6 +39,7 @@ class SummarizePendingNotes extends Command
             ->where('link', '!=', '')
             ->whereNull('link_summarize')
             ->where('is_public', true) // Auto-summarize only public notes
+            ->where('link_summarize_failures', '<', self::MAX_FAILURES)
             ->orderBy('created_at')
             ->get(['id', 'link', 'name']);
 

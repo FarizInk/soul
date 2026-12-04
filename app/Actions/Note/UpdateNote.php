@@ -37,6 +37,8 @@ class UpdateNote
             'is_public' => $validated['is_public'] ?? $note->is_public,
             'is_favorite' => $validated['is_favorite'] ?? $note->is_favorite,
             'is_pinned' => $validated['is_pinned'] ?? $note->is_pinned,
+            // A new link gets a fresh set of auto-summarize attempts
+            'link_summarize_failures' => $linkChanged ? 0 : $note->link_summarize_failures,
         ]);
 
         // Handle link_summarize if link changed

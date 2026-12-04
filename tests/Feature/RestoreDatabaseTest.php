@@ -201,3 +201,60 @@ it('leaves the database untouched when the dump fails part-way', function () {
 
     @unlink($zipPath);
 });
+
+it('streams statements without splitting inside literals or trigger bodies', function () {
+    $sql = <<<'SQL'
+PRAGMA foreign_keys=OFF;
+BEGIN TRANSACTION;
+CREATE TABLE IF NOT EXISTS "restore_probe" ("id" INTEGER PRIMARY KEY, "body" TEXT, "log" TEXT);
+INSERT INTO restore_probe VALUES(1,'semi; colon;
+next line; it''s "quoted"','');
+INSERT INTO "restore_probe" VALUES(2,'plain','');
+CREATE TRIGGER restore_probe_log AFTER UPDATE ON restore_probe BEGIN
+  UPDATE restore_probe SET log = 'touched;' WHERE id = NEW.id;
+END;
+COMMIT;
+SQL;
+
+    $zipPath = storage_path('app/test-streaming-restore.zip');
+    makeRestoreZip($sql, $zipPath);
+
+    $exit = Artisan::call('db:restore', ['backup' => 'unused', '--path' => $zipPath, '--disk' => 'local', '--no-interaction' => true]);
+
+    expect($exit)->toBe(0, Artisan::output())
+        ->and(DB::table('restore_probe')->where('id', 1)->value('body'))->toBe("semi; colon;\nnext line; it's \"quoted\"")
+        ->and(DB::table('restore_probe')->count())->toBe(2);
+
+    DB::table('restore_probe')->where('id', 2)->update(['body' => 'x']);
+    expect(DB::table('restore_probe')->where('id', 2)->value('log'))->toBe('touched;');
+
+    @unlink($zipPath);
+});
+
+it('keeps live runtime tables of a sqlite dump with --skip-runtime-tables', function () {
+    DB::table('sessions')->insert(['id' => 'live-session', 'payload' => 'x', 'last_activity' => time()]);
+    $user = User::factory()->create(['email' => 'restored@test.com']);
+    $pdo = DB::connection()->getPdo();
+    $dumpOf = function (string $table, string $where) use ($pdo) {
+        $schema = preg_replace('/^CREATE TABLE/i', 'CREATE TABLE IF NOT EXISTS', DB::selectOne("select sql from sqlite_master where type = 'table' and name = ?", [$table])->sql);
+        $rows = DB::select("select * from {$table} where {$where}");
+        $inserts = array_map(fn ($r) => "INSERT INTO {$table} VALUES(".implode(',', array_map(fn ($v) => $v === null ? 'NULL' : $pdo->quote((string) $v), array_values((array) $r))).');', $rows);
+
+        return $schema.";\n".implode("\n", $inserts)."\n";
+    };
+    DB::table('sessions')->insert(['id' => 'backup-session', 'payload' => 'y', 'last_activity' => time()]);
+    $sql = "BEGIN TRANSACTION;\n".$dumpOf('users', "id = '{$user->id}'").$dumpOf('sessions', "id = 'backup-session'")
+        ."CREATE INDEX sessions_probe_index on sessions (last_activity);\nCOMMIT;\n";
+    DB::table('sessions')->where('id', 'backup-session')->delete();
+
+    $zipPath = storage_path('app/test-skip-runtime-restore.zip');
+    makeRestoreZip($sql, $zipPath);
+
+    $exit = Artisan::call('db:restore', ['backup' => 'unused', '--path' => $zipPath, '--disk' => 'local', '--skip-runtime-tables' => true, '--no-interaction' => true]);
+
+    expect($exit)->toBe(0, Artisan::output())
+        ->and(DB::table('sessions')->pluck('id')->all())->toBe(['live-session'])
+        ->and(DB::table('users')->pluck('email')->all())->toBe(['restored@test.com']);
+
+    @unlink($zipPath);
+});

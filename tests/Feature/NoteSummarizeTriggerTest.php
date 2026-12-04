@@ -2,6 +2,7 @@
 
 use App\Actions\Note\CreateNote;
 use App\Actions\Note\UpdateNote;
+use App\Console\Commands\SummarizePendingNotes;
 use App\Jobs\SummarizeLinkJob;
 use App\Models\Note;
 use Illuminate\Http\Request;
@@ -69,4 +70,44 @@ test('summarize-pending command only dispatches for public notes', function () {
 
     Queue::assertPushed(SummarizeLinkJob::class, fn ($job) => $job->noteId === $public->id);
     Queue::assertNotPushed(SummarizeLinkJob::class, fn ($job) => $job->noteId === $private->id);
+});
+
+test('summarize-pending gives up on a link after MAX_FAILURES failed jobs', function () {
+    Queue::fake();
+    $stuck = Note::factory()->create([
+        'link' => 'https://example.com/stuck', 'link_summarize' => null, 'is_public' => true,
+        'link_summarize_failures' => SummarizePendingNotes::MAX_FAILURES,
+    ]);
+    $retry = Note::factory()->create([
+        'link' => 'https://example.com/retry', 'link_summarize' => null, 'is_public' => true,
+        'link_summarize_failures' => 1,
+    ]);
+
+    Artisan::call('notes:summarize-pending');
+
+    Queue::assertPushed(SummarizeLinkJob::class, fn ($job) => $job->noteId === $retry->id);
+    Queue::assertNotPushed(SummarizeLinkJob::class, fn ($job) => $job->noteId === $stuck->id);
+});
+
+test('a SummarizeLinkJob that exhausts its retries counts a failure for that link only', function () {
+    $note = Note::factory()->create(['link' => 'https://example.com/a', 'link_summarize' => null]);
+
+    (new SummarizeLinkJob($note->id, 'https://example.com/a'))->failed(new RuntimeException('boom'));
+    // A job for a link the note no longer has must not count against the new link
+    (new SummarizeLinkJob($note->id, 'https://example.com/old'))->failed(new RuntimeException('boom'));
+
+    expect($note->fresh()->link_summarize_failures)->toBe(1);
+});
+
+test('UpdateNote resets the failure count when the link changes', function () {
+    Queue::fake();
+    $note = Note::factory()->create([
+        'link' => 'https://example.com/a', 'link_summarize' => null, 'is_public' => true,
+        'link_summarize_failures' => 3,
+    ]);
+
+    (new UpdateNote)->execute($note, Request::create('/', 'PUT'), ['link' => 'https://example.com/b']);
+
+    expect($note->fresh()->link_summarize_failures)->toBe(0);
+    Queue::assertPushed(SummarizeLinkJob::class);
 });

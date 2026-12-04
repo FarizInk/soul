@@ -14,7 +14,7 @@ class RestoreDatabase extends Command
                             {backup? : Backup filename or index number from db:list}
                             {--path= : Direct path to backup file}
                             {--disk= : Backup disk to use (default: from BACKUP_DISK env)}
-                            {--skip-runtime-tables : Skip sessions/cache/jobs/events tables during import}';
+                            {--skip-runtime-tables : Keep the live sessions/cache/jobs/failed_jobs/events tables instead of restoring them}';
 
     protected $description = 'Restore database from backup (supports local and S3)';
 
@@ -206,19 +206,25 @@ class RestoreDatabase extends Command
         if ($this->isS3Backup) {
             $this->info('Downloading from S3...');
 
-            try {
-                $content = Storage::disk($this->backupDisk)->get($backupPath);
+            $zipPath = $tempDir.'/backup.zip';
 
-                if ($content === false || $content === null) {
+            try {
+                // Stream to disk instead of holding the whole archive in memory
+                $source = Storage::disk($this->backupDisk)->readStream($backupPath);
+
+                if (! is_resource($source)) {
                     $this->error('Failed to download backup from S3 — empty or null response.');
                     File::deleteDirectory($tempDir);
 
                     return Command::FAILURE;
                 }
 
-                $zipPath = $tempDir.'/backup.zip';
-                File::put($zipPath, $content);
-                $this->info('Downloaded '.round(strlen($content) / 1024, 2).' KB from S3.');
+                $target = fopen($zipPath, 'wb');
+                stream_copy_to_stream($source, $target);
+                fclose($target);
+                fclose($source);
+
+                $this->info('Downloaded '.round(filesize($zipPath) / 1024, 2).' KB from S3.');
             } catch (\Exception $e) {
                 $this->error('Failed to download backup from S3: '.$e->getMessage());
                 File::deleteDirectory($tempDir);
@@ -276,14 +282,21 @@ class RestoreDatabase extends Command
         return Command::FAILURE;
     }
 
+    /**
+     * Tables that only hold runtime state (sessions, cache, queue). Skipped by
+     * --skip-runtime-tables so a restore keeps the live rows — e.g. the session
+     * of the admin running the restore from the web UI.
+     */
+    private const RUNTIME_TABLES = ['sessions', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'events'];
+
     private function importSql(string $sqlFile): bool
     {
         $this->info('Importing SQL dump...');
 
         $config = config('database.connections.'.config('database.default'));
         $dbPath = ($config['database'] === ':memory:') ? ':memory:' : database_path('database.sqlite');
-
-        $sql = file_get_contents($sqlFile);
+        $skipRuntime = (bool) $this->option('skip-runtime-tables');
+        $stream = null;
 
         try {
             // An in-memory database cannot be reopened through a new PDO handle —
@@ -293,11 +306,7 @@ class RestoreDatabase extends Command
                 : new \PDO('sqlite:'.$dbPath);
             $pdo->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION);
 
-            // Transform legacy MySQL dumps into SQLite-compatible SQL
-            if ($this->looksLikeMysqlDump($sql)) {
-                $this->info('Detected MySQL dump — converting to SQLite-compatible SQL...');
-                $sql = $this->transformMysqlToSqlite($sql, $this->option('skip-runtime-tables'));
-            }
+            $stream = $this->openDumpStream($sqlFile, $skipRuntime);
 
             $pdo->exec('PRAGMA foreign_keys = OFF');
 
@@ -307,8 +316,12 @@ class RestoreDatabase extends Command
             $pdo->exec('SAVEPOINT db_restore');
 
             try {
-                $this->dropTablesRecreatedBy($pdo, $sql);
-                $pdo->exec($this->stripOuterTransaction($sql));
+                // Statements are streamed one at a time: a dump can be far larger
+                // than the PHP memory_limit (a 67 MB dump used to exhaust 256 MB).
+                foreach ($this->readStatements($stream) as $statement) {
+                    $this->executeDumpStatement($pdo, $statement, $skipRuntime);
+                }
+
                 $pdo->exec('RELEASE db_restore');
             } catch (\Throwable $e) {
                 $pdo->exec('ROLLBACK TO db_restore');
@@ -322,39 +335,157 @@ class RestoreDatabase extends Command
             $this->error('SQLite import failed: '.$e->getMessage());
 
             return false;
+        } finally {
+            if (is_resource($stream)) {
+                fclose($stream);
+            }
         }
     }
 
     /**
-     * SQLite `.dump` files (what spatie/laravel-backup produces) open their own
-     * BEGIN TRANSACTION and end with COMMIT. Nesting that inside our savepoint
-     * fails with "cannot start a transaction within a transaction", so the
-     * dump's own transaction statements are removed.
+     * Open the dump for streaming. SQLite dumps are read straight from disk;
+     * legacy MySQL dumps (small, pre-SQLite era) are converted in memory first
+     * and streamed from a temp buffer.
+     *
+     * @return resource
      */
-    private function stripOuterTransaction(string $sql): string
+    private function openDumpStream(string $sqlFile, bool $skipRuntime)
     {
-        $sql = preg_replace('/^\s*BEGIN(\s+(DEFERRED|IMMEDIATE|EXCLUSIVE))?(\s+TRANSACTION)?\s*;\s*$/mi', '', $sql);
+        $path = str_ends_with($sqlFile, '.gz') ? 'compress.zlib://'.$sqlFile : $sqlFile;
+        $stream = fopen($path, 'rb');
 
-        return preg_replace('/^\s*(COMMIT|END)(\s+TRANSACTION)?\s*;\s*$/mi', '', $sql);
+        if ($stream === false) {
+            throw new \RuntimeException("Cannot open SQL dump: {$sqlFile}");
+        }
+
+        // MySQL markers (SET NAMES, ENGINE=, LOCK TABLES…) appear in the header
+        // and first CREATE TABLE; sniffing only the head keeps note content that
+        // happens to mention them from flipping detection, and keeps memory flat.
+        $head = (string) fread($stream, 1024 * 1024);
+
+        if (! $this->looksLikeMysqlDump($head)) {
+            rewind($stream);
+
+            return $stream;
+        }
+
+        $sql = $head.stream_get_contents($stream);
+        fclose($stream);
+
+        $this->info('Detected MySQL dump — converting to SQLite-compatible SQL...');
+        $converted = fopen('php://temp', 'w+b');
+        fwrite($converted, $this->transformMysqlToSqlite($sql, $skipRuntime));
+        rewind($converted);
+
+        return $converted;
     }
 
     /**
-     * A full dump recreates its tables with CREATE TABLE IF NOT EXISTS, which
-     * is a no-op on a populated database, so every INSERT would then collide
-     * with the live rows. Drop the tables the dump is about to recreate so the
-     * restore replaces them; tables the dump does not define are left alone.
+     * Yield complete SQL statements (terminating ';' included) from a stream,
+     * never splitting inside '…' literals or "…" identifiers (a doubled quote is
+     * an escaped quote in both), nor inside CREATE TRIGGER … END bodies.
+     *
+     * @param  resource  $stream
+     * @return \Generator<int, string>
      */
-    private function dropTablesRecreatedBy(\PDO $pdo, string $sql): void
+    private function readStatements($stream): \Generator
     {
-        preg_match_all('/^\s*CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?["`\[]?([A-Za-z0-9_]+)["`\]]?/mi', $sql, $matches);
+        $buffer = '';
+        $quote = null;
 
-        foreach (array_unique($matches[1]) as $table) {
-            if (str_starts_with(strtolower($table), 'sqlite_')) {
-                continue;
+        while (($line = fgets($stream)) !== false) {
+            $len = strlen($line);
+            $pos = 0;
+            $start = 0;
+
+            while ($pos < $len) {
+                if ($quote === null) {
+                    $pos += strcspn($line, "'\";", $pos);
+
+                    if ($pos >= $len) {
+                        break;
+                    }
+
+                    $char = $line[$pos++];
+
+                    if ($char !== ';') {
+                        $quote = $char;
+
+                        continue;
+                    }
+
+                    $buffer .= substr($line, $start, $pos - $start);
+                    $start = $pos;
+
+                    if ($this->isUnfinishedTrigger($buffer)) {
+                        continue;
+                    }
+
+                    yield $buffer;
+                    $buffer = '';
+
+                    continue;
+                }
+
+                $pos += strcspn($line, $quote, $pos);
+
+                if ($pos >= $len) {
+                    break;
+                }
+
+                if ($pos + 1 < $len && $line[$pos + 1] === $quote) {
+                    $pos += 2; // doubled quote: still inside the literal
+
+                    continue;
+                }
+
+                $pos++;
+                $quote = null;
             }
 
-            $pdo->exec('DROP TABLE IF EXISTS "'.$table.'"');
+            $buffer .= substr($line, $start);
         }
+
+        if (trim($buffer) !== '') {
+            yield $buffer;
+        }
+    }
+
+    private function isUnfinishedTrigger(string $statement): bool
+    {
+        return preg_match('/^\s*CREATE\s+(?:TEMP(?:ORARY)?\s+)?TRIGGER\b/i', $statement) === 1
+            && preg_match('/\bEND\s*;\s*$/i', $statement) !== 1;
+    }
+
+    private function executeDumpStatement(\PDO $pdo, string $statement, bool $skipRuntime): void
+    {
+        $trimmed = trim($statement);
+
+        if (trim($trimmed, "; \t\r\n") === '') {
+            return;
+        }
+
+        // SQLite `.dump` files (what spatie/laravel-backup produces) open their
+        // own BEGIN TRANSACTION and end with COMMIT; nesting those inside our
+        // savepoint would fail, so the dump's transaction statements are dropped.
+        if (preg_match('/^(BEGIN(\s+(DEFERRED|IMMEDIATE|EXCLUSIVE))?|COMMIT|END)(\s+TRANSACTION)?\s*;?$/i', $trimmed)) {
+            return;
+        }
+
+        if ($skipRuntime && $this->statementTargetsTable($trimmed, self::RUNTIME_TABLES)) {
+            return;
+        }
+
+        // A full dump recreates its tables with CREATE TABLE IF NOT EXISTS, a
+        // no-op on a populated database, so every INSERT would then collide with
+        // the live rows. Drop each table right before the dump recreates it;
+        // tables the dump does not define are left alone.
+        if (preg_match('/^CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?["`\[]?([A-Za-z0-9_]+)["`\]]?/i', $trimmed, $match)
+            && ! str_starts_with(strtolower($match[1]), 'sqlite_')) {
+            $pdo->exec('DROP TABLE IF EXISTS "'.$match[1].'"');
+        }
+
+        $pdo->exec($trimmed);
     }
 
     private function looksLikeMysqlDump(string $sql): bool
@@ -578,12 +709,18 @@ class RestoreDatabase extends Command
     }
 
     /**
-     * Does this CREATE/INSERT/DROP statement target one of the given tables?
+     * Does this CREATE/INSERT/DROP/CREATE INDEX statement target one of the given tables?
      */
     private function statementTargetsTable(string $stmt, array $tables): bool
     {
         foreach ($tables as $t) {
-            if (preg_match('/^(CREATE\s+TABLE|INSERT\s+INTO|DROP\s+TABLE(?:\s+IF\s+EXISTS)?)\s+[`"]?'.preg_quote($t, '/').'\b/i', $stmt)) {
+            if (preg_match('/^(CREATE\s+TABLE(?:\s+IF\s+NOT\s+EXISTS)?|INSERT\s+INTO|DROP\s+TABLE(?:\s+IF\s+EXISTS)?)\s+[`"]?'.preg_quote($t, '/').'\b/i', $stmt)) {
+                return true;
+            }
+
+            // CREATE [UNIQUE] INDEX name ON table (…) — the index of a skipped
+            // table would otherwise collide with the live one
+            if (preg_match('/^CREATE\s+(?:UNIQUE\s+)?INDEX\s+(?:IF\s+NOT\s+EXISTS\s+)?\S+\s+ON\s+[`"]?'.preg_quote($t, '/').'\b/i', $stmt)) {
                 return true;
             }
         }

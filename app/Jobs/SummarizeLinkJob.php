@@ -10,6 +10,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class SummarizeLinkJob implements ShouldQueue
 {
@@ -39,7 +40,10 @@ class SummarizeLinkJob implements ShouldQueue
         $result = (new SummarizerService)->summarizeUrl($this->url);
 
         if ($result['success'] && ! empty($result['summary'])) {
-            $note->update(['link_summarize' => $result['summary']]);
+            $note->update([
+                'link_summarize' => $result['summary'],
+                'link_summarize_failures' => 0,
+            ]);
             Log::info('SummarizeLinkJob: summary generated', [
                 'note_id' => $this->noteId,
                 'url' => $this->url,
@@ -49,8 +53,9 @@ class SummarizeLinkJob implements ShouldQueue
         }
 
         // Soft failure (9router returned no result / timed out). Throw so Laravel
-        // retries per $tries/$backoff; the notes:summarize-pending schedule will
-        // re-dispatch if it still fails after all retries.
+        // retries per $tries/$backoff; once every retry is spent, failed() bumps
+        // the note's failure count and notes:summarize-pending re-dispatches only
+        // while it is below SummarizePendingNotes::MAX_FAILURES.
         $error = $result['error'] ?? 'Unknown error';
 
         Log::info('SummarizeLinkJob: no result, retrying', [
@@ -60,5 +65,18 @@ class SummarizeLinkJob implements ShouldQueue
         ]);
 
         throw new \RuntimeException("SummarizeLinkJob failed for note {$this->noteId}: {$error}");
+    }
+
+    /**
+     * All retries are spent: record it on the note so the pending-notes backstop
+     * gives up on this link instead of re-queueing it every 15 minutes. Only the
+     * counter column is touched (no updated_at bump).
+     */
+    public function failed(?Throwable $exception): void
+    {
+        Note::whereKey($this->noteId)
+            ->where('link', $this->url)
+            ->toBase()
+            ->increment('link_summarize_failures');
     }
 }

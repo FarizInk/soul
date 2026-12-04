@@ -24,6 +24,7 @@ class Note extends Model
         'name',
         'link',
         'link_summarize',
+        'link_summarize_failures',
         'description',
         'is_public',
         'is_favorite',
