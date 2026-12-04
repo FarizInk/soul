@@ -150,7 +150,7 @@ All models use ULID strings as primary keys (not auto-incrementing). All data li
 
 #### Notes Module
 - Notes support soft deletes, pinning, and AI summarization.
-- Link summarization is queued (jobs are stored in the SQLite-backed `jobs` table): `Web\NoteController` dispatches `App\Jobs\SummarizeLinkJob`, which calls `App\Services\SummarizerService` (link summarization is routed through the "9router" gateway).
+- Link summarization is queued (jobs are stored in the SQLite-backed `jobs` table): `Web\NoteController` dispatches `App\Jobs\SummarizeLinkJob`, which calls `App\Services\SummarizerService`. Page text comes from Jina Reader (called directly, keyless) with a direct HTML-fetch fallback (9router web fetch only if `NINEROUTER_FETCH_MODEL` is set — its Ollama fetch 502s); the summary comes from the 9router LLM (`NINEROUTER_LLM_MODEL`, default `ollama/glm-5.3-flash`), always sent with `stream: false` because streamed Ollama requests fail and put 9router's whole Ollama provider into cooldown.
 - A queue worker (supervisord-managed in Docker, or `composer dev`'s `queue:listen` on host) must be running for summarization jobs to process.
 - Auto-summarize applies to public notes only; private notes require a manual trigger.
 - Summarization status can be polled via `App\Actions\Note\GetNoteSummarizeStatus`.

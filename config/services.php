@@ -45,8 +45,18 @@ return [
     'ninerouter' => [
         'base_url' => env('NINEROUTER_URL'),
         'api_key' => env('NINEROUTER_KEY'),
-        'llm_model' => env('NINEROUTER_LLM_MODEL', 'glm/glm-5.1'),
-        'fetch_model' => 'fetch-combo',
+        'llm_model' => env('NINEROUTER_LLM_MODEL', 'ollama/glm-5.3-flash'),
+        // 9router web fetch provider (e.g. "fetch-combo"). Leave empty to skip
+        // 9router for fetching; its Ollama fetch 502s and puts the whole Ollama
+        // provider into cooldown, which then breaks the chat step too.
+        'fetch_model' => env('NINEROUTER_FETCH_MODEL'),
+    ],
+
+    // Jina Reader, used directly (not via 9router) to turn a URL into text.
+    // Works without an API key (rate-limited); a key only raises the limit.
+    'jina' => [
+        'reader_url' => env('JINA_READER_URL', 'https://r.jina.ai'),
+        'api_key' => env('JINA_API_KEY'),
     ],
 
 ];
