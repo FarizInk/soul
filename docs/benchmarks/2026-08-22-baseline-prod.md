@@ -21,8 +21,7 @@ healthy prod baseline for comparison. Steady-state numbers here are what SQLite 
 > zram swap = swap backed by compressed RAM, not disk. It trades CPU for effective memory
 > density. The 2.7 GiB "swapped" is actually compressed in RAM. Real free headroom is thin.
 
-Other containers sharing this VPS: h-app (next), suwayomi, stremio, cobalt, uptime-kuma,
-umami + postgres, watchtower, openspeedtest. Soul is one of ~11 workloads.
+Soul shares this VPS with ~10 other self-hosted containers (incl. watchtower for auto-updates).
 
 ---
 

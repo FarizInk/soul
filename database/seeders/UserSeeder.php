@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class UserSeeder extends Seeder
 {
@@ -16,16 +17,12 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        // Create Admin User
-        User::firstOrCreate(
-            ['email' => 'me@fariz.dev'],
-            [
-                'name' => 'Fariz',
-                'password' => bcrypt('password'),
-                'is_admin' => true,
-                'role' => 'admin',
-            ],
-        );
+        $this->seedAdmin();
+
+        // Demo accounts with well-known passwords — never create them in production.
+        if (app()->isProduction()) {
+            return;
+        }
 
         // Create Regular Users (multiple users)
         $users = [
@@ -57,6 +54,46 @@ class UserSeeder extends Seeder
                 ['email' => $user['email']],
                 $user,
             );
+        }
+    }
+
+    /**
+     * Create the admin account. The password comes from ADMIN_PASSWORD; in
+     * production a missing value falls back to a random one that is printed
+     * once to the seeder output (container logs on first deploy) — never a
+     * default that is readable from the repository.
+     */
+    private function seedAdmin(): void
+    {
+        $email = 'me@fariz.dev';
+
+        if (User::where('email', $email)->exists()) {
+            return;
+        }
+
+        $password = env('ADMIN_PASSWORD');
+        $generated = false;
+
+        if (blank($password)) {
+            if (app()->isProduction()) {
+                $password = Str::password(24, symbols: false);
+                $generated = true;
+            } else {
+                $password = 'password';
+            }
+        }
+
+        User::create([
+            'email' => $email,
+            'name' => 'Fariz',
+            'password' => bcrypt($password),
+            'is_admin' => true,
+            'role' => 'admin',
+        ]);
+
+        if ($generated) {
+            $this->command?->warn("Admin {$email} created with generated password: {$password}");
+            $this->command?->warn('Change it after the first login.');
         }
     }
 }
